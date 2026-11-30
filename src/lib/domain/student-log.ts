@@ -71,6 +71,24 @@ export class StudentLog {
     this.notify();
   }
 
+  /**
+   * Another window saved. Does nothing in session-only mode (this window may hold
+   * changes kept only in memory). Otherwise adopts what storage now holds; data that
+   * cannot be read keeps the students and locks writing as for an unreadable start-up.
+   */
+  reloadFromOtherWindow(): void {
+    if (this.currentMode === 'session-only') return;
+    const loaded = this.storage.load();
+    if (loaded.ok) {
+      this.list = loaded.record.students;
+      this.updatedFlag = true;
+      this.notify();
+      return;
+    }
+    this.readLocked = true;
+    this.setMode('session-only');
+  }
+
   private snapshot(): LogSnapshot {
     return {
       students: this.list,

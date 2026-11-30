@@ -367,3 +367,97 @@ describe('StudentLog clearUpdatedFromAnotherWindow', () => {
     expect(log.updatedFromAnotherWindow).toBe(false);
   });
 });
+
+describe('StudentLog reloadFromOtherWindow', () => {
+  it('replaces students with what storage holds, flags the update, stays saving, and notifies', () => {
+    const store = new MemoryStore();
+    const a = logOver(store);
+    const b = logOver(store);
+    const listener = vi.fn();
+    a.subscribe(listener);
+    b.addStudent(student('s1', 'A'));
+    a.reloadFromOtherWindow();
+    expect(a.students).toEqual(b.students);
+    expect(a.updatedFromAnotherWindow).toBe(true);
+    expect(a.mode).toBe('saving');
+    expect(listener.mock.calls.at(-1)![0]).toEqual({
+      students: b.students,
+      mode: 'saving',
+      updatedFromAnotherWindow: true,
+    });
+  });
+
+  it('clears the flag and notifies when the interface acknowledges the update', () => {
+    const store = new MemoryStore();
+    const a = logOver(store);
+    logOver(store).addStudent(student('s1', 'A'));
+    a.reloadFromOtherWindow();
+    const listener = vi.fn();
+    a.subscribe(listener);
+    listener.mockClear();
+    a.clearUpdatedFromAnotherWindow();
+    expect(a.updatedFromAnotherWindow).toBe(false);
+    expect(listener).toHaveBeenCalled();
+    expect(listener.mock.calls.at(-1)![0].updatedFromAnotherWindow).toBe(false);
+  });
+
+  it('ignores another window while session-only after a write failure, keeping its unsaved student', () => {
+    const store = new MemoryStore();
+    const a = logOver(store);
+    store.failWrites = true;
+    a.addStudent(student('mine', 'Mine'));
+    store.failWrites = false;
+    logOver(store).addStudent(student('theirs', 'Theirs'));
+    a.reloadFromOtherWindow();
+    expect(a.students).toEqual([student('mine', 'Mine')]);
+    expect(a.updatedFromAnotherWindow).toBe(false);
+  });
+
+  it('ignores another window while session-only after an unreadable start', () => {
+    const store = new MemoryStore();
+    store.seed(STORAGE_KEY, NOT_JSON);
+    const a = logOver(store);
+    a.addStudent(student('mine', 'Mine'));
+    store.seed(STORAGE_KEY, JSON.stringify({ schemaVersion: 1, students: [student('x', 'X')] }));
+    a.reloadFromOtherWindow();
+    expect(a.students).toEqual([student('mine', 'Mine')]);
+    expect(a.updatedFromAnotherWindow).toBe(false);
+  });
+
+  it.each([
+    ['text that is not JSON', NOT_JSON],
+    ['a newer schema version', NEWER],
+  ])(
+    'keeps students, goes session-only and never writes again when storage holds %s',
+    (_n, text) => {
+      const store = new MemoryStore();
+      const a = logOver(store);
+      a.addStudent(student('s1', 'A'));
+      const listener = vi.fn();
+      a.subscribe(listener);
+      store.seed(STORAGE_KEY, text);
+      a.reloadFromOtherWindow();
+      expect(a.students).toEqual([student('s1', 'A')]);
+      expect(a.mode).toBe('session-only');
+      expect(a.updatedFromAnotherWindow).toBe(false);
+      expect(listener.mock.calls.at(-1)![0].mode).toBe('session-only');
+
+      expect(a.addStudent(student('s2', 'B'))).toEqual({ outcome: 'kept-for-session' });
+      expect(store.raw(STORAGE_KEY)).toBe(text);
+    },
+  );
+
+  it('keeps students and locks writing when reading storage throws', () => {
+    const store = new MemoryStore();
+    const a = logOver(store);
+    a.addStudent(student('s1', 'A'));
+    store.failReads = true;
+    a.reloadFromOtherWindow();
+    store.failReads = false;
+    const before = store.raw(STORAGE_KEY);
+    expect(a.students).toEqual([student('s1', 'A')]);
+    expect(a.mode).toBe('session-only');
+    a.addStudent(student('s2', 'B'));
+    expect(store.raw(STORAGE_KEY)).toBe(before);
+  });
+});
