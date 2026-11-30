@@ -5,6 +5,7 @@
   import type { Router } from './lib/navigation/router';
   import type { Route } from './lib/navigation/routes';
   import { createNotices } from './lib/screens/notice.svelte';
+  import RecordScreen from './lib/screens/RecordScreen.svelte';
   import SkillsScreen from './lib/screens/SkillsScreen.svelte';
   import StudentScreen from './lib/screens/StudentScreen.svelte';
   import StudentsScreen from './lib/screens/StudentsScreen.svelte';
@@ -54,7 +55,9 @@
       ? ({ name: 'student', student: routeStudent } as const)
       : routeStudent && route.name === 'skills'
         ? ({ name: 'skills', student: routeStudent } as const)
-        : ({ name: 'home' } as const),
+        : routeStudent && route.name === 'record'
+          ? ({ name: 'record', student: routeStudent } as const)
+          : ({ name: 'home' } as const),
   );
 
   $effect(() => {
@@ -67,7 +70,9 @@
         ? `${view.student.label} – Safe Hands Log`
         : view.name === 'skills'
           ? `Skills for ${view.student.label} – Safe Hands Log`
-          : 'Students – Safe Hands Log';
+          : view.name === 'record'
+            ? `Record an episode for ${view.student.label} – Safe Hands Log`
+            : 'Students – Safe Hands Log';
   });
 
   function focusHeading() {
@@ -119,6 +124,8 @@
     <StudentScreen {log} {router} {notices} student={view.student} />
   {:else if view.name === 'skills'}
     <SkillsScreen {log} {router} {notices} student={view.student} />
+  {:else if view.name === 'record'}
+    <RecordScreen {log} {router} {notices} student={view.student} />
   {:else}
     <StudentsScreen {log} {router} students={snapshot.students} {notices} />
   {/if}

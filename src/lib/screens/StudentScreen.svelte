@@ -31,6 +31,11 @@
 </script>
 
 <StudentPageFrame {student}>
+  {#snippet primaryAction()}
+    <Button variant="primary" icon="plus" href={hrefFor({ name: 'record', studentId: student.id })}>
+      Record an episode
+    </Button>
+  {/snippet}
   {#snippet management()}
     <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
       <div class="flex flex-wrap items-center gap-2">

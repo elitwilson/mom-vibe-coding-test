@@ -43,6 +43,13 @@ describe('StudentScreen', () => {
       savedAsMessage('Safe-Hands-Log-Sam-2026-11-30.csv'),
     );
   });
+  it('offers Record an episode as a primary link to this student record screen', () => {
+    show();
+    const link = screen.getByRole('link', { name: 'Record an episode' });
+    expect(link).toHaveAttribute('href', '#/students/s1/record');
+    expect(link.classList).toContain('bg-primary');
+  });
+
   it('lists Skills, Download log for Excel and Delete student in that order in the management area', () => {
     show();
     const skills = screen.getByRole('link', { name: 'Skills' });

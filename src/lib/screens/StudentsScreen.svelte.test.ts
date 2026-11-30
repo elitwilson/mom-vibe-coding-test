@@ -95,16 +95,24 @@ describe('StudentsScreen', () => {
     show(roster);
     const table = screen.getByRole('table', { name: 'Students' });
     const rows = within(table).getAllByRole('row').slice(1);
-    expect(rows.map((r) => within(r).getByRole('link').textContent)).toEqual([
-      'amy',
-      'Ben',
-      'carl',
-    ]);
+    const studentLink = (r: HTMLElement) =>
+      within(r)
+        .getAllByRole('link')
+        .find((a) => /^#\/students\/[^/]+$/.test(a.getAttribute('href') ?? ''))!;
+    expect(rows.map((r) => studentLink(r).textContent)).toEqual(['amy', 'Ben', 'carl']);
     expect(plain(rows[0].textContent)).toContain('2 episodes');
     expect(plain(rows[0].textContent)).toContain('Nov 28, 2026, 10:15 AM');
     expect(plain(rows[1].textContent)).toContain('1 episode');
     expect(plain(rows[2].textContent)).toContain('0 episodes');
     expect(plain(rows[2].textContent)).toContain('No episodes yet');
+  });
+
+  it('gives every row a Record an episode link to that student record screen', () => {
+    show(roster);
+    expect(screen.getAllByRole('link', { name: /^Record an episode for / })).toHaveLength(3);
+    const link = screen.getByRole('link', { name: 'Record an episode for Ben' });
+    expect(link).toHaveAttribute('href', '#/students/b/record');
+    expect(link).toHaveTextContent('Record an episode');
   });
 
   it('shows a table with Student, Episodes, Last episode and Actions headers on a wide screen', () => {

@@ -157,6 +157,14 @@
 {/snippet}
 
 {#snippet actions(student: Student)}
-  <!-- Extension point: pass a directActions snippet here for per-row buttons. -->
-  <StudentRowActions {student} menuItems={rowMenuItems(student)} />
+  <StudentRowActions {student} menuItems={rowMenuItems(student)} {directActions} />
+{/snippet}
+
+{#snippet directActions(student: Student)}
+  <Button
+    href={hrefFor({ name: 'record', studentId: student.id })}
+    aria-label="Record an episode for {student.label}"
+  >
+    Record an episode
+  </Button>
 {/snippet}

@@ -59,6 +59,24 @@ describe('App routing', () => {
     expect(studentLinks).toHaveLength(0);
   });
 
+  it('shows the record screen for a known id, with its title and back link', () => {
+    open([sam, amy], '#/students/s1/record');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Record an episode for Sam' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to Sam' })).toHaveAttribute(
+      'href',
+      '#/students/s1',
+    );
+    expect(document.title).toBe('Record an episode for Sam – Safe Hands Log');
+  });
+
+  it('falls back to home and rewrites the address when the record route student is unknown', () => {
+    open([sam], '#/students/missing/record');
+    expect(screen.getByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/');
+  });
+
   it('falls back to home and rewrites the address when the student id is unknown', () => {
     open([sam], '#/students/missing');
     expect(screen.getByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument();
