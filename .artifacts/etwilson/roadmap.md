@@ -32,12 +32,7 @@ What gets favored when choices conflict.
 ## Now
 Committed. Work has started, or it is the next thing to start.
 
-### A place for everything
-- **Problem:** In the original, every task competes for attention on one page and the report lives in a separate file, so a teacher cannot tell where to start, where they are, or which student a control applies to — and the two halves do not look like one product.
-- **Outcome:** The app opens on a list of students; a teacher adds, manages, and removes students and their skills there, and reaches everything else by choosing a student. Every screen shares one visual identity and works on a phone and a computer.
-- **Objective:** O6, O1
-- **Notes:** Depends on Records that survive. Establishes the navigation and the shared visual identity that every later theme builds its screens from, so it comes before them. Structure and appearance are decided in `docs/design-brief.md`.
-- **Links:** EPIC-003
+_Nothing committed right now; the next `/draft --epic` moves a Next theme here._
 
 ## Next
 Intended. Understood well enough to shape; no work yet.
