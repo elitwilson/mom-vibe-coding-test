@@ -1,5 +1,5 @@
 import { connectToOtherWindows } from './other-windows';
-import { SCHEMA_VERSION, type Student } from './model';
+import { SCHEMA_VERSION, isEpisode, type Episode, type Student } from './model';
 import { checkSkills } from './student-setup';
 import {
   createLogStorage,
@@ -16,7 +16,8 @@ export type CommitResult =
   | { outcome: 'kept-for-session' }
   | {
       outcome: 'refused';
-      reason: 'save-failed' | 'label-in-use' | 'id-in-use' | 'student-not-found';
+      reason:
+        'save-failed' | 'label-in-use' | 'id-in-use' | 'student-not-found' | 'episode-not-found';
     };
 
 export interface LogSnapshot {
@@ -156,6 +157,64 @@ export class StudentLog {
     if (index === -1) return { outcome: 'refused', reason: 'student-not-found' };
     const next = this.list.map((s, i) => (i === index ? { ...s, skills: check.skills } : s));
     return this.commit(next, 'non-destructive');
+  }
+
+  /**
+   * Non-destructive. Appends, so array order records entry order (as addStudent does; CSV
+   * keeps it across a round trip). Throws RangeError for an episode that would not load back.
+   */
+  addEpisode(studentId: string, episode: Episode): CommitResult {
+    const copy = this.checkedEpisode(episode);
+    const index = this.list.findIndex((s) => s.id === studentId);
+    if (index === -1) return { outcome: 'refused', reason: 'student-not-found' };
+    if (this.list[index].episodes.some((e) => e.id === copy.id))
+      return { outcome: 'refused', reason: 'id-in-use' };
+    return this.commit(
+      this.withEpisodes(index, [...this.list[index].episodes, copy]),
+      'non-destructive',
+    );
+  }
+
+  /** Non-destructive. Replaces in place by episode id. Throws RangeError for an unloadable episode. */
+  updateEpisode(studentId: string, episode: Episode): CommitResult {
+    const copy = this.checkedEpisode(episode);
+    const index = this.list.findIndex((s) => s.id === studentId);
+    if (index === -1) return { outcome: 'refused', reason: 'student-not-found' };
+    const episodes = this.list[index].episodes;
+    if (!episodes.some((e) => e.id === copy.id))
+      return { outcome: 'refused', reason: 'episode-not-found' };
+    return this.commit(
+      this.withEpisodes(
+        index,
+        episodes.map((e) => (e.id === copy.id ? copy : e)),
+      ),
+      'non-destructive',
+    );
+  }
+
+  /** Destructive. Refused 'student-not-found' / 'episode-not-found' before any save. */
+  deleteEpisode(studentId: string, episodeId: string): CommitResult {
+    const index = this.list.findIndex((s) => s.id === studentId);
+    if (index === -1) return { outcome: 'refused', reason: 'student-not-found' };
+    const episodes = this.list[index].episodes;
+    if (!episodes.some((e) => e.id === episodeId))
+      return { outcome: 'refused', reason: 'episode-not-found' };
+    return this.commit(
+      this.withEpisodes(
+        index,
+        episodes.filter((e) => e.id !== episodeId),
+      ),
+      'destructive',
+    );
+  }
+
+  private checkedEpisode(episode: Episode): Episode {
+    if (!isEpisode(episode)) throw new RangeError('Invalid episode');
+    return structuredClone(episode);
+  }
+
+  private withEpisodes(index: number, episodes: Episode[]): Student[] {
+    return this.list.map((s, i) => (i === index ? { ...s, episodes } : s));
   }
 
   private labelTaken(label: string, exceptId: string | undefined): boolean {

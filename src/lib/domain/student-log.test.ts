@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { StudentLog, openStudentLog } from './student-log';
 import { STORAGE_KEY, createLogStorage } from './storage';
 import { MemoryStore } from './testing/memory-store';
-import type { Student } from './model';
+import type { Episode, Student } from './model';
 
 function student(id: string, label: string, overrides: Partial<Student> = {}): Student {
   return {
@@ -604,5 +604,194 @@ describe('StudentLog reloadFromOtherWindow', () => {
     expect(a.mode).toBe('session-only');
     a.addStudent(student('s2', 'B'));
     expect(store.raw(STORAGE_KEY)).toBe(before);
+  });
+});
+
+function episode(id: string, overrides: Partial<Episode> = {}): Episode {
+  return {
+    id,
+    setting: 'recess',
+    justBefore: 'W',
+    hit: true,
+    skill: '',
+    localDateTime: '2026-03-05T09:07',
+    ...overrides,
+  };
+}
+
+describe('StudentLog episodes', () => {
+  function seeded(episodes: Episode[] = [episode('e1'), episode('e2')]) {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A', { episodes }));
+    log.addStudent(student('s2', 'B', { episodes: [episode('x1')] }));
+    return { store, log };
+  }
+
+  describe('addEpisode', () => {
+    it('appends to the end of the student episodes, reports saved, and persists it', () => {
+      const { store, log } = seeded();
+      const e = episode('e3', { hit: false, skill: 'Use words' });
+      expect(log.addEpisode('s1', e)).toEqual({ outcome: 'saved' });
+      expect(log.students[0].episodes.map((x) => x.id)).toEqual(['e1', 'e2', 'e3']);
+      expect(logOver(store).students[0].episodes.at(-1)).toEqual(e);
+    });
+
+    it('keeps the episode for the session and switches to session-only when the save fails', () => {
+      const { store, log } = seeded();
+      store.failWrites = true;
+      expect(log.addEpisode('s1', episode('e3'))).toEqual({ outcome: 'kept-for-session' });
+      expect(log.students[0].episodes.at(-1)!.id).toBe('e3');
+      expect(log.mode).toBe('session-only');
+    });
+
+    it('refuses an unknown student without writing or notifying', () => {
+      const { store, log } = seeded();
+      const before = store.raw(STORAGE_KEY);
+      const listener = vi.fn();
+      log.subscribe(listener);
+      listener.mockClear();
+      expect(log.addEpisode('nope', episode('e3'))).toEqual({
+        outcome: 'refused',
+        reason: 'student-not-found',
+      });
+      expect(store.raw(STORAGE_KEY)).toBe(before);
+      expect(listener).not.toHaveBeenCalled();
+    });
+
+    it('refuses an id the student already has without writing or notifying', () => {
+      const { store, log } = seeded();
+      const before = store.raw(STORAGE_KEY);
+      const listener = vi.fn();
+      log.subscribe(listener);
+      listener.mockClear();
+      expect(log.addEpisode('s1', episode('e1', { hit: false, skill: 'x' }))).toEqual({
+        outcome: 'refused',
+        reason: 'id-in-use',
+      });
+      expect(store.raw(STORAGE_KEY)).toBe(before);
+      expect(listener).not.toHaveBeenCalled();
+    });
+
+    it('throws RangeError for an episode that could not be loaded back, and writes nothing', () => {
+      const { store, log } = seeded();
+      const before = store.raw(STORAGE_KEY);
+      expect(() =>
+        log.addEpisode('s1', episode('e3', { localDateTime: '2026-02-30T10:00' })),
+      ).toThrow(RangeError);
+      expect(store.raw(STORAGE_KEY)).toBe(before);
+    });
+
+    it('stores a copy so later mutation of the caller object does not change the log', () => {
+      const { log } = seeded();
+      const e = episode('e3');
+      log.addEpisode('s1', e);
+      e.hit = false;
+      e.skill = 'changed';
+      expect(log.students[0].episodes.at(-1)).toEqual(episode('e3'));
+    });
+  });
+
+  describe('updateEpisode', () => {
+    it('replaces the episode in place keeping its position, and reports saved', () => {
+      const { store, log } = seeded([episode('e1'), episode('e2'), episode('e3')]);
+      const changed = episode('e2', { hit: false, skill: 'Use words', setting: 'lunch' });
+      expect(log.updateEpisode('s1', changed)).toEqual({ outcome: 'saved' });
+      expect(log.students[0].episodes).toEqual([episode('e1'), changed, episode('e3')]);
+      expect(logOver(store).students[0].episodes[1]).toEqual(changed);
+    });
+
+    it('keeps the change for the session when the save fails', () => {
+      const { store, log } = seeded();
+      store.failWrites = true;
+      expect(log.updateEpisode('s1', episode('e1', { skill: 'Use words' }))).toEqual({
+        outcome: 'kept-for-session',
+      });
+      expect(log.students[0].episodes[0].skill).toBe('Use words');
+      expect(log.mode).toBe('session-only');
+    });
+
+    it('refuses an unknown student or an unknown episode without writing or notifying', () => {
+      const { store, log } = seeded();
+      const before = store.raw(STORAGE_KEY);
+      const listener = vi.fn();
+      log.subscribe(listener);
+      listener.mockClear();
+      expect(log.updateEpisode('nope', episode('e1'))).toEqual({
+        outcome: 'refused',
+        reason: 'student-not-found',
+      });
+      expect(log.updateEpisode('s1', episode('zzz'))).toEqual({
+        outcome: 'refused',
+        reason: 'episode-not-found',
+      });
+      expect(store.raw(STORAGE_KEY)).toBe(before);
+      expect(listener).not.toHaveBeenCalled();
+    });
+
+    it('throws RangeError for an episode that could not be loaded back, and writes nothing', () => {
+      const { store, log } = seeded();
+      const before = store.raw(STORAGE_KEY);
+      expect(() =>
+        log.updateEpisode('s1', episode('e1', { localDateTime: '2026-02-30T10:00' })),
+      ).toThrow(RangeError);
+      expect(store.raw(STORAGE_KEY)).toBe(before);
+    });
+  });
+
+  describe('deleteEpisode', () => {
+    it('removes the episode in memory and in storage and reports saved', () => {
+      const { store, log } = seeded();
+      expect(log.deleteEpisode('s1', 'e1')).toEqual({ outcome: 'saved' });
+      expect(log.students[0].episodes.map((x) => x.id)).toEqual(['e2']);
+      expect(logOver(store).students[0].episodes.map((x) => x.id)).toEqual(['e2']);
+    });
+
+    it('refuses save-failed and keeps the episode when the save fails', () => {
+      const { store, log } = seeded();
+      store.failWrites = true;
+      expect(log.deleteEpisode('s1', 'e1')).toEqual({ outcome: 'refused', reason: 'save-failed' });
+      expect(log.students[0].episodes.map((x) => x.id)).toEqual(['e1', 'e2']);
+    });
+
+    it('refuses an unknown student or episode before any save attempt', () => {
+      const { store, log } = seeded();
+      const before = store.raw(STORAGE_KEY);
+      const listener = vi.fn();
+      log.subscribe(listener);
+      listener.mockClear();
+      store.failWrites = true;
+      expect(log.deleteEpisode('nope', 'e1')).toEqual({
+        outcome: 'refused',
+        reason: 'student-not-found',
+      });
+      expect(log.deleteEpisode('s1', 'zzz')).toEqual({
+        outcome: 'refused',
+        reason: 'episode-not-found',
+      });
+      expect(log.mode).toBe('saving');
+      expect(store.raw(STORAGE_KEY)).toBe(before);
+      expect(listener).not.toHaveBeenCalled();
+    });
+  });
+
+  it.each([
+    ['addEpisode', (l: StudentLog) => l.addEpisode('s1', episode('e3'))],
+    [
+      'updateEpisode',
+      (l: StudentLog) => l.updateEpisode('s1', episode('e1', { hit: false, skill: 'k' })),
+    ],
+    ['deleteEpisode', (l: StudentLog) => l.deleteEpisode('s1', 'e2')],
+  ])('%s notifies once and leaves other episodes and students untouched', (_n, act) => {
+    const { log } = seeded([episode('e1'), episode('e2'), episode('e0')]);
+    const otherStudent = structuredClone(log.students[1]);
+    const untouched = structuredClone(log.students[0].episodes.find((e) => e.id === 'e0'));
+    const listener = vi.fn();
+    log.subscribe(listener);
+    listener.mockClear();
+    act(log);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(log.students[1]).toEqual(otherStudent);
+    expect(log.students[0].episodes.find((e) => e.id === 'e0')).toEqual(untouched);
   });
 });
