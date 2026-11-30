@@ -213,6 +213,50 @@ describe('StudentLog replaceStudent', () => {
   });
 });
 
+describe('StudentLog removeStudent', () => {
+  it('removes only that student, keeps the others in order, and persists the remainder', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A'));
+    log.addStudent(student('s2', 'B'));
+    log.addStudent(student('s3', 'C'));
+    expect(log.removeStudent('s2')).toEqual({ outcome: 'saved' });
+    expect(log.students.map((s) => s.id)).toEqual(['s1', 's3']);
+    expect(logOver(store).students.map((s) => s.id)).toEqual(['s1', 's3']);
+  });
+
+  it('refuses an unknown id as student-not-found without touching storage', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A'));
+    const before = store.raw(STORAGE_KEY);
+    expect(log.removeStudent('nope')).toEqual({ outcome: 'refused', reason: 'student-not-found' });
+    expect(store.raw(STORAGE_KEY)).toBe(before);
+    expect(log.students).toHaveLength(1);
+  });
+
+  it('refuses with save-failed and leaves memory exactly as it was when the save fails', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A'));
+    const before = structuredClone(log.students);
+    store.failWrites = true;
+    expect(log.removeStudent('s1')).toEqual({ outcome: 'refused', reason: 'save-failed' });
+    expect(log.students).toEqual(before);
+    expect(log.mode).toBe('session-only');
+  });
+
+  it('refuses with save-failed and writes nothing after a read failure', () => {
+    const store = new MemoryStore();
+    store.seed(STORAGE_KEY, NOT_JSON);
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A'));
+    expect(log.removeStudent('s1')).toEqual({ outcome: 'refused', reason: 'save-failed' });
+    expect(log.students).toHaveLength(1);
+    expect(store.raw(STORAGE_KEY)).toBe(NOT_JSON);
+  });
+});
+
 describe('StudentLog setSkills', () => {
   const walker = (id: string, label: string) =>
     student(id, label, {
