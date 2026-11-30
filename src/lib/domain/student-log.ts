@@ -134,6 +134,16 @@ export class StudentLog {
     return this.commit(next, 'destructive');
   }
 
+  /** Destructive. Refused 'student-not-found' before any save; refused 'save-failed' leaves memory unchanged. */
+  removeStudent(id: string): CommitResult {
+    if (!this.list.some((s) => s.id === id))
+      return { outcome: 'refused', reason: 'student-not-found' };
+    return this.commit(
+      this.list.filter((s) => s.id !== id),
+      'destructive',
+    );
+  }
+
   /**
    * Non-destructive: a skills edit loses no recorded data, since episodes keep their wording.
    * Refused 'student-not-found' before any save. Throws RangeError when checkSkills refuses,

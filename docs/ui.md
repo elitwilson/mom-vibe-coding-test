@@ -56,3 +56,4 @@ A new route needs a `Route` variant, cases in `parseHash` and `hrefFor`, and a b
 
 - **Downloads.** `downloadStudentLog(student)` in `src/lib/browser/download.ts` triggers the CSV download and returns the filename; show `savedAsMessage(filename)` afterwards.
 - **Status line.** A screen keeps one always-present `<p role="status">` fed by local state for same-screen results (downloads, restore outcomes); never `role="alert"` for these.
+- **Destructive confirmations.** Put `data-initial-focus` on Cancel so it takes focus when the dialog opens, and use the danger `Button` for the confirm action.

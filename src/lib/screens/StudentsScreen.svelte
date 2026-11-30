@@ -1,10 +1,12 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import Button from '../components/Button.svelte';
   import PageHeader from '../components/PageHeader.svelte';
   import ResponsiveList from '../components/ResponsiveList.svelte';
   import StorageStatus from '../components/StorageStatus.svelte';
   import type { MenuItem } from '../components/types';
   import { downloadStudentLog, savedAsMessage } from '../browser/download';
+  import { studentDeletedMessage } from '../domain/delete-student-messages';
   import type { Student } from '../domain/model';
   import {
     episodeCountText,
@@ -15,6 +17,7 @@
   import { hrefFor } from '../navigation/routes';
   import type { Router } from '../navigation/router';
   import AddStudentDialog from './AddStudentDialog.svelte';
+  import DeleteStudentDialog from './DeleteStudentDialog.svelte';
   import type { Notices } from './notice.svelte';
   import RestoreStudent from './RestoreStudent.svelte';
   import StudentRowActions from './StudentRowActions.svelte';
@@ -33,8 +36,13 @@
 
   let addOpen = $state(false);
   let status = $state('');
+  let deleteId = $state<string | null>(null);
+  let deleteOpen = $state(false);
+  let root: HTMLDivElement | undefined = $state();
 
   const sorted = $derived(sortStudentsByLabel(students));
+  // Looked up live so the dialog always shows the current entry count, and unmounts if the student goes.
+  const deleteTarget = $derived(students.find((s) => s.id === deleteId));
 
   // Extension point: a row's "More" menu entries. Dialogs those entries open belong in this screen.
   function rowMenuItems(student: Student): MenuItem[] {
@@ -49,7 +57,27 @@
           status = savedAsMessage(downloadStudentLog(student));
         },
       },
+      {
+        label: 'Delete',
+        tone: 'danger',
+        onselect: () => {
+          deleteId = student.id;
+          deleteOpen = true;
+        },
+      },
     ];
+  }
+
+  // Runs after tick() so it wins over Dialog restoring focus to the deleted row's menu button.
+  async function onStudentDeleted(label: string): Promise<void> {
+    status = studentDeletedMessage(label);
+    deleteId = null;
+    await tick();
+    const target =
+      root?.querySelector<HTMLElement>('a[href^="#/students/"]') ??
+      root?.querySelector<HTMLElement>('h1');
+    if (target && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target?.focus();
   }
 
   function openAddStudent(): void {
@@ -65,7 +93,7 @@
   }
 </script>
 
-<div class="flex flex-col gap-6">
+<div class="flex flex-col gap-6" bind:this={root}>
   <PageHeader title="Students">
     {#snippet actions()}
       {#if students.length > 0}
@@ -102,6 +130,14 @@
 </div>
 
 <AddStudentDialog bind:open={addOpen} {log} {onadded} />
+{#if deleteTarget}
+  <DeleteStudentDialog
+    bind:open={deleteOpen}
+    {log}
+    student={deleteTarget}
+    ondeleted={onStudentDeleted}
+  />
+{/if}
 
 {#snippet primary(student: Student)}
   <a
