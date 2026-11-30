@@ -19,6 +19,7 @@
     type EpisodeDraft,
   } from '../domain/episode-draft';
   import {
+    EPISODE_DELETED_MESSAGE,
     EPISODE_NOT_FOUND_MESSAGE,
     episodeResultMessage,
     outcomeText,
@@ -37,6 +38,7 @@
   import type { Router } from '../navigation/router';
   import { hrefFor } from '../navigation/routes';
   import type { Notices } from './notice.svelte';
+  import DeleteEpisodeDialog from './DeleteEpisodeDialog.svelte';
   import RecordChoiceGroup, { type ChoiceOption } from './RecordChoiceGroup.svelte';
   import RecordOutcome from './RecordOutcome.svelte';
   import RecordSteps, { type RecordStep } from './RecordSteps.svelte';
@@ -75,6 +77,7 @@
   let timeEditing = $state(false);
   let status = $state('');
   let showDone = $state(false);
+  let deleteOpen = $state(false);
   let form: HTMLFormElement | undefined = $state();
 
   // Derived from the saved episode, not the draft, so a recorded skill that has left the student's
@@ -226,5 +229,28 @@
       {/if}
     </div>
   </form>
+  {#if episode}
+    <div>
+      <Button
+        variant="danger-secondary"
+        icon="trash"
+        type="button"
+        onclick={() => (deleteOpen = true)}
+      >
+        Delete episode
+      </Button>
+    </div>
+    <DeleteEpisodeDialog
+      bind:open={deleteOpen}
+      {log}
+      {student}
+      {episode}
+      ondeleted={() => {
+        notices.show(EPISODE_DELETED_MESSAGE);
+        leave();
+      }}
+      onmissing={() => (status = EPISODE_NOT_FOUND_MESSAGE)}
+    />
+  {/if}
   <StorageStatus {log} />
 </div>

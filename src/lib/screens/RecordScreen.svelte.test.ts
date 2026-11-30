@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
+import { tick } from 'svelte';
 import { setViewportWide } from '../components/testing/match-media';
-import { render, screen, fireEvent, within } from '@testing-library/svelte';
+import { cleanup, render, screen, fireEvent, within } from '@testing-library/svelte';
 import RecordScreen from './RecordScreen.svelte';
 import { StudentLog } from '../domain/student-log';
 import { createLogStorage } from '../domain/storage';
@@ -604,6 +605,41 @@ describe('RecordScreen editing a saved episode', () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
+  it('offers Delete episode when editing but never when recording a new episode', async () => {
+    edit();
+    expect(screen.getByRole('button', { name: 'Delete episode' })).toBeInTheDocument();
+    cleanup();
+    show();
+    expect(screen.queryByRole('button', { name: 'Delete episode' })).toBeNull();
+  });
+
+  it('deletes after confirmation, shows the deleted notice and returns to the student page', async () => {
+    const { log, replace, notices } = edit();
+    await click('button', 'Delete episode');
+    await fireEvent.click(
+      within(screen.getByRole('dialog', { name: 'Delete this episode?' })).getByRole('button', {
+        name: 'Delete episode',
+      }),
+    );
+    expect(log.students[0].episodes.map((e) => e.id)).toEqual(['e2']);
+    expect(notices.current).toBe('Episode deleted.');
+    expect(replace).toHaveBeenCalledWith(studentRoute);
+  });
+
+  it('says the episode is gone on the screen when confirming a delete of one already deleted', async () => {
+    const { log, replace, notices } = edit();
+    await click('button', 'Delete episode');
+    log.deleteEpisode('s1', 'e1');
+    await fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete episode' }),
+    );
+    await tick();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(resultLine()).toHaveTextContent('That episode is no longer in this log.');
+    expect(notices.current).toBeNull();
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   describe('with a recorded skill that is no longer on the student list', () => {
     const gone = { skill: 'Ask for a break' };
     const skills = ['Use words', 'Walk away'];
@@ -649,7 +685,7 @@ describe('RecordScreen editing a saved episode', () => {
 });
 
 describe('RecordScreen editing a saved episode on a phone', () => {
-  it('opens on the outcome step with the saved answers summarised and earlier steps reachable', async () => {
+  it('opens on the outcome step with the saved answers summarised, earlier steps reachable and Delete episode still offered', async () => {
     setViewportWide(false);
     const log = new StudentLog(createLogStorage(new MemoryStore()));
     const episode: Episode = {
@@ -675,6 +711,7 @@ describe('RecordScreen editing a saved episode on a phone', () => {
     expect(screen.getByText(outcomeText(episode))).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: /Setting/ }));
     expect(screen.getByRole('group', { name: 'What was happening?' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delete episode' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Recess' })).toBeChecked();
   });
 });
