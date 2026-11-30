@@ -9,6 +9,14 @@ import { createRouter } from '../navigation/router';
 import { createNotices } from './notice.svelte';
 import { setViewportWide } from '../components/testing/match-media';
 import type { Episode, Student } from '../domain/model';
+import { downloadStudentLog, savedAsMessage } from '../browser/download';
+
+vi.mock('../browser/download', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../browser/download')>()),
+  downloadStudentLog: vi.fn(() => 'Safe-Hands-Log-Ben-2026-11-30.csv'),
+}));
+
+const statusTexts = () => screen.getAllByRole('status').map((e) => e.textContent);
 
 const EXPLAINER =
   "Safe Hands Log keeps a simple record of a student's hitting and their use of replacement skills, so you can share a clear picture with their family.";
@@ -48,7 +56,7 @@ describe('StudentsScreen', () => {
   it('shows the Students heading and the storage status', () => {
     show([]);
     expect(screen.getByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent(/stored in this browser/);
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent(/stored in this browser/);
   });
 
   it('with no students shows the explanation and one add button, and no table or list', () => {
@@ -142,5 +150,29 @@ describe('StudentsScreen', () => {
     await addStudentThroughDialog('Student A');
     expect(notices.current).toBe('Student A added for this session.');
     expect(navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('lists Download log for Excel after Skills in a row More menu and downloads that student', async () => {
+    show(roster);
+    await fireEvent.click(screen.getByRole('button', { name: 'More actions for Ben' }));
+    expect(screen.getAllByRole('menuitem').map((i) => i.textContent?.trim())).toEqual([
+      'Skills',
+      'Download log for Excel (.csv)',
+    ]);
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Download log for Excel (.csv)' }));
+    expect(downloadStudentLog).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }));
+    expect(statusTexts()).toContain(savedAsMessage('Safe-Hands-Log-Ben-2026-11-30.csv'));
+  });
+
+  it('offers the download for a student with no episodes', async () => {
+    show([student('z', 'Zed')]);
+    await fireEvent.click(screen.getByRole('button', { name: 'More actions for Zed' }));
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Download log for Excel (.csv)' }));
+    expect(downloadStudentLog).toHaveBeenCalledWith(expect.objectContaining({ id: 'z' }));
+  });
+
+  it('keeps a status line in the page before anything has been downloaded', () => {
+    show(roster);
+    expect(statusTexts()).toContain('');
   });
 });

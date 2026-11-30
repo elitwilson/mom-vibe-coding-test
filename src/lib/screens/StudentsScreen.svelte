@@ -4,6 +4,7 @@
   import ResponsiveList from '../components/ResponsiveList.svelte';
   import StorageStatus from '../components/StorageStatus.svelte';
   import type { MenuItem } from '../components/types';
+  import { downloadStudentLog, savedAsMessage } from '../browser/download';
   import type { Student } from '../domain/model';
   import {
     episodeCountText,
@@ -30,6 +31,7 @@
   } = $props();
 
   let addOpen = $state(false);
+  let status = $state('');
 
   const sorted = $derived(sortStudentsByLabel(students));
 
@@ -39,6 +41,12 @@
       {
         label: 'Skills',
         onselect: () => void router.navigate({ name: 'skills', studentId: student.id }),
+      },
+      {
+        label: 'Download log for Excel (.csv)',
+        onselect: () => {
+          status = savedAsMessage(downloadStudentLog(student));
+        },
       },
     ];
   }
@@ -65,6 +73,7 @@
     {/snippet}
   </PageHeader>
   <StorageStatus {log} />
+  <p role="status">{status}</p>
   {#if students.length === 0}
     <p>
       Safe Hands Log keeps a simple record of a student's hitting and their use of replacement

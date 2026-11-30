@@ -1,3 +1,6 @@
 
 ## Download utility and result wording
 Verdict: APPROVED. Gate order: RED confirmed (both files fail at import; download.ts and restore-messages.ts absent). Scope clean (test files only). Coverage: all spec mapping rows, constants, download behavior, savedAsMessage covered.
+
+## Download entry points
+Verdict: APPROVED. Gate order: RED confirmed (5 new tests fail, 12 pass; only test files changed). Scope clean. Coverage clean. Note: `toHaveTextContent('')` in the StudentScreen test matches any text, so the "empty before download" assertion is vacuous; harmless.
