@@ -221,6 +221,21 @@ describe('openStudentLog', () => {
     expect(openStudentLog({ store, storageManager: {} }).students).toHaveLength(1);
   });
 
+  it('reloads students when a matching storage event arrives on the window events target', () => {
+    const store = new MemoryStore();
+    const target = new EventTarget();
+    const log = openStudentLog({ store, storageManager: {}, windowEvents: target });
+    logOver(store).addStudent(student('s1', 'A'));
+    target.dispatchEvent(Object.assign(new Event('storage'), { key: STORAGE_KEY, newValue: '{}' }));
+    expect(log.students).toEqual([student('s1', 'A')]);
+  });
+
+  it('opens without listening when window events are null', () => {
+    expect(() =>
+      openStudentLog({ store: new MemoryStore(), storageManager: {}, windowEvents: null }),
+    ).not.toThrow();
+  });
+
   it('is session-only when the given store is null', () => {
     expect(openStudentLog({ store: null, storageManager: {} }).mode).toBe('session-only');
   });
@@ -253,5 +268,211 @@ describe('StudentLog persistence across instances', () => {
     const second = logOver(store);
     expect(second.students).toEqual(first.students);
     expect(second.mode).toBe('saving');
+  });
+});
+
+describe('StudentLog subscribe', () => {
+  it('calls the listener synchronously with the current snapshot before returning', () => {
+    const log = logOver(new MemoryStore());
+    const listener = vi.fn();
+    log.subscribe(listener);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledWith({
+      students: [],
+      mode: 'saving',
+      updatedFromAnotherWindow: false,
+    });
+  });
+
+  it('reports session-only in the immediate snapshot when stored data is unreadable', () => {
+    const store = new MemoryStore();
+    store.seed(STORAGE_KEY, NOT_JSON);
+    const listener = vi.fn();
+    logOver(store).subscribe(listener);
+    expect(listener.mock.calls[0][0].mode).toBe('session-only');
+  });
+
+  it('notifies a snapshot with session-only and the new student when a save fails, and saving again once a save succeeds', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    const listener = vi.fn();
+    log.subscribe(listener);
+    store.failWrites = true;
+    log.addStudent(student('s1', 'A'));
+    const failed = listener.mock.calls.at(-1)![0];
+    expect(failed.mode).toBe('session-only');
+    expect(failed.students).toEqual([student('s1', 'A')]);
+
+    store.failWrites = false;
+    log.addStudent(student('s2', 'B'));
+    const recovered = listener.mock.calls.at(-1)![0];
+    expect(recovered.mode).toBe('saving');
+    expect(recovered.students).toHaveLength(2);
+  });
+
+  it('notifies after a successful add with the new student list', () => {
+    const log = logOver(new MemoryStore());
+    const listener = vi.fn();
+    log.subscribe(listener);
+    log.addStudent(student('s1', 'A'));
+    expect(listener.mock.calls.length).toBeGreaterThan(1);
+    expect(listener.mock.calls.at(-1)![0].students).toEqual([student('s1', 'A')]);
+  });
+
+  it('does not notify for a refused add that changes nothing', () => {
+    const log = logOver(new MemoryStore());
+    log.addStudent(student('s1', 'Alpha'));
+    const listener = vi.fn();
+    log.subscribe(listener);
+    listener.mockClear();
+    expect(log.addStudent(student('s2', 'ALPHA'))).toEqual({
+      outcome: 'refused',
+      reason: 'label-in-use',
+    });
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('does not notify for a failed replace when already session-only', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A'));
+    store.failWrites = true;
+    log.replaceStudent(student('s1', 'A', { episodeDescription: 'x' }));
+    const listener = vi.fn();
+    log.subscribe(listener);
+    listener.mockClear();
+    log.replaceStudent(student('s1', 'A', { episodeDescription: 'y' }));
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('stops calling a listener after it unsubscribes while other listeners keep being called', () => {
+    const log = logOver(new MemoryStore());
+    const gone = vi.fn();
+    const kept = vi.fn();
+    const unsubscribe = log.subscribe(gone);
+    log.subscribe(kept);
+    unsubscribe();
+    gone.mockClear();
+    kept.mockClear();
+    log.addStudent(student('s1', 'A'));
+    expect(gone).not.toHaveBeenCalled();
+    expect(kept).toHaveBeenCalled();
+  });
+
+  it('still calls other listeners when one unsubscribes during notification', () => {
+    const log = logOver(new MemoryStore());
+    const second = vi.fn();
+    let unsubscribeFirst = () => {};
+    unsubscribeFirst = log.subscribe(() => unsubscribeFirst());
+    log.subscribe(second);
+    second.mockClear();
+    log.addStudent(student('s1', 'A'));
+    expect(second).toHaveBeenCalled();
+  });
+});
+
+describe('StudentLog clearUpdatedFromAnotherWindow', () => {
+  it('does not notify when the flag is already false', () => {
+    const log = logOver(new MemoryStore());
+    const listener = vi.fn();
+    log.subscribe(listener);
+    listener.mockClear();
+    log.clearUpdatedFromAnotherWindow();
+    expect(listener).not.toHaveBeenCalled();
+    expect(log.updatedFromAnotherWindow).toBe(false);
+  });
+});
+
+describe('StudentLog reloadFromOtherWindow', () => {
+  it('replaces students with what storage holds, flags the update, stays saving, and notifies', () => {
+    const store = new MemoryStore();
+    const a = logOver(store);
+    const b = logOver(store);
+    const listener = vi.fn();
+    a.subscribe(listener);
+    b.addStudent(student('s1', 'A'));
+    a.reloadFromOtherWindow();
+    expect(a.students).toEqual(b.students);
+    expect(a.updatedFromAnotherWindow).toBe(true);
+    expect(a.mode).toBe('saving');
+    expect(listener.mock.calls.at(-1)![0]).toEqual({
+      students: b.students,
+      mode: 'saving',
+      updatedFromAnotherWindow: true,
+    });
+  });
+
+  it('clears the flag and notifies when the interface acknowledges the update', () => {
+    const store = new MemoryStore();
+    const a = logOver(store);
+    logOver(store).addStudent(student('s1', 'A'));
+    a.reloadFromOtherWindow();
+    const listener = vi.fn();
+    a.subscribe(listener);
+    listener.mockClear();
+    a.clearUpdatedFromAnotherWindow();
+    expect(a.updatedFromAnotherWindow).toBe(false);
+    expect(listener).toHaveBeenCalled();
+    expect(listener.mock.calls.at(-1)![0].updatedFromAnotherWindow).toBe(false);
+  });
+
+  it('ignores another window while session-only after a write failure, keeping its unsaved student', () => {
+    const store = new MemoryStore();
+    const a = logOver(store);
+    store.failWrites = true;
+    a.addStudent(student('mine', 'Mine'));
+    store.failWrites = false;
+    logOver(store).addStudent(student('theirs', 'Theirs'));
+    a.reloadFromOtherWindow();
+    expect(a.students).toEqual([student('mine', 'Mine')]);
+    expect(a.updatedFromAnotherWindow).toBe(false);
+  });
+
+  it('ignores another window while session-only after an unreadable start', () => {
+    const store = new MemoryStore();
+    store.seed(STORAGE_KEY, NOT_JSON);
+    const a = logOver(store);
+    a.addStudent(student('mine', 'Mine'));
+    store.seed(STORAGE_KEY, JSON.stringify({ schemaVersion: 1, students: [student('x', 'X')] }));
+    a.reloadFromOtherWindow();
+    expect(a.students).toEqual([student('mine', 'Mine')]);
+    expect(a.updatedFromAnotherWindow).toBe(false);
+  });
+
+  it.each([
+    ['text that is not JSON', NOT_JSON],
+    ['a newer schema version', NEWER],
+  ])(
+    'keeps students, goes session-only and never writes again when storage holds %s',
+    (_n, text) => {
+      const store = new MemoryStore();
+      const a = logOver(store);
+      a.addStudent(student('s1', 'A'));
+      const listener = vi.fn();
+      a.subscribe(listener);
+      store.seed(STORAGE_KEY, text);
+      a.reloadFromOtherWindow();
+      expect(a.students).toEqual([student('s1', 'A')]);
+      expect(a.mode).toBe('session-only');
+      expect(a.updatedFromAnotherWindow).toBe(false);
+      expect(listener.mock.calls.at(-1)![0].mode).toBe('session-only');
+
+      expect(a.addStudent(student('s2', 'B'))).toEqual({ outcome: 'kept-for-session' });
+      expect(store.raw(STORAGE_KEY)).toBe(text);
+    },
+  );
+
+  it('keeps students and locks writing when reading storage throws', () => {
+    const store = new MemoryStore();
+    const a = logOver(store);
+    a.addStudent(student('s1', 'A'));
+    store.failReads = true;
+    a.reloadFromOtherWindow();
+    store.failReads = false;
+    const before = store.raw(STORAGE_KEY);
+    expect(a.students).toEqual([student('s1', 'A')]);
+    expect(a.mode).toBe('session-only');
+    a.addStudent(student('s2', 'B'));
+    expect(store.raw(STORAGE_KEY)).toBe(before);
   });
 });
