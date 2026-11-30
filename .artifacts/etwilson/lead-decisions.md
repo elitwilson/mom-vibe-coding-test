@@ -64,3 +64,4 @@ Every place the lead developer's judgment stood in for the owner's, because the 
 - **Episode table sorted by date/time, newest first** (the original used entry order, which misplaces back-dated entries).
 - **A renamed/removed skill stays as recorded** and shows as the selected choice in the skill dialog when editing.
 - **Wording settled before speccing (to avoid mid-draft churn):** episode table empty state "No episodes recorded yet."; guard dialog title "Leave without saving?", body "This episode hasn't been saved. If you leave now, it will be lost." with "Keep recording" / "Discard episode". Mine; the original used an alert.
+- **Accepted router Back quirk** (spec 016): after "Keep recording" on a Back press, a later Back skips one history entry. No data is lost; fixing it means reworking the hash router, which the gain does not justify now.

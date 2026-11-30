@@ -2,7 +2,7 @@
 id: STR-015
 title: Unsaved-episode guard
 epic: EPIC-004
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---
