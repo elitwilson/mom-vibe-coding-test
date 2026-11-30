@@ -2,7 +2,7 @@
 id: STR-012
 title: Episode operations and recording rules
 epic: EPIC-004
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---
