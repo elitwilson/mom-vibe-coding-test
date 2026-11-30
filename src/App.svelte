@@ -4,10 +4,13 @@
   import type { LogSnapshot, StudentLog } from './lib/domain/student-log';
   import type { Router } from './lib/navigation/router';
   import type { Route } from './lib/navigation/routes';
+  import { createNotices } from './lib/screens/notice.svelte';
   import StudentScreen from './lib/screens/StudentScreen.svelte';
   import StudentsScreen from './lib/screens/StudentsScreen.svelte';
 
   let { log, router }: { log: StudentLog; router: Router } = $props();
+
+  const notices = createNotices();
 
   let snapshot = $state<LogSnapshot>({
     students: [],
@@ -89,6 +92,6 @@
   {#if view.name === 'student'}
     <StudentScreen {log} {router} student={view.student} />
   {:else}
-    <StudentsScreen {log} {router} students={snapshot.students} />
+    <StudentsScreen {log} {router} students={snapshot.students} {notices} />
   {/if}
 </main>

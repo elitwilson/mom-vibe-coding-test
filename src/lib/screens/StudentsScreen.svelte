@@ -13,27 +13,57 @@
   import type { StudentLog } from '../domain/student-log';
   import { hrefFor } from '../navigation/routes';
   import type { Router } from '../navigation/router';
+  import AddStudentDialog from './AddStudentDialog.svelte';
+  import type { Notices } from './notice.svelte';
   import StudentRowActions from './StudentRowActions.svelte';
 
-  let { log, students }: { log: StudentLog; router: Router; students: readonly Student[] } =
-    $props();
+  let {
+    log,
+    router,
+    students,
+    notices,
+  }: {
+    log: StudentLog;
+    router: Router;
+    students: readonly Student[];
+    notices: Notices;
+  } = $props();
+
+  let addOpen = $state(false);
 
   const sorted = $derived(sortStudentsByLabel(students));
 
-  // Extension point: a row's "More" menu entries (e.g. skills, download, delete). Dialogs those
-  // entries open belong in this screen.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // Extension point: a row's "More" menu entries. Dialogs those entries open belong in this screen.
   function rowMenuItems(student: Student): MenuItem[] {
-    return [];
+    return [
+      {
+        label: 'Skills',
+        onselect: () => void router.navigate({ name: 'skills', studentId: student.id }),
+      },
+    ];
   }
 
-  // Extension point: opens the add-student flow from the empty state.
-  function openAddStudent(): void {}
+  function openAddStudent(): void {
+    addOpen = true;
+  }
+
+  // The notice is shown before navigating so it appears on the screen navigated to.
+  function onadded(student: Student, outcome: 'saved' | 'kept-for-session'): void {
+    notices.show(
+      outcome === 'saved' ? `${student.label} added.` : `${student.label} added for this session.`,
+    );
+    void router.navigate({ name: 'skills', studentId: student.id });
+  }
 </script>
 
 <div class="flex flex-col gap-6">
-  <!-- The header's actions area is left free for a later add or restore action. -->
-  <PageHeader title="Students" />
+  <PageHeader title="Students">
+    {#snippet actions()}
+      {#if students.length > 0}
+        <Button variant="primary" icon="plus" onclick={openAddStudent}>Add student</Button>
+      {/if}
+    {/snippet}
+  </PageHeader>
   <StorageStatus {log} />
   {#if students.length === 0}
     <p>
@@ -59,6 +89,8 @@
     />
   {/if}
 </div>
+
+<AddStudentDialog bind:open={addOpen} {log} {onadded} />
 
 {#snippet primary(student: Student)}
   <a

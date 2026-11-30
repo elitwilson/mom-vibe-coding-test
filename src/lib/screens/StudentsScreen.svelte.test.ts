@@ -1,10 +1,12 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen, within } from '@testing-library/svelte';
+import { describe, it, expect, vi } from 'vitest';
+import { tick } from 'svelte';
+import { render, screen, within, fireEvent } from '@testing-library/svelte';
 import StudentsScreen from './StudentsScreen.svelte';
 import { StudentLog } from '../domain/student-log';
 import { createLogStorage } from '../domain/storage';
 import { MemoryStore } from '../domain/testing/memory-store';
 import { createRouter } from '../navigation/router';
+import { createNotices } from './notice.svelte';
 import { setViewportWide } from '../components/testing/match-media';
 import type { Episode, Student } from '../domain/model';
 
@@ -19,10 +21,21 @@ function student(id: string, label: string, episodes: Episode[] = []): Student {
 }
 const plain = (s: string | null) => (s ?? '').replace(/[\u202f\u00a0]/g, ' ');
 
-function show(students: Student[]) {
-  const log = new StudentLog(createLogStorage(new MemoryStore()));
+function show(students: Student[], store = new MemoryStore()) {
+  const log = new StudentLog(createLogStorage(store));
+  for (const s of students) log.addStudent(s);
   const router = createRouter(window);
-  return render(StudentsScreen, { log, router, students });
+  const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+  const notices = createNotices();
+  const view = render(StudentsScreen, { log, router, students, notices });
+  return { ...view, log, router, navigate, notices };
+}
+
+async function addStudentThroughDialog(label: string) {
+  await fireEvent.input(screen.getByLabelText('New student label'), { target: { value: label } });
+  const form = (screen.getByLabelText('New student label') as HTMLInputElement).form!;
+  await fireEvent.submit(form);
+  await tick();
 }
 
 const roster = [
@@ -87,8 +100,47 @@ describe('StudentsScreen', () => {
     expect(screen.getByRole('link', { name: 'Sam' })).toHaveAttribute('href', '#/students/a%2Fb');
   });
 
-  it('shows no More button while no row menu items exist', () => {
+  it('opens the add dialog from the header Add student button when students exist', async () => {
     show(roster);
-    expect(screen.queryByRole('button', { name: /More actions/ })).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Add student' }));
+    await tick();
+    expect(screen.getByRole('dialog', { name: 'Add a student' })).toBeInTheDocument();
+  });
+
+  it('opens the add dialog from Add your first student and shows no header Add student button when empty', async () => {
+    show([]);
+    expect(screen.queryByRole('button', { name: 'Add student' })).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Add your first student' }));
+    await tick();
+    expect(screen.getByRole('dialog', { name: 'Add a student' })).toBeInTheDocument();
+  });
+
+  it('gives every row a More actions button whose Skills item navigates to that student skills screen', async () => {
+    const { navigate } = show(roster);
+    expect(screen.getAllByRole('button', { name: /^More actions for / })).toHaveLength(3);
+    await fireEvent.click(screen.getByRole('button', { name: 'More actions for Ben' }));
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Skills' }));
+    expect(navigate).toHaveBeenCalledWith({ name: 'skills', studentId: 'b' });
+  });
+
+  it('after a successful add shows the added notice and navigates to the new student skills screen', async () => {
+    const { log, navigate, notices } = show(roster);
+    await fireEvent.click(screen.getByRole('button', { name: 'Add student' }));
+    await tick();
+    await addStudentThroughDialog('Student A');
+    const added = log.students.find((s) => s.label === 'Student A')!;
+    expect(notices.current).toBe('Student A added.');
+    expect(navigate).toHaveBeenCalledWith({ name: 'skills', studentId: added.id });
+  });
+
+  it('words the notice for the session when the add could not be saved', async () => {
+    const store = new MemoryStore();
+    const { navigate, notices } = show([], store);
+    store.failWrites = true;
+    await fireEvent.click(screen.getByRole('button', { name: 'Add your first student' }));
+    await tick();
+    await addStudentThroughDialog('Student A');
+    expect(notices.current).toBe('Student A added for this session.');
+    expect(navigate).toHaveBeenCalledTimes(1);
   });
 });
