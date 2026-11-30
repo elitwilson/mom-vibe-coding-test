@@ -16,6 +16,7 @@
   import type { Router } from '../navigation/router';
   import AddStudentDialog from './AddStudentDialog.svelte';
   import type { Notices } from './notice.svelte';
+  import RestoreStudent from './RestoreStudent.svelte';
   import StudentRowActions from './StudentRowActions.svelte';
 
   let {
@@ -70,6 +71,7 @@
       {#if students.length > 0}
         <Button variant="primary" icon="plus" onclick={openAddStudent}>Add student</Button>
       {/if}
+      <RestoreStudent {log} onresult={(message) => (status = message)} />
     {/snippet}
   </PageHeader>
   <StorageStatus {log} />

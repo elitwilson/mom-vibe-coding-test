@@ -4,3 +4,6 @@ Verdict: APPROVED. Gate order: RED confirmed (both files fail at import; downloa
 
 ## Download entry points
 Verdict: APPROVED. Gate order: RED confirmed (5 new tests fail, 12 pass; only test files changed). Scope clean. Coverage clean. Note: `toHaveTextContent('')` in the StudentScreen test matches any text, so the "empty before download" assertion is vacuous; harmless.
+
+## Restore flow
+Verdict: APPROVED. Gate order: RED confirmed (RestoreStudent test fails at import; 3 new StudentsScreen tests fail, 15 pass). Scope clean. Coverage: all Restore UI criteria covered. Not covered (not criteria): typing the id-matched student's own label (exceptId path), Escape/close on dialogs.

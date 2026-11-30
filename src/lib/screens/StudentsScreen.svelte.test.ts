@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { tick } from 'svelte';
-import { render, screen, within, fireEvent } from '@testing-library/svelte';
+import { render, screen, within, fireEvent, waitFor } from '@testing-library/svelte';
 import StudentsScreen from './StudentsScreen.svelte';
 import { StudentLog } from '../domain/student-log';
 import { createLogStorage } from '../domain/storage';
@@ -174,5 +174,26 @@ describe('StudentsScreen', () => {
   it('keeps a status line in the page before anything has been downloaded', () => {
     show(roster);
     expect(statusTexts()).toContain('');
+  });
+
+  it.each([
+    ['no students', [] as Student[]],
+    ['students', roster],
+  ])('shows the Restore from a downloaded file button with %s', (_name, students) => {
+    show(students);
+    expect(
+      screen.getByRole('button', { name: 'Restore from a downloaded file' }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows a restore result in the status line', async () => {
+    const { container } = show([]);
+    const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
+    await fireEvent.change(input, {
+      target: { files: [new File(['hello,world'], 'x.csv', { type: 'text/csv' })] },
+    });
+    await waitFor(() =>
+      expect(statusTexts()).toContain('Choose a log downloaded from Safe Hands Log.'),
+    );
   });
 });
