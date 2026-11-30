@@ -24,10 +24,14 @@ describe('MenuButton trigger', () => {
     expect(screen.queryByRole('menu')).toBeNull();
   });
 
-  it('shows the given text instead of an aria-label when text is passed', () => {
-    render(MenuButton, { label: 'More', text: 'Actions', items: [] });
-    const trigger = screen.getByRole('button', { name: 'Actions' });
-    expect(trigger).not.toHaveAttribute('aria-label');
+  it('shows the visible text beside solid dots while keeping the full accessible name', () => {
+    render(MenuButton, { label: 'More actions for Sam', text: 'More', items: [] });
+    const trigger = screen.getByRole('button', { name: 'More actions for Sam' });
+    expect(trigger).toHaveAttribute('aria-label', 'More actions for Sam');
+    expect(trigger).not.toHaveAttribute('title');
+    expect(trigger).toHaveTextContent('More');
+    expect(trigger.querySelectorAll('svg circle')).toHaveLength(3);
+    expect(trigger.classList).toContain('border');
   });
 
   it('opens on click and names the menu by the trigger', async () => {

@@ -3,9 +3,8 @@
 
   let { name, class: className = 'size-5' }: { name: IconName; class?: string } = $props();
 
-  const paths: Record<IconName, string> = {
+  const paths: Record<Exclude<IconName, 'more'>, string> = {
     back: 'M15 18l-6-6 6-6',
-    more: 'M5 12h.01M12 12h.01M19 12h.01',
     close: 'M6 6l12 12M18 6L6 18',
     plus: 'M12 5v14M5 12h14',
     download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
@@ -26,5 +25,11 @@
   aria-hidden="true"
   focusable="false"
 >
-  <path d={paths[name]} />
+  {#if name === 'more'}
+    <circle cx="5" cy="12" r="2" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+    <circle cx="19" cy="12" r="2" fill="currentColor" stroke="none" />
+  {:else}
+    <path d={paths[name]} />
+  {/if}
 </svg>
