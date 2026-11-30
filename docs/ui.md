@@ -40,3 +40,14 @@ Every text/background pair in use is checked for WCAG AA in `tests/theme-contras
 | `PageHeader` | The `<h1>`, optional back link and page-level actions of every screen. |
 | `Banner` | A notice (`info`, `success`, `error`). Add `ondismiss` and `dismissLabel` for a dismiss button; the screen removes it. |
 | `MenuButton` | Secondary actions behind "More" (WAI-ARIA menu button). Choosing an item closes the menu and focuses the trigger before the action runs. |
+
+## Screens and navigation
+
+Routes are defined in one place, `src/lib/navigation/routes.ts` (the `Route` union, `parseHash`, `hrefFor`); `router.ts` beside it handles history and leave-guards. Route-level screens and their screen-specific parts live in `src/lib/screens/`; `src/lib/components/` stays for shared components.
+
+Two extension points for later work:
+
+- **Row actions.** `rowMenuItems` in `StudentsScreen.svelte` supplies the "More" menu entries; the More button appears only when it returns at least one item. Per-row direct buttons go in a `directActions` snippet passed to `StudentRowActions`.
+- **Student page.** `StudentScreen.svelte` fills the four areas of `StudentPageFrame` (primary action, links, management, main content). An area with no content renders nothing.
+
+A new route needs a `Route` variant, cases in `parseHash` and `hrefFor`, and a branch in `App.svelte`'s screen switch, including the redirect for an unknown student id.

@@ -63,7 +63,7 @@
 {#snippet primary(student: Student)}
   <a
     href={hrefFor({ name: 'student', studentId: student.id })}
-    class="inline-flex min-h-target items-center text-primary underline"
+    class="flex min-h-target min-w-target items-center text-primary underline"
   >
     {student.label}
   </a>
