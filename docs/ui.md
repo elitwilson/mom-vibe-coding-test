@@ -50,4 +50,6 @@ Two extension points for later work:
 - **Row actions.** `rowMenuItems` in `StudentsScreen.svelte` supplies the "More" menu entries; the More button appears only when it returns at least one item. Per-row direct buttons go in a `directActions` snippet passed to `StudentRowActions`.
 - **Student page.** `StudentScreen.svelte` fills the four areas of `StudentPageFrame` (primary action, links, management, main content). An area with no content renders nothing.
 
+- **Notices.** `App.svelte` creates one `notices` store (`src/lib/screens/notice.svelte.ts`) and passes it to every screen as the `notices` prop. Use it for a result that must survive a route change (for example "Student A added." shown on the screen navigated to): call `notices.show(message)` before navigating. The shell renders it in a dismissible banner and drops it at the next route change. A result that stays on the same screen goes in that screen's own status line instead.
+
 A new route needs a `Route` variant, cases in `parseHash` and `hrefFor`, and a branch in `App.svelte`'s screen switch, including the redirect for an unknown student id.
