@@ -55,7 +55,7 @@ describe('App routing', () => {
     expect(document.querySelector('select')).toBeNull();
     const studentLinks = screen
       .queryAllByRole('link')
-      .filter((a) => a.getAttribute('href')?.startsWith('#/students/'));
+      .filter((a) => /^#\/students\/[^/]+$/.test(a.getAttribute('href') ?? ''));
     expect(studentLinks).toHaveLength(0);
   });
 
@@ -128,5 +128,108 @@ describe('App shell', () => {
     log.reloadFromOtherWindow();
     await tick();
     expect(screen.getByText(BANNER)).toBeInTheDocument();
+  });
+});
+
+describe('App skills route', () => {
+  it('shows the Skills screen with its document title for a known student', () => {
+    open([sam], '#/students/s1/skills');
+    expect(screen.getByRole('heading', { level: 1, name: 'Skills for Sam' })).toBeInTheDocument();
+    expect(document.title).toBe('Skills for Sam – Safe Hands Log');
+  });
+
+  it('falls back to home and rewrites the address when the skills route names an unknown student', () => {
+    open([sam], '#/students/missing/skills');
+    expect(screen.getByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/');
+  });
+
+  it('returns home when the student on the Skills screen disappears after an other-window reload', async () => {
+    const { log, store } = open([sam, amy], '#/students/s1/skills');
+    store.seed(STORAGE_KEY, record([amy]));
+    log.reloadFromOtherWindow();
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument(),
+    );
+    expect(window.location.hash).toBe('#/');
+  });
+
+  it('links to Skills from the student page', () => {
+    open([sam], '#/students/s1');
+    expect(screen.getByRole('link', { name: 'Skills' })).toHaveAttribute(
+      'href',
+      '#/students/s1/skills',
+    );
+  });
+});
+
+async function addStudentA(students: Student[] = []) {
+  const view = open(students);
+  const openButton =
+    students.length > 0
+      ? screen.getByRole('button', { name: 'Add student' })
+      : screen.getByRole('button', { name: 'Add your first student' });
+  await fireEvent.click(openButton);
+  await tick();
+  const field = screen.getByLabelText('New student label') as HTMLInputElement;
+  await fireEvent.input(field, { target: { value: 'Student A' } });
+  await fireEvent.submit(field.form!);
+  await waitFor(() => expect(window.location.hash).toMatch(/^#\/students\/.+\/skills$/));
+  return view;
+}
+
+describe('App add-student flow and notices', () => {
+  it('lands on the new student Skills screen showing the added notice with the default skills', async () => {
+    await addStudentA();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Skills for Student A' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Student A added.')).toBeInTheDocument();
+    expect(
+      (['Skill 1', 'Skill 2', 'Skill 3', 'Skill 4'] as const).map(
+        (n) => (screen.getByLabelText(n) as HTMLInputElement).value,
+      ),
+    ).toEqual(['Use words', 'Take deep breaths', 'Walk away', 'Ask for help']);
+  });
+
+  it('removes the notice when it is dismissed and moves focus to the heading', async () => {
+    await addStudentA();
+    await screen.findByText('Student A added.');
+    const banner = screen.getByText('Student A added.').closest('[role="status"]')!;
+    expect(banner).toContainElement(screen.getByRole('button', { name: 'Dismiss' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await tick();
+    expect(screen.queryByText('Student A added.')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  it('removes the notice when the teacher moves on, and leaves the default skills saved', async () => {
+    const { log } = await addStudentA();
+    await screen.findByText('Student A added.');
+    await fireEvent.click(screen.getByRole('link', { name: 'Back to Student A' }));
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Student A' })).toBeInTheDocument(),
+    );
+    expect(screen.queryByText('Student A added.')).toBeNull();
+    expect(log.students[0].skills).toEqual([
+      'Use words',
+      'Take deep breaths',
+      'Walk away',
+      'Ask for help',
+    ]);
+  });
+
+  it('removes the notice and shows the save message when skills are saved', async () => {
+    await addStudentA();
+    await screen.findByText('Student A added.');
+    await fireEvent.click(screen.getByRole('button', { name: 'Save skill labels' }));
+    await tick();
+    expect(screen.queryByText('Student A added.')).toBeNull();
+    expect(screen.getByText('Skill labels saved for Student A.')).toBeInTheDocument();
+  });
+
+  it('adds from the header action when students already exist', async () => {
+    await addStudentA([sam]);
+    expect(await screen.findByText('Student A added.')).toBeInTheDocument();
   });
 });

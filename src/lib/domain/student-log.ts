@@ -1,5 +1,6 @@
 import { connectToOtherWindows } from './other-windows';
 import { SCHEMA_VERSION, type Student } from './model';
+import { checkSkills } from './student-setup';
 import {
   createLogStorage,
   getBrowserStorage,
@@ -131,6 +132,20 @@ export class StudentLog {
     if (this.labelTaken(copy.label, copy.id)) return { outcome: 'refused', reason: 'label-in-use' };
     const next = this.list.map((s, i) => (i === index ? copy : s));
     return this.commit(next, 'destructive');
+  }
+
+  /**
+   * Non-destructive: a skills edit loses no recorded data, since episodes keep their wording.
+   * Refused 'student-not-found' before any save. Throws RangeError when checkSkills refuses,
+   * so an unloadable record is never written.
+   */
+  setSkills(studentId: string, skills: readonly string[]): CommitResult {
+    const check = checkSkills(skills);
+    if (!check.ok) throw new RangeError(`Invalid skills: ${check.reason}`);
+    const index = this.list.findIndex((s) => s.id === studentId);
+    if (index === -1) return { outcome: 'refused', reason: 'student-not-found' };
+    const next = this.list.map((s, i) => (i === index ? { ...s, skills: check.skills } : s));
+    return this.commit(next, 'non-destructive');
   }
 
   private labelTaken(label: string, exceptId: string | undefined): boolean {

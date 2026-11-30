@@ -213,6 +213,92 @@ describe('StudentLog replaceStudent', () => {
   });
 });
 
+describe('StudentLog setSkills', () => {
+  const walker = (id: string, label: string) =>
+    student(id, label, {
+      skills: ['Walk away', 'Use words'],
+      episodes: [
+        {
+          id: 'e1',
+          setting: 'arrival',
+          justBefore: 'T',
+          hit: false,
+          skill: 'Walk away',
+          localDateTime: '2026-01-01T09:00',
+        },
+      ],
+    });
+
+  it('stores the checked skills in order and reports saved', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(walker('s1', 'A'));
+    expect(log.setSkills('s1', [' Step away ', '', 'Ask for help'])).toEqual({ outcome: 'saved' });
+    expect(log.students[0].skills).toEqual(['Step away', 'Ask for help']);
+  });
+
+  it('is read back in order by a new log over the same store', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(walker('s1', 'A'));
+    log.setSkills('s1', ['Ask for help', 'Step away']);
+    expect(logOver(store).students[0].skills).toEqual(['Ask for help', 'Step away']);
+  });
+
+  it('keeps the new skills for the session and switches to session-only when the save fails', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(walker('s1', 'A'));
+    store.failWrites = true;
+    expect(log.setSkills('s1', ['Step away'])).toEqual({ outcome: 'kept-for-session' });
+    expect(log.students[0].skills).toEqual(['Step away']);
+    expect(log.mode).toBe('session-only');
+  });
+
+  it('refuses an unknown student id without saving', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(walker('s1', 'A'));
+    const before = store.raw(STORAGE_KEY);
+    expect(log.setSkills('nope', ['Step away'])).toEqual({
+      outcome: 'refused',
+      reason: 'student-not-found',
+    });
+    expect(store.raw(STORAGE_KEY)).toBe(before);
+  });
+
+  it('throws RangeError for skills that fail the check and changes nothing', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(walker('s1', 'A'));
+    const before = store.raw(STORAGE_KEY);
+    expect(() => log.setSkills('s1', [])).toThrow(RangeError);
+    expect(() => log.setSkills('s1', ['a', 'A'])).toThrow(RangeError);
+    expect(() => log.setSkills('s1', ['a', 'b', 'c', 'd', 'e'])).toThrow(RangeError);
+    expect(log.students[0].skills).toEqual(['Walk away', 'Use words']);
+    expect(store.raw(STORAGE_KEY)).toBe(before);
+  });
+
+  it('leaves recorded episodes with the skill wording they were recorded with', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(walker('s1', 'A'));
+    log.setSkills('s1', ['Step away']);
+    expect(log.students[0].episodes[0].skill).toBe('Walk away');
+    expect(logOver(store).students[0].episodes[0].skill).toBe('Walk away');
+  });
+
+  it('keeps a skills edit in memory and writes nothing when stored data could not be read', () => {
+    const store = new MemoryStore();
+    store.seed(STORAGE_KEY, NOT_JSON);
+    const log = logOver(store);
+    log.addStudent(walker('s1', 'A'));
+    expect(log.setSkills('s1', ['Step away'])).toEqual({ outcome: 'kept-for-session' });
+    expect(log.students[0].skills).toEqual(['Step away']);
+    expect(store.raw(STORAGE_KEY)).toBe(NOT_JSON);
+  });
+});
+
 describe('openStudentLog', () => {
   it('builds a working log over the given store', () => {
     const store = new MemoryStore();
