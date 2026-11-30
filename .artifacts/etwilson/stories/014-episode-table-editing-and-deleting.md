@@ -2,7 +2,7 @@
 id: STR-014
 title: Episode table, editing and deleting an episode
 epic: EPIC-004
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---
