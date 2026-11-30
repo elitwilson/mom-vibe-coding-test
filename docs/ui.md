@@ -53,3 +53,6 @@ Two extension points for later work:
 - **Notices.** `App.svelte` creates one `notices` store (`src/lib/screens/notice.svelte.ts`) and passes it to every screen as the `notices` prop. Use it for a result that must survive a route change (for example "Student A added." shown on the screen navigated to): call `notices.show(message)` before navigating. The shell renders it in a dismissible banner and drops it at the next route change. A result that stays on the same screen goes in that screen's own status line instead.
 
 A new route needs a `Route` variant, cases in `parseHash` and `hrefFor`, and a branch in `App.svelte`'s screen switch, including the redirect for an unknown student id.
+
+- **Downloads.** `downloadStudentLog(student)` in `src/lib/browser/download.ts` triggers the CSV download and returns the filename; show `savedAsMessage(filename)` afterwards.
+- **Status line.** A screen keeps one always-present `<p role="status">` fed by local state for same-screen results (downloads, restore outcomes); never `role="alert"` for these.

@@ -4,6 +4,7 @@
   import ResponsiveList from '../components/ResponsiveList.svelte';
   import StorageStatus from '../components/StorageStatus.svelte';
   import type { MenuItem } from '../components/types';
+  import { downloadStudentLog, savedAsMessage } from '../browser/download';
   import type { Student } from '../domain/model';
   import {
     episodeCountText,
@@ -15,6 +16,7 @@
   import type { Router } from '../navigation/router';
   import AddStudentDialog from './AddStudentDialog.svelte';
   import type { Notices } from './notice.svelte';
+  import RestoreStudent from './RestoreStudent.svelte';
   import StudentRowActions from './StudentRowActions.svelte';
 
   let {
@@ -30,6 +32,7 @@
   } = $props();
 
   let addOpen = $state(false);
+  let status = $state('');
 
   const sorted = $derived(sortStudentsByLabel(students));
 
@@ -39,6 +42,12 @@
       {
         label: 'Skills',
         onselect: () => void router.navigate({ name: 'skills', studentId: student.id }),
+      },
+      {
+        label: 'Download log for Excel (.csv)',
+        onselect: () => {
+          status = savedAsMessage(downloadStudentLog(student));
+        },
       },
     ];
   }
@@ -62,9 +71,11 @@
       {#if students.length > 0}
         <Button variant="primary" icon="plus" onclick={openAddStudent}>Add student</Button>
       {/if}
+      <RestoreStudent {log} onresult={(message) => (status = message)} />
     {/snippet}
   </PageHeader>
   <StorageStatus {log} />
+  <p role="status">{status}</p>
   {#if students.length === 0}
     <p>
       Safe Hands Log keeps a simple record of a student's hitting and their use of replacement

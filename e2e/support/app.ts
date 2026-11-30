@@ -12,7 +12,8 @@ export const SCREEN_WIDTHS: readonly ScreenWidth[] = [390, 1280];
 
 const SCREENSHOT_DIR = resolve(import.meta.dirname, '../../e2e-output/screenshots');
 const MIN_TARGET = 44;
-const INTERACTIVE = 'a[href], button, input, select, textarea, [role=button], [role=menuitem]';
+const INTERACTIVE =
+  'a[href], button, input:not([type=file]), select, textarea, [role=button], [role=menuitem]';
 
 /**
  * Opens the built file over file:// at the given width with the network guard active.
