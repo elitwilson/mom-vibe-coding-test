@@ -14,3 +14,11 @@
 **Test command run:** `pnpm exec vitest run src/lib/components` - exit 0, 1 passed (scoped to the component directory)
 **Scope issues:** none
 **Coverage gaps:** none
+
+## Task: Layering lint rule
+
+## Verdict: APPROVED
+**Gate order:** RED confirmed (4 flagged-case tests fail; 2 allow cases pass as no-false-positive guards; only tsconfig.node.json touched, as declared)
+**Test command run:** `pnpm exec vitest run tests/layering-rule.test.ts` - non-zero (4 failed, 2 passed)
+**Scope issues:** none (tsconfig.node.json pulled forward from the type-check task, declared)
+**Coverage gaps:** none (all six spec cases present)

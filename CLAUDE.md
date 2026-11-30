@@ -23,3 +23,8 @@ The Node version in `.nvmrc` must be active first (`nvm use`).
 - Lint (Prettier check + ESLint): `pnpm lint`
 - Format (fix): `pnpm format`
 - Build: `pnpm build` — writes the single file `dist/Safe-Hands-Log.html`
+- Test: `pnpm test` — runs unit and component tests once from source; no build needed. `*.test.ts` runs in Node, `*.svelte.test.ts` runs in jsdom for component tests.
+
+## Layering rule
+
+Domain logic (episodes, counts, CSV, report rules, storage) lives in `src/lib/domain/` as plain TypeScript with no Svelte imports, is unit-tested directly without a DOM, and is kept apart from UI components in `src/lib/components/`. Components call into domain code, never the reverse. This is enforced by lint (a `no-restricted-imports` override in `eslint.config.js`), not by convention.
