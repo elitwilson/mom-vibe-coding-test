@@ -1,0 +1,15 @@
+import type { Snippet } from 'svelte';
+
+export type IconName =
+  'back' | 'more' | 'close' | 'plus' | 'download' | 'upload' | 'trash' | 'edit';
+export type ButtonVariant = 'primary' | 'secondary' | 'danger';
+export type BannerTone = 'info' | 'success' | 'error';
+export interface MenuItem {
+  label: string;
+  onselect: () => void;
+  tone?: 'default' | 'danger';
+}
+export interface ListColumn<T> {
+  header: string;
+  cell: Snippet<[T]>;
+}

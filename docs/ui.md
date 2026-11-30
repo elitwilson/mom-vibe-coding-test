@@ -1,0 +1,42 @@
+# UI foundations
+
+One visual identity, defined once in `src/app.css`, and a small set of shared components in `src/lib/components/`. Screens are built only from these. Layout and organisation are in `design-brief.md`; this page is about the parts.
+
+Import components by relative path, for example `import Button from '../lib/components/Button.svelte'`. Types come from `src/lib/components/types.ts`.
+
+## Conventions
+
+- **Wording is passed in.** No component contains product text. Labels, "Dismiss", close labels and column headers all come from the screen. A missing label is a type error, never a default.
+- **Tokens only.** Tailwind's default colours, type scale and radii are switched off, so `bg-red-500` produces nothing. No hex colours or arbitrary values (`w-[13px]`) in components; `tests/component-tokens.test.ts` enforces it.
+- **`data-initial-focus`.** Put it on the safe button of a Dialog (Cancel in a delete confirmation) and that element gets focus on open. Do not use `autofocus`.
+- **Opener may be gone.** If a dialog's action deletes the row that opened it, focus is not restored. The screen moves focus somewhere sensible, such as the page heading.
+- **Menus must not be clipped.** Do not set `overflow: hidden` on any cell or row that holds a MenuButton.
+
+## Tokens (`@theme` in `src/app.css`)
+
+| Group | Names | Use |
+| --- | --- | --- |
+| Colour, surfaces | `canvas`, `surface`, `surface-muted`, `border`, `control-border` | `border` is decorative dividers only; `control-border` is for input and secondary-button boundaries. |
+| Colour, text | `ink`, `ink-muted` | Body and secondary text. |
+| Colour, meaning | `primary*`, `danger*`, `info*`, `on-primary`, `on-danger` | Actions, destructive actions, notices. `-soft` is a tinted background. |
+| Type | `text-sm` to `text-2xl` | Size and line height together. |
+| Radius | `rounded-sm`, `-md`, `-lg` | Controls use `md`, cards `lg`. |
+| Spacing and target | default `--spacing` steps, `--spacing-target` | `min-h-target`, `size-target`: the 44px touch minimum. |
+| Shadow | `shadow-overlay` | Dialogs and menus only. |
+| Focus | `--color-focus`, global `:focus-visible` rule | Every focusable element shows a 3px outline; nothing to add per screen. |
+
+Every text/background pair in use is checked for WCAG AA in `tests/theme-contrast.test.ts`. Adjust a colour only if that test still passes.
+
+## Components
+
+| Component | Use when |
+| --- | --- |
+| `Button` | Any text action. `primary` for the one main action, `secondary` default, `danger` for destructive. Pass `href` for navigation (renders a link). |
+| `IconButton` | An icon-only action; `label` is required and becomes its accessible name. |
+| `Icon` | A decorative glyph inside a control. Add a name to `IconName` and a path to the map to extend. |
+| `TextField` | Any text, number, date or multiline input. Handles label, hint, error and ARIA wiring. |
+| `ResponsiveList` | A collection of records: a table from 48rem up, a list of rows below. The screen owns the empty state. |
+| `Dialog` | Confirmations and short forms that must be answered. Modal, traps Tab, Escape closes, focus returns to the opener. No backdrop click, so typed input is not lost. |
+| `PageHeader` | The `<h1>`, optional back link and page-level actions of every screen. |
+| `Banner` | A notice (`info`, `success`, `error`). Add `ondismiss` and `dismissLabel` for a dismiss button; the screen removes it. |
+| `MenuButton` | Secondary actions behind "More" (WAI-ARIA menu button). Choosing an item closes the menu and focuses the trigger before the action runs. |
