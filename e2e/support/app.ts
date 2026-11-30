@@ -23,10 +23,10 @@ const INTERACTIVE =
 export async function openApp(
   page: Page,
   context: BrowserContext,
-  options: { width: ScreenWidth; hash?: string; students?: Student[] },
+  options: { width: ScreenWidth; height?: number; hash?: string; students?: Student[] },
 ): Promise<GuardRecord> {
   const record = await guardNetwork(context, builtFileUrl);
-  await page.setViewportSize({ width: options.width, height: 900 });
+  await page.setViewportSize({ width: options.width, height: options.height ?? 900 });
   if (options.students) {
     const stored = JSON.stringify({ schemaVersion: 1, students: options.students });
     await context.addInitScript(

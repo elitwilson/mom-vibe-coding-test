@@ -33,7 +33,7 @@ for (const width of SCREEN_WIDTHS) {
       context,
     }) => {
       const record = await openApp(page, context, { width, students: roster });
-      await expect(page.getByRole('link', { name: 'amy' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'amy', exact: true })).toBeVisible();
       if (width === 1280) {
         const table = page.getByRole('table', { name: 'Students' });
         await expect(table.getByRole('columnheader')).toHaveText([
@@ -89,7 +89,7 @@ test.describe('navigation', () => {
     context,
   }) => {
     await openApp(page, context, { width: 1280, students: roster });
-    await page.getByRole('link', { name: 'Ben' }).click();
+    await page.getByRole('link', { name: 'Ben', exact: true }).click();
     await expect(page).toHaveURL(/#\/students\/b$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Ben' })).toBeVisible();
 
@@ -102,7 +102,7 @@ test.describe('navigation', () => {
 
   test('Enter on a focused row link opens the student', async ({ page, context }) => {
     await openApp(page, context, { width: 1280, students: roster });
-    await page.getByRole('link', { name: 'carl' }).focus();
+    await page.getByRole('link', { name: 'carl', exact: true }).focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { level: 1, name: 'carl' })).toBeVisible();
   });
@@ -130,7 +130,7 @@ test('saving in one window shows the banner in another, and Dismiss removes it',
   await openApp(page, context, { width: 1280, students: roster });
   const other = await context.newPage();
   await other.goto(page.url());
-  await expect(other.getByRole('link', { name: 'amy' })).toBeVisible();
+  await expect(other.getByRole('link', { name: 'amy', exact: true })).toBeVisible();
 
   const changed = [...roster, student('d', 'dana')];
   await other.evaluate(({ key, value }) => localStorage.setItem(key, value), {
@@ -138,7 +138,7 @@ test('saving in one window shows the banner in another, and Dismiss removes it',
     value: JSON.stringify({ schemaVersion: 1, students: changed }),
   });
 
-  await expect(page.getByRole('link', { name: 'dana' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'dana', exact: true })).toBeVisible();
   const banner = page.getByText(
     'Changes made in another Safe Hands Log window are now shown here.',
   );

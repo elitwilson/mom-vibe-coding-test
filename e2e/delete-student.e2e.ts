@@ -51,7 +51,7 @@ for (const width of SCREEN_WIDTHS) {
 
       await dialog.getByRole('button', { name: 'Delete Student A' }).click();
       await expect(dialog).toBeHidden();
-      await expect(page.getByRole('link', { name: 'Student A' })).toHaveCount(0);
+      await expect(page.getByRole('link', { name: 'Student A', exact: true })).toHaveCount(0);
       await expect(page.getByText('Student A was deleted.')).toBeVisible();
       expectNoNetwork(record);
     });
@@ -74,7 +74,7 @@ for (const width of SCREEN_WIDTHS) {
       context,
     }) => {
       await openApp(page, context, { width, students: [studentA, studentB] });
-      await page.getByRole('link', { name: 'Student A' }).click();
+      await page.getByRole('link', { name: 'Student A', exact: true }).click();
       await page.getByRole('button', { name: 'Delete student' }).click();
       await page
         .getByRole('dialog', { name: 'Delete Student A?' })
@@ -86,7 +86,7 @@ for (const width of SCREEN_WIDTHS) {
       await page.goBack();
       await expect(page.getByRole('heading', { level: 1, name: 'Students' })).toBeVisible();
       await expect(page).toHaveURL(/#\/$/);
-      await expect(page.getByRole('link', { name: 'Student A' })).toHaveCount(0);
+      await expect(page.getByRole('link', { name: 'Student A', exact: true })).toHaveCount(0);
     });
 
     test('keeps the dialog open and the student listed when the browser cannot save', async ({
@@ -104,7 +104,7 @@ for (const width of SCREEN_WIDTHS) {
       await dialog.getByRole('button', { name: 'Delete Student A' }).click();
       await expect(dialog.getByRole('status')).toHaveText(REFUSED);
       await dialog.getByRole('button', { name: 'Cancel' }).click();
-      await expect(page.getByRole('link', { name: 'Student A' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Student A', exact: true })).toBeVisible();
     });
 
     test('Escape closes the dialog and the student remains', async ({ page, context }) => {
@@ -112,7 +112,7 @@ for (const width of SCREEN_WIDTHS) {
       await chooseDeleteFromRow(page, 'Student A');
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog')).toBeHidden();
-      await expect(page.getByRole('link', { name: 'Student A' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Student A', exact: true })).toBeVisible();
     });
   });
 }
