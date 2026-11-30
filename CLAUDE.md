@@ -16,4 +16,10 @@ When something is not settled by your spec, the vision, the design brief, or the
 
 ## Commands
 
-Not established yet. The first piece of work sets up the project; whoever does it replaces this section with the exact commands for install, type-check, test, and build.
+The Node version in `.nvmrc` must be active first (`nvm use`).
+
+- Install: `pnpm install`
+- Type-check: `pnpm type-check`
+- Lint (Prettier check + ESLint): `pnpm lint`
+- Format (fix): `pnpm format`
+- Build: `pnpm build` — writes the single file `dist/Safe-Hands-Log.html`
