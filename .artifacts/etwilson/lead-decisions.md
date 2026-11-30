@@ -37,3 +37,15 @@ Every place the lead developer's judgment stood in for the owner's, because the 
 - **No raw-data download when stored data is unreadable.** Beyond the original; kept to the original's "never overwrite what couldn't be read".
 - **Story-level calls accepted (STR-004–006):** fix the original's formula-prefix round-trip loss (`'=x` came back as `=x`); a window that can't save ignores other windows' storage events (its memory may be the only copy); a newer stored schema is treated as unreadable (session-only, never overwritten); an id match whose label belongs to another stored student is a label conflict, not a replace. All lean toward never losing data.
 - **Write failure retries; read failure doesn't (spec 004 review).** The story said one storage failure makes the session session-only. The original retries each save after a failed write and only refuses to write after an unreadable read. I took the original's behavior: retrying loses less data and the in-memory record is the whole state.
+
+## 2026-11-30 — epic drafting, "A place for everything" (asked by: epic drafter)
+
+- **No stub routes for later screens.** Each later theme adds its own route and its own buttons on the row and student page. Placeholder screens would ship a half-product between themes.
+- **After adding a student, land on their Skills screen** with the original's four defaults filled in. The original adds with defaults and leaves setup to a collapsed section; nothing says where to go next, and the defaults are generic.
+- **Download-location wording** ("Saved as <filename>. Your browser usually puts downloads in your Downloads folder.") is the drafter's; the original has none. The guides theme may refine it.
+- **Visual identity:** green-leaning palette, system fonts, inline SVG icons, Tailwind theme tokens; WCAG AA contrast, visible focus, 44px touch targets. The brief allowed green and left the rest open.
+- **`docs/ui.md`** names the tokens and shared components so later screens built by other agents don't drift — the brief's own stated risk.
+- **axe-core accessibility check in e2e at 390px and 1280px**, failing on violations; screenshots are for the lead to inspect, not pixel diffs. Vision requires keyboard/screen-reader use; this makes it checked.
+- **Other-window banner wording:** "Changes made in another Safe Hands Log window are now shown here." with "Dismiss". Mine; the original has no multi-window handling.
+- **Students list ordered alphabetically (case-insensitive)**; the original used insertion order, invisible to the teacher. **Row management in a "More" menu** (Skills, Download, Delete) with room for Record/Report as direct actions later; **delete also on the Student page.** Conventional web-app patterns where the brief is silent.
+- **No dark mode** (story-level, accepted): nothing asks for it and it doubles contrast work. **Label rules live in the domain, owned by STR-009; STR-010 depends on STR-009** so the restore label-clash dialog reuses them rather than duplicating.
