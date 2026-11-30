@@ -1,8 +1,9 @@
 ---
 number: 010
 story: STR-010
-status: ready
+status: complete
 created: 2026-11-30
+completed: 2026-11-30
 base_branch: main
 depends_on: [STR-007, STR-008, STR-009]
 scope_files:
