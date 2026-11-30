@@ -13,7 +13,7 @@ describe('createId', () => {
   it('returns 1000 distinct v4 UUIDs when only getRandomValues exists', () => {
     const onlyRandomValues = {
       getRandomValues: <T extends ArrayBufferView | null>(array: T): T =>
-        crypto.getRandomValues(array),
+        crypto.getRandomValues(array as Uint8Array<ArrayBuffer>) as unknown as T,
     };
     const ids = new Set(Array.from({ length: 1000 }, () => createId(onlyRandomValues)));
     expect(ids.size).toBe(1000);
