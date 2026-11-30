@@ -37,9 +37,15 @@ export function createRouter(win: RouterWindow = globalThis.window): Router {
   // Starting hash: '' and unknown hashes become '#/' without a history entry.
   if (win.location.hash !== hrefFor(current)) rewrite(current);
 
+  // Marks a decision as pending so overlapping navigation is refused until guards answer.
   async function allowed(to: Route): Promise<boolean> {
-    const results = await Promise.all([...guards].map((guard) => guard(to)));
-    return results.every((result) => result === true);
+    deciding = true;
+    try {
+      const results = await Promise.all([...guards].map((guard) => guard(to)));
+      return results.every((result) => result === true);
+    } finally {
+      deciding = false;
+    }
   }
 
   async function onHashChange() {
@@ -58,14 +64,7 @@ export function createRouter(win: RouterWindow = globalThis.window): Router {
     }
     // Show where the user still is while guards decide; replaceState fires no hashchange.
     rewrite(current);
-    deciding = true;
-    let ok = false;
-    try {
-      ok = await allowed(to);
-    } finally {
-      deciding = false;
-    }
-    if (ok) {
+    if (await allowed(to)) {
       rewrite(to);
       current = to;
       notify();
@@ -88,14 +87,7 @@ export function createRouter(win: RouterWindow = globalThis.window): Router {
     async navigate(to) {
       if (deciding) return false;
       if (guards.size > 0) {
-        deciding = true;
-        let ok = false;
-        try {
-          ok = await allowed(to);
-        } finally {
-          deciding = false;
-        }
-        if (!ok) return false;
+        if (!(await allowed(to))) return false;
       }
       if (sameRoute(to, current)) return true;
       current = to;

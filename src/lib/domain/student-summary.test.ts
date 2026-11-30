@@ -14,7 +14,7 @@ function episode(id: string, localDateTime: string): Episode {
 function student(label: string, episodes: Episode[] = []): Student {
   return { id: label, label, skills: ['Use words'], episodeDescription: 'd', episodes };
 }
-const plain = (s: string) => s.replace(/[  ]/g, ' ');
+const plain = (s: string) => s.replace(/[\u202f\u00a0]/g, ' ');
 
 describe('sortStudentsByLabel', () => {
   it('orders labels alphabetically ignoring case without mutating the input', () => {
