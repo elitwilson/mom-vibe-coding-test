@@ -4,9 +4,10 @@
     label: string;
   }
 
-  // The radio or checkbox covers its whole tile, so the full tile is the touch target.
+  // The radio or checkbox covers its whole tile, so the full tile is the touch target. The outline
+  // is an inset ring rather than a border so it does not shrink the input below 44px.
   export const TILE_CLASSES =
-    'relative flex min-h-target min-w-0 items-center justify-center rounded-md border border-control-border bg-surface px-3 py-2 text-center break-words has-checked:border-primary has-checked:bg-primary-soft has-checked:font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus';
+    'relative flex min-h-target min-w-0 items-center justify-center rounded-md inset-ring-1 inset-ring-control-border bg-surface px-3 py-2 text-center break-words has-checked:inset-ring-2 has-checked:inset-ring-primary has-checked:bg-primary-soft has-checked:font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus';
   export const TILE_INPUT_CLASSES =
     'absolute inset-0 size-full cursor-pointer appearance-none opacity-0';
 </script>
