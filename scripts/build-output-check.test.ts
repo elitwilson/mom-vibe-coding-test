@@ -1,5 +1,14 @@
-import { describe, it, expect } from 'vitest';
-import { BUILT_FILE_NAME, checkOutputFiles, findExternalReferences } from './build-output-check.ts';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { ResolvedConfig } from 'vite';
+import {
+  BUILT_FILE_NAME,
+  buildOutputCheck,
+  checkOutputFiles,
+  findExternalReferences,
+} from './build-output-check.ts';
 
 describe('checkOutputFiles', () => {
   it('accepts an output folder holding only the built file', () => {
@@ -81,5 +90,49 @@ describe('findExternalReferences', () => {
 
   it.each(passed)('does not flag %s', (_name, source) => {
     expect(findExternalReferences(source)).toEqual([]);
+  });
+});
+
+describe('buildOutputCheck plugin', () => {
+  let root: string;
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), 'output-check-'));
+    mkdirSync(join(root, 'dist'));
+  });
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  function runCheck() {
+    const plugin = buildOutputCheck();
+    const configResolved = plugin.configResolved as (c: ResolvedConfig) => void;
+    configResolved({ root, build: { outDir: 'dist' } } as ResolvedConfig);
+    const closeBundle = plugin.closeBundle as () => void;
+    return () => closeBundle();
+  }
+
+  it('runs after the build as a post-enforced build-only plugin', () => {
+    const plugin = buildOutputCheck();
+    expect(plugin).toMatchObject({ name: 'build-output-check', apply: 'build', enforce: 'post' });
+  });
+
+  it('passes a clean output folder', () => {
+    writeFileSync(join(root, 'dist', BUILT_FILE_NAME), '<p>Safe Hands Log</p>');
+    expect(runCheck()).not.toThrow();
+  });
+
+  it('fails naming an extra file in a subfolder of the output folder', () => {
+    writeFileSync(join(root, 'dist', BUILT_FILE_NAME), '<p>ok</p>');
+    mkdirSync(join(root, 'dist', 'assets'));
+    writeFileSync(join(root, 'dist', 'assets', 'index.js'), '');
+    expect(runCheck()).toThrow(/^Build output check failed:[\s\S]*assets\/index\.js/);
+  });
+
+  it('fails quoting an external load found in the built file', () => {
+    writeFileSync(join(root, 'dist', BUILT_FILE_NAME), '<img src="https://example.com/x.png">');
+    expect(runCheck()).toThrow(/^Build output check failed:[\s\S]*https:\/\/example\.com\/x\.png/);
+  });
+
+  it('fails when the built file is missing', () => {
+    expect(runCheck()).toThrow(/Build output check failed:[\s\S]*Safe-Hands-Log\.html/);
   });
 });

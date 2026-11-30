@@ -1,3 +1,7 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import type { Plugin } from 'vite';
+
 export const BUILT_FILE_NAME = 'Safe-Hands-Log.html';
 
 export type ExternalReferenceKind = 'attribute' | 'css-url' | 'import' | 'fetch';
@@ -42,4 +46,39 @@ export function checkOutputFiles(relativePaths: string[]): string[] {
     errors.push(`Missing expected output file: ${BUILT_FILE_NAME}`);
   }
   return errors;
+}
+
+function listFiles(dir: string, prefix = ''): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory()
+      ? listFiles(join(dir, entry.name), `${prefix}${entry.name}/`)
+      : [`${prefix}${entry.name}`],
+  );
+}
+
+// Reads the folder from disk (not the in-memory bundle) so files copied from public/
+// or emitted by other plugins are caught too.
+export function buildOutputCheck(): Plugin {
+  let outDir = '';
+  return {
+    name: 'build-output-check',
+    apply: 'build',
+    enforce: 'post',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      const files = existsSync(outDir) ? listFiles(outDir) : [];
+      const problems = checkOutputFiles(files);
+      if (files.includes(BUILT_FILE_NAME)) {
+        const html = readFileSync(join(outDir, BUILT_FILE_NAME), 'utf8');
+        for (const ref of findExternalReferences(html)) {
+          problems.push(`External load (${ref.kind}) in ${BUILT_FILE_NAME}: ${ref.match}`);
+        }
+      }
+      if (problems.length > 0) {
+        throw new Error(`Build output check failed:\n${problems.join('\n')}`);
+      }
+    },
+  };
 }
