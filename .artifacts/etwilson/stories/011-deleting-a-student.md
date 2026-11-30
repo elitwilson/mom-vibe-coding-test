@@ -2,7 +2,7 @@
 id: STR-011
 title: Deleting a student
 epic: EPIC-003
-status: open
+status: specced
 priority: medium
 created: 2026-11-30
 ---
