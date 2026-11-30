@@ -26,4 +26,21 @@ export default ts.config(
   },
   prettier,
   ...svelte.configs.prettier,
+  {
+    files: ['src/lib/domain/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['svelte', 'svelte/*', '*.svelte', '*.svelte.ts', '*.svelte.js'],
+              message:
+                'Layering rule: src/lib/domain/ is plain TypeScript and must not import Svelte or Svelte files. Put UI code in src/lib/components/.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 );
