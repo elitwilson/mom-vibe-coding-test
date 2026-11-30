@@ -1,2 +1,3 @@
 - Entry points: one approved test asserted the status lines do not contain "was deleted.", but the refused message itself ("No student was deleted.") contains that text. Narrowed the assertion to "Ben was deleted." at GREEN time; behavior unchanged.
 - StudentsScreen focus move locates the list via a root element ref and `a[href^="#/students/"]`, falling back to the `h1`.
+- E2E task: the e2e tests exercise behavior already built by the earlier tasks, so they pass on first run; there is no failing RED for them. Disclosed to the reviewer, who reviews them as regression guards over existing behavior.
