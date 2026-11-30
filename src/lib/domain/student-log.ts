@@ -17,13 +17,23 @@ export type CommitResult =
       reason: 'save-failed' | 'label-in-use' | 'id-in-use' | 'student-not-found';
     };
 
+export interface LogSnapshot {
+  readonly students: readonly Student[];
+  readonly mode: StorageMode;
+  readonly updatedFromAnotherWindow: boolean;
+}
+export type LogListener = (snapshot: LogSnapshot) => void;
+export type Unsubscribe = () => void;
+
 export class StudentLog {
   private readonly storage: LogStorage;
   private list: Student[];
   private currentMode: StorageMode;
   // Set when stored data could not be read; never cleared, so a write can
   // never overwrite data the app did not understand.
-  private readonly readLocked: boolean;
+  private readLocked: boolean;
+  private updatedFlag = false;
+  private readonly listeners = new Set<LogListener>();
 
   constructor(storage: LogStorage) {
     this.storage = storage;
@@ -39,6 +49,50 @@ export class StudentLog {
 
   get students(): readonly Student[] {
     return this.list;
+  }
+
+  get updatedFromAnotherWindow(): boolean {
+    return this.updatedFlag;
+  }
+
+  /** Calls listener immediately with the current snapshot, then after every state change. */
+  subscribe(listener: LogListener): Unsubscribe {
+    this.listeners.add(listener);
+    listener(this.snapshot());
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  /** Sets updatedFromAnotherWindow to false; notifies only if it was true. */
+  clearUpdatedFromAnotherWindow(): void {
+    if (!this.updatedFlag) return;
+    this.updatedFlag = false;
+    this.notify();
+  }
+
+  private snapshot(): LogSnapshot {
+    return {
+      students: this.list,
+      mode: this.currentMode,
+      updatedFromAnotherWindow: this.updatedFlag,
+    };
+  }
+
+  private notify(): void {
+    const snapshot = this.snapshot();
+    for (const listener of [...this.listeners]) {
+      // A listener removed by an earlier listener during this pass is not called.
+      if (this.listeners.has(listener)) listener(snapshot);
+    }
+  }
+
+  /** Single place the mode changes; notifies when it actually changes. Returns whether it changed. */
+  private setMode(mode: StorageMode): boolean {
+    if (this.currentMode === mode) return false;
+    this.currentMode = mode;
+    this.notify();
+    return true;
   }
 
   /** Non-destructive. Refused 'label-in-use' / 'id-in-use' before any save. */
@@ -71,14 +125,15 @@ export class StudentLog {
       !this.readLocked && this.storage.save({ schemaVersion: SCHEMA_VERSION, students: next });
     if (saved) {
       this.list = next;
-      this.currentMode = 'saving';
+      if (!this.setMode('saving')) this.notify();
       return { outcome: 'saved' };
     }
-    this.currentMode = 'session-only';
     if (kind === 'non-destructive') {
       this.list = next;
+      if (!this.setMode('session-only')) this.notify();
       return { outcome: 'kept-for-session' };
     }
+    this.setMode('session-only');
     return { outcome: 'refused', reason: 'save-failed' };
   }
 }

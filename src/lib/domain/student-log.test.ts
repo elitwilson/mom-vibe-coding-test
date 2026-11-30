@@ -255,3 +255,115 @@ describe('StudentLog persistence across instances', () => {
     expect(second.mode).toBe('saving');
   });
 });
+
+describe('StudentLog subscribe', () => {
+  it('calls the listener synchronously with the current snapshot before returning', () => {
+    const log = logOver(new MemoryStore());
+    const listener = vi.fn();
+    log.subscribe(listener);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledWith({
+      students: [],
+      mode: 'saving',
+      updatedFromAnotherWindow: false,
+    });
+  });
+
+  it('reports session-only in the immediate snapshot when stored data is unreadable', () => {
+    const store = new MemoryStore();
+    store.seed(STORAGE_KEY, NOT_JSON);
+    const listener = vi.fn();
+    logOver(store).subscribe(listener);
+    expect(listener.mock.calls[0][0].mode).toBe('session-only');
+  });
+
+  it('notifies a snapshot with session-only and the new student when a save fails, and saving again once a save succeeds', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    const listener = vi.fn();
+    log.subscribe(listener);
+    store.failWrites = true;
+    log.addStudent(student('s1', 'A'));
+    const failed = listener.mock.calls.at(-1)![0];
+    expect(failed.mode).toBe('session-only');
+    expect(failed.students).toEqual([student('s1', 'A')]);
+
+    store.failWrites = false;
+    log.addStudent(student('s2', 'B'));
+    const recovered = listener.mock.calls.at(-1)![0];
+    expect(recovered.mode).toBe('saving');
+    expect(recovered.students).toHaveLength(2);
+  });
+
+  it('notifies after a successful add with the new student list', () => {
+    const log = logOver(new MemoryStore());
+    const listener = vi.fn();
+    log.subscribe(listener);
+    log.addStudent(student('s1', 'A'));
+    expect(listener.mock.calls.length).toBeGreaterThan(1);
+    expect(listener.mock.calls.at(-1)![0].students).toEqual([student('s1', 'A')]);
+  });
+
+  it('does not notify for a refused add that changes nothing', () => {
+    const log = logOver(new MemoryStore());
+    log.addStudent(student('s1', 'Alpha'));
+    const listener = vi.fn();
+    log.subscribe(listener);
+    listener.mockClear();
+    expect(log.addStudent(student('s2', 'ALPHA'))).toEqual({
+      outcome: 'refused',
+      reason: 'label-in-use',
+    });
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('does not notify for a failed replace when already session-only', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A'));
+    store.failWrites = true;
+    log.replaceStudent(student('s1', 'A', { episodeDescription: 'x' }));
+    const listener = vi.fn();
+    log.subscribe(listener);
+    listener.mockClear();
+    log.replaceStudent(student('s1', 'A', { episodeDescription: 'y' }));
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('stops calling a listener after it unsubscribes while other listeners keep being called', () => {
+    const log = logOver(new MemoryStore());
+    const gone = vi.fn();
+    const kept = vi.fn();
+    const unsubscribe = log.subscribe(gone);
+    log.subscribe(kept);
+    unsubscribe();
+    gone.mockClear();
+    kept.mockClear();
+    log.addStudent(student('s1', 'A'));
+    expect(gone).not.toHaveBeenCalled();
+    expect(kept).toHaveBeenCalled();
+  });
+
+  it('still calls other listeners when one unsubscribes during notification', () => {
+    const log = logOver(new MemoryStore());
+    const second = vi.fn();
+    let unsubscribeFirst = () => {};
+    unsubscribeFirst = log.subscribe(() => unsubscribeFirst());
+    log.subscribe(second);
+    second.mockClear();
+    log.addStudent(student('s1', 'A'));
+    expect(second).toHaveBeenCalled();
+  });
+});
+
+describe('StudentLog clearUpdatedFromAnotherWindow', () => {
+  it('does not notify when the flag is already false', () => {
+    const log = logOver(new MemoryStore());
+    const listener = vi.fn();
+    log.subscribe(listener);
+    listener.mockClear();
+    log.clearUpdatedFromAnotherWindow();
+    expect(listener).not.toHaveBeenCalled();
+    expect(log.updatedFromAnotherWindow).toBe(false);
+  });
+});
