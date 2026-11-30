@@ -77,27 +77,25 @@
     <p role="status">{status}</p>
     <DeleteStudentDialog bind:open={deleteOpen} {log} {student} ondeleted={onStudentDeleted} />
   {/snippet}
-  {#snippet children()}
-    <section aria-labelledby={headingId} class="flex flex-col gap-3">
-      <h2 id={headingId} class="text-xl font-semibold">Episodes</h2>
-      {#if episodes.length > 0}
-        <ResponsiveList
-          items={episodes}
-          key={(e) => e.id}
-          caption="Episodes"
-          primaryHeader="When"
-          {primary}
-          columns={[
-            { header: 'What was happening', cell: setting },
-            { header: 'What happened just before', cell: justBefore },
-            { header: 'What the student did', cell: outcome },
-          ]}
-          actionsHeader="Actions"
-          {actions}
-        />
-      {:else}
-        <p>No episodes recorded yet.</p>
-      {/if}
-    </section>
-  {/snippet}
+  <section aria-labelledby={headingId} class="flex flex-col gap-3">
+    <h2 id={headingId} class="text-xl font-semibold">Episodes</h2>
+    {#if episodes.length > 0}
+      <ResponsiveList
+        items={episodes}
+        key={(e) => e.id}
+        caption="Episodes"
+        primaryHeader="When"
+        {primary}
+        columns={[
+          { header: 'What was happening', cell: setting },
+          { header: 'What happened just before', cell: justBefore },
+          { header: 'What the student did', cell: outcome },
+        ]}
+        actionsHeader="Actions"
+        {actions}
+      />
+    {:else}
+      <p>No episodes recorded yet.</p>
+    {/if}
+  </section>
 </StudentPageFrame>
