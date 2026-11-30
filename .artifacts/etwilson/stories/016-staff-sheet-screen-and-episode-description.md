@@ -2,7 +2,7 @@
 id: STR-016
 title: Staff sheet screen and episode description
 epic: EPIC-005
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---
