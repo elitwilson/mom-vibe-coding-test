@@ -36,7 +36,7 @@ Committed. Work has started, or it is the next thing to start.
 - **Problem:** Nothing yet turns the vision's stack into a single HTML file that opens offline from a folder, so no other work can be shown to meet the delivery constraint or be type-checked and tested.
 - **Outcome:** Building the project produces one self-contained, minified HTML file that opens from `file://` with no network, and the project's type-check and tests run against a conventional structure that later work extends.
 - **Objective:** O2, O4
-- **Links:** none yet — next to start
+- **Links:** EPIC-001
 - **Notes:** No prerequisites. Every other theme depends on this one.
 
 ## Next
