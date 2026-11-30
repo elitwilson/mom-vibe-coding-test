@@ -1,0 +1,7 @@
+dist/
+reference/
+.artifacts/
+docs/
+.serena/
+*.md
+pnpm-lock.yaml
