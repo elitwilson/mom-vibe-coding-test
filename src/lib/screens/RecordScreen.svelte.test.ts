@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { setViewportWide } from '../components/testing/match-media';
 import { render, screen, fireEvent, within } from '@testing-library/svelte';
 import RecordScreen from './RecordScreen.svelte';
 import { StudentLog } from '../domain/student-log';
@@ -314,5 +315,151 @@ describe('RecordScreen', () => {
   it('keeps the result line above the form', () => {
     show();
     expect(follows(resultLine(), save().closest('form')!)).toBe(true);
+  });
+});
+
+describe('RecordScreen on a phone', () => {
+  const SETTING = 'What was happening?';
+  const BEFORE = 'What happened just before?';
+  const OUTCOME = 'What did the student do?';
+  const group = (name: string) => screen.queryByRole('group', { name });
+  const phone = () => {
+    setViewportWide(false);
+    return show();
+  };
+  const current = () =>
+    screen.getAllByRole('listitem').find((i) => i.getAttribute('aria-current') === 'step');
+
+  it('shows only the setting question at first and no result link', () => {
+    phone();
+    expect(group(SETTING)).toBeInTheDocument();
+    expect(group(BEFORE)).toBeNull();
+    expect(group(OUTCOME)).toBeNull();
+    expect(current()).toHaveTextContent('Setting');
+  });
+
+  it('does not move focus on first render', () => {
+    phone();
+    expect(group(SETTING)).not.toHaveFocus();
+  });
+
+  it('moves to just-before after a setting is chosen, then to the outcome step', async () => {
+    phone();
+    await click('radio', 'Recess');
+    expect(group(SETTING)).toBeNull();
+    expect(group(BEFORE)).toBeInTheDocument();
+    expect(group(BEFORE)).toHaveFocus();
+    await click('radio', 'Unknown');
+    expect(group(BEFORE)).toBeNull();
+    expect(group(OUTCOME)).toHaveFocus();
+  });
+
+  it('holds Hit, Used a skill, the time line, Save and Clear on the outcome step only', async () => {
+    phone();
+    await click('radio', 'Recess');
+    expect(screen.queryByRole('button', { name: 'Save episode' })).toBeNull();
+    expect(screen.queryByText(STAMPED)).toBeNull();
+    await click('radio', 'Unknown');
+    expect(screen.getByRole('checkbox', { name: 'Hit' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Used a skill' })).toBeInTheDocument();
+    expect(screen.getByText(STAMPED)).toBeInTheDocument();
+    expect(save()).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Clear episode' })).toBeInTheDocument();
+  });
+
+  it('stays on the outcome step when Hit or a skill is chosen', async () => {
+    phone();
+    await click('radio', 'Recess');
+    await click('radio', 'Unknown');
+    await click('checkbox', 'Hit');
+    await click('button', 'Used a skill');
+    await click('button', 'Use words');
+    expect(group(OUTCOME)).toBeInTheDocument();
+    expect(current()).toHaveTextContent('Outcome');
+  });
+
+  it('marks the current step and shows the answers chosen so far', async () => {
+    phone();
+    await click('radio', 'Recess');
+    expect(current()).toHaveTextContent('Just before');
+    expect(screen.getByText('Recess')).toBeInTheDocument();
+    await click('radio', 'Unknown');
+    expect(current()).toHaveTextContent('Outcome');
+    expect(screen.getByText('Unknown')).toBeInTheDocument();
+  });
+
+  it('returns to an earlier step from the indicator with its answer still selected', async () => {
+    phone();
+    await click('radio', 'Recess');
+    await click('radio', 'Unknown');
+    await fireEvent.click(screen.getByRole('button', { name: /^Setting/ }));
+    expect(group(OUTCOME)).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Recess' })).toBeChecked();
+    expect(group(SETTING)).toHaveFocus();
+  });
+
+  it('moves on when the already selected choice is tapped on a revisited step', async () => {
+    phone();
+    await click('radio', 'Recess');
+    await click('radio', 'Unknown');
+    await fireEvent.click(screen.getByRole('button', { name: /^Setting/ }));
+    await click('radio', 'Recess');
+    expect(group(BEFORE)).toBeInTheDocument();
+  });
+
+  it('keeps the step on an arrow-key selection but stamps the time', async () => {
+    phone();
+    await fireEvent.keyDown(screen.getByRole('radio', { name: 'Arrival' }), { key: 'ArrowRight' });
+    await click('radio', 'Whole-group instruction');
+    expect(group(SETTING)).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Whole-group instruction' })).toBeChecked();
+    await fireEvent.keyDown(screen.getByRole('radio', { name: 'Whole-group instruction' }), {
+      key: 'Enter',
+    });
+    expect(group(BEFORE)).toBeInTheDocument();
+    await click('radio', 'Unknown');
+    expect(screen.getByText(STAMPED)).toBeInTheDocument();
+  });
+
+  it('does not submit the form when Enter advances from a revisited step', async () => {
+    const { log } = phone();
+    await click('radio', 'Recess');
+    await click('radio', 'Unknown');
+    await click('checkbox', 'Hit');
+    await fireEvent.click(screen.getByRole('button', { name: /^Setting/ }));
+    await fireEvent.keyDown(screen.getByRole('radio', { name: 'Recess' }), { key: 'Enter' });
+    expect(log.students[0].episodes).toHaveLength(0);
+    expect(group(BEFORE)).toBeInTheDocument();
+  });
+
+  it('returns to the first question after saving, with the result showing', async () => {
+    phone();
+    await click('radio', 'Recess');
+    await click('radio', 'Unknown');
+    await click('checkbox', 'Hit');
+    await click('button', 'Save episode');
+    expect(group(SETTING)).toBeInTheDocument();
+    expect(group(SETTING)).toHaveFocus();
+    expect(resultLine().textContent).toMatch(/^Saved for Sam · /);
+    expect(screen.getByRole('link', { name: 'Done recording' })).toBeInTheDocument();
+  });
+
+  it('returns to the first question when the episode is cleared', async () => {
+    phone();
+    await click('radio', 'Recess');
+    await click('radio', 'Unknown');
+    await click('button', 'Clear episode');
+    expect(group(SETTING)).toBeInTheDocument();
+    expect(group(OUTCOME)).toBeNull();
+    expect(screen.queryByRole('radio', { checked: true })).toBeNull();
+  });
+
+  it('shows all three questions and no step indicator on a computer', async () => {
+    show();
+    await click('radio', 'Recess');
+    expect(group(SETTING)).toBeInTheDocument();
+    expect(group(BEFORE)).toBeInTheDocument();
+    expect(group(OUTCOME)).toBeInTheDocument();
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
   });
 });

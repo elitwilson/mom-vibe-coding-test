@@ -45,7 +45,10 @@
     }
   }
 
-  function onclick(): void {
+  // Selection is handled on click, not change: a browser fires click before change, and an advance
+  // that re-renders in between would drop the change.
+  function onclick(value: T): void {
+    if (selected !== value) onchoose(value);
     const fromArrow = arrowMove;
     arrowMove = false;
     if (!fromArrow) onadvance?.();
@@ -60,8 +63,7 @@
       {name}
       value={option.value}
       checked={selected === option.value}
-      onchange={() => onchoose(option.value)}
-      {onclick}
+      onclick={() => onclick(option.value)}
     />
     {option.label}
   </label>

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import Button from '../components/Button.svelte';
+  import { WIDE_QUERY } from '../components/media';
   import PageHeader from '../components/PageHeader.svelte';
   import StorageStatus from '../components/StorageStatus.svelte';
   import {
@@ -15,7 +17,7 @@
     type Clock,
     type EpisodeDraft,
   } from '../domain/episode-draft';
-  import { episodeResultMessage } from '../domain/episode-text';
+  import { episodeResultMessage, outcomeText } from '../domain/episode-text';
   import {
     JUST_BEFORE_CODES,
     JUST_BEFORE_LABELS,
@@ -31,6 +33,7 @@
   import type { Notices } from './notice.svelte';
   import RecordChoiceGroup, { type ChoiceOption } from './RecordChoiceGroup.svelte';
   import RecordOutcome from './RecordOutcome.svelte';
+  import RecordSteps, { type RecordStep } from './RecordSteps.svelte';
   import RecordTimeLine from './RecordTimeLine.svelte';
 
   // router and notices are shared screen props; later work registers a leave guard through
@@ -66,9 +69,30 @@
 
   const skillChoices = $derived(student.skills);
 
+  // On a phone one question shows at a time; the step is kept on a computer but ignored there.
+  const wide = new MediaQuery(WIDE_QUERY);
+  let step = $state<RecordStep>(0);
+
+  const answers = $derived<[string | null, string | null, string | null]>([
+    draft.setting === null ? null : SETTING_LABELS[draft.setting],
+    draft.justBefore === null ? null : JUST_BEFORE_LABELS[draft.justBefore],
+    draft.hit || draft.skill !== '' ? outcomeText(draft) : null,
+  ]);
+
+  async function goTo(next: RecordStep): Promise<void> {
+    step = next;
+    await tick();
+    form?.querySelector<HTMLElement>('fieldset')?.focus({ preventScroll: true });
+  }
+
+  function advanceFrom(from: RecordStep): void {
+    if (!wide.current && from < 2) void goTo((from + 1) as RecordStep);
+  }
+
   /** The one path that ends a draft: Save and Clear episode both call it. It never touches status. */
   async function resetForm(): Promise<void> {
     draft = newDraft();
+    step = 0;
     timeEditing = false;
     await tick();
     form?.querySelector<HTMLElement>('fieldset')?.focus({ preventScroll: true });
@@ -115,44 +139,55 @@
       <Button href={hrefFor({ name: 'student', studentId: student.id })}>Done recording</Button>
     </div>
   {/if}
+  {#if !wide.current}
+    <RecordSteps current={step} {answers} ongoto={(next) => void goTo(next)} />
+  {/if}
   <form bind:this={form} onsubmit={save}>
     <div class="grid gap-6 md:grid-cols-3 md:items-start">
-      <RecordChoiceGroup
-        legend="What was happening?"
-        name="setting"
-        options={settingOptions}
-        columns={3}
-        selected={draft.setting}
-        onchoose={(v) => afterStamp(draft, chooseSetting(draft, v, now))}
-      />
-      <RecordChoiceGroup
-        legend="What happened just before?"
-        name="just-before"
-        options={peerOptions}
-        apartOptions={adultOptions}
-        selected={draft.justBefore}
-        onchoose={(v) => afterStamp(draft, chooseJustBefore(draft, v, now))}
-      />
-      <div class="flex min-w-0 flex-col gap-6">
-        <RecordOutcome
-          hit={draft.hit}
-          skill={draft.skill}
-          {skillChoices}
-          onhit={(hit) => (draft = setHit(draft, hit))}
-          onskill={(skill) => (draft = chooseSkill(draft, skill))}
+      {#if wide.current || step === 0}
+        <RecordChoiceGroup
+          legend="What was happening?"
+          name="setting"
+          options={settingOptions}
+          columns={3}
+          selected={draft.setting}
+          onchoose={(v) => afterStamp(draft, chooseSetting(draft, v, now))}
+          onadvance={() => advanceFrom(0)}
         />
-        <RecordTimeLine
-          localDateTime={draft.localDateTime}
-          bind:editing={timeEditing}
-          onchange={(value) => (draft = setTime(draft, value))}
+      {/if}
+      {#if wide.current || step === 1}
+        <RecordChoiceGroup
+          legend="What happened just before?"
+          name="just-before"
+          options={peerOptions}
+          apartOptions={adultOptions}
+          selected={draft.justBefore}
+          onchoose={(v) => afterStamp(draft, chooseJustBefore(draft, v, now))}
+          onadvance={() => advanceFrom(1)}
         />
-        <div class="flex flex-col gap-2">
-          <Button type="submit" variant="primary" disabled={!isDraftComplete(draft)}>
-            Save episode
-          </Button>
-          <Button onclick={clear}>Clear episode</Button>
+      {/if}
+      {#if wide.current || step === 2}
+        <div class="flex min-w-0 flex-col gap-6">
+          <RecordOutcome
+            hit={draft.hit}
+            skill={draft.skill}
+            {skillChoices}
+            onhit={(hit) => (draft = setHit(draft, hit))}
+            onskill={(skill) => (draft = chooseSkill(draft, skill))}
+          />
+          <RecordTimeLine
+            localDateTime={draft.localDateTime}
+            bind:editing={timeEditing}
+            onchange={(value) => (draft = setTime(draft, value))}
+          />
+          <div class="flex flex-col gap-2">
+            <Button type="submit" variant="primary" disabled={!isDraftComplete(draft)}>
+              Save episode
+            </Button>
+            <Button onclick={clear}>Clear episode</Button>
+          </div>
         </div>
-      </div>
+      {/if}
     </div>
   </form>
   <StorageStatus {log} />
