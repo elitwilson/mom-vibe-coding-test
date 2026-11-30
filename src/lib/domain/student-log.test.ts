@@ -1,0 +1,257 @@
+import { describe, expect, it, vi } from 'vitest';
+import { StudentLog, openStudentLog } from './student-log';
+import { STORAGE_KEY, createLogStorage } from './storage';
+import { MemoryStore } from './testing/memory-store';
+import type { Student } from './model';
+
+function student(id: string, label: string, overrides: Partial<Student> = {}): Student {
+  return {
+    id,
+    label,
+    skills: ['Use words'],
+    episodeDescription: 'desc',
+    episodes: [],
+    ...overrides,
+  };
+}
+
+function logOver(store: MemoryStore) {
+  return new StudentLog(createLogStorage(store));
+}
+
+const NOT_JSON = '{not json';
+const WRONG_SHAPE = JSON.stringify({ schemaVersion: 1, students: 'x' });
+const NEWER = JSON.stringify({ schemaVersion: 2, students: [] });
+
+describe('StudentLog start-up', () => {
+  it('starts empty and in saving mode over empty storage, writing nothing', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    expect(log.students).toEqual([]);
+    expect(log.mode).toBe('saving');
+    expect(store.raw(STORAGE_KEY)).toBeNull();
+  });
+
+  it('loads previously saved students', () => {
+    const store = new MemoryStore();
+    logOver(store).addStudent(student('s1', 'A'));
+    expect(logOver(store).students).toEqual([student('s1', 'A')]);
+  });
+
+  it.each([
+    ['text that is not JSON', NOT_JSON],
+    ['JSON of the wrong shape', WRONG_SHAPE],
+    ['a newer schema version', NEWER],
+  ])('is session-only and leaves stored bytes untouched after %s', (_n, text) => {
+    const store = new MemoryStore();
+    store.seed(STORAGE_KEY, text);
+    const log = logOver(store);
+    expect(log.mode).toBe('session-only');
+    expect(log.addStudent(student('s1', 'A'))).toEqual({ outcome: 'kept-for-session' });
+    expect(store.raw(STORAGE_KEY)).toBe(text);
+    expect(log.students).toHaveLength(1);
+  });
+
+  it('is session-only with no students when reading storage throws', () => {
+    const store = new MemoryStore();
+    store.failReads = true;
+    const log = logOver(store);
+    expect(log.mode).toBe('session-only');
+    expect(log.students).toEqual([]);
+  });
+
+  it('is session-only with no students when storage is unavailable', () => {
+    const log = new StudentLog(createLogStorage(null));
+    expect(log.mode).toBe('session-only');
+    expect(log.students).toEqual([]);
+  });
+});
+
+describe('StudentLog addStudent', () => {
+  it('keeps the student and reports saved when the save succeeds', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    expect(log.addStudent(student('s1', 'A'))).toEqual({ outcome: 'saved' });
+    expect(log.students).toEqual([student('s1', 'A')]);
+    expect(JSON.parse(store.raw(STORAGE_KEY)!).schemaVersion).toBe(1);
+  });
+
+  it('keeps the student for the session and switches to session-only when the save fails', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    store.failWrites = true;
+    expect(log.addStudent(student('s1', 'A'))).toEqual({ outcome: 'kept-for-session' });
+    expect(log.students).toEqual([student('s1', 'A')]);
+    expect(log.mode).toBe('session-only');
+  });
+
+  it('retries after a write failure, writes the whole record, and returns to saving mode', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    store.failWrites = true;
+    log.addStudent(student('s1', 'A'));
+    store.failWrites = false;
+    expect(log.addStudent(student('s2', 'B'))).toEqual({ outcome: 'saved' });
+    expect(log.mode).toBe('saving');
+    expect(logOver(store).students).toEqual([student('s1', 'A'), student('s2', 'B')]);
+  });
+
+  it('refuses a label that equals an existing label ignoring case, writing nothing', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(student('s1', 'AB'));
+    const before = store.raw(STORAGE_KEY);
+    expect(log.addStudent(student('s2', 'ab'))).toEqual({
+      outcome: 'refused',
+      reason: 'label-in-use',
+    });
+    expect(store.raw(STORAGE_KEY)).toBe(before);
+    expect(log.students).toHaveLength(1);
+  });
+
+  it('refuses an id that is already in use, writing nothing', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A'));
+    const before = store.raw(STORAGE_KEY);
+    expect(log.addStudent(student('s1', 'B'))).toEqual({ outcome: 'refused', reason: 'id-in-use' });
+    expect(store.raw(STORAGE_KEY)).toBe(before);
+  });
+
+  it('stores a copy so later mutation by the caller does not change the log', () => {
+    const log = logOver(new MemoryStore());
+    const s = student('s1', 'A');
+    log.addStudent(s);
+    s.label = 'Changed';
+    s.skills.push('x');
+    expect(log.students[0].label).toBe('A');
+    expect(log.students[0].skills).toEqual(['Use words']);
+  });
+});
+
+describe('StudentLog replaceStudent', () => {
+  it('swaps in the student at the same position and reports saved', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A'));
+    log.addStudent(student('s2', 'B'));
+    log.addStudent(student('s3', 'C'));
+    const replacement = student('s2', 'B2', { skills: ['a', 'b'] });
+    expect(log.replaceStudent(replacement)).toEqual({ outcome: 'saved' });
+    expect(log.students.map((s) => s.id)).toEqual(['s1', 's2', 's3']);
+    expect(log.students[1]).toEqual(replacement);
+    expect(logOver(store).students).toEqual(log.students);
+  });
+
+  it('allows a student to change only the case of its own label', () => {
+    const log = logOver(new MemoryStore());
+    log.addStudent(student('s1', 'ab'));
+    expect(log.replaceStudent(student('s1', 'AB'))).toEqual({ outcome: 'saved' });
+  });
+
+  it('refuses an unknown id as student-not-found', () => {
+    const log = logOver(new MemoryStore());
+    log.addStudent(student('s1', 'A'));
+    expect(log.replaceStudent(student('nope', 'Z'))).toEqual({
+      outcome: 'refused',
+      reason: 'student-not-found',
+    });
+    expect(log.students).toEqual([student('s1', 'A')]);
+  });
+
+  it('refuses a label clashing with a different student ignoring case', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A'));
+    log.addStudent(student('s2', 'B'));
+    const before = store.raw(STORAGE_KEY);
+    expect(log.replaceStudent(student('s2', 'a'))).toEqual({
+      outcome: 'refused',
+      reason: 'label-in-use',
+    });
+    expect(store.raw(STORAGE_KEY)).toBe(before);
+    expect(log.students[1].label).toBe('B');
+  });
+
+  it('refuses with save-failed and leaves memory exactly as it was when the save fails', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A'));
+    const before = structuredClone(log.students);
+    store.failWrites = true;
+    expect(log.replaceStudent(student('s1', 'A2'))).toEqual({
+      outcome: 'refused',
+      reason: 'save-failed',
+    });
+    expect(log.students).toEqual(before);
+    expect(log.mode).toBe('session-only');
+  });
+
+  it('succeeds after a write failure clears, since write failures do not lock out changes', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A'));
+    store.failWrites = true;
+    log.addStudent(student('s2', 'B'));
+    store.failWrites = false;
+    expect(log.replaceStudent(student('s1', 'A2'))).toEqual({ outcome: 'saved' });
+    expect(log.mode).toBe('saving');
+    expect(logOver(store).students.map((s) => s.label)).toEqual(['A2', 'B']);
+  });
+
+  it('refuses with save-failed and writes nothing after a read failure', () => {
+    const store = new MemoryStore();
+    store.seed(STORAGE_KEY, NOT_JSON);
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A'));
+    expect(log.replaceStudent(student('s1', 'A2'))).toEqual({
+      outcome: 'refused',
+      reason: 'save-failed',
+    });
+    expect(log.students[0].label).toBe('A');
+    expect(store.raw(STORAGE_KEY)).toBe(NOT_JSON);
+  });
+});
+
+describe('openStudentLog', () => {
+  it('builds a working log over the given store', () => {
+    const store = new MemoryStore();
+    const log = openStudentLog({ store, storageManager: {} });
+    expect(log.addStudent(student('s1', 'A'))).toEqual({ outcome: 'saved' });
+    expect(openStudentLog({ store, storageManager: {} }).students).toHaveLength(1);
+  });
+
+  it('is session-only when the given store is null', () => {
+    expect(openStudentLog({ store: null, storageManager: {} }).mode).toBe('session-only');
+  });
+
+  it('requests persistent storage without waiting for it', () => {
+    const persist = vi.fn(() => new Promise<boolean>(() => {}));
+    const log = openStudentLog({ store: new MemoryStore(), storageManager: { persist } });
+    expect(persist).toHaveBeenCalledOnce();
+    expect(log.mode).toBe('saving');
+  });
+
+  it.each([
+    ['resolves false', { persist: async () => false }],
+    ['rejects', { persist: () => Promise.reject(new Error('x')) }],
+    ['is missing', {}],
+  ])('starts without an unhandled rejection when persist %s', async (_n, storageManager) => {
+    const log = openStudentLog({ store: new MemoryStore(), storageManager });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(log.mode).toBe('saving');
+  });
+});
+
+describe('StudentLog persistence across instances', () => {
+  it('a new log over the same store sees the same students in saving mode', () => {
+    const store = new MemoryStore();
+    const first = logOver(store);
+    first.addStudent(student('s1', 'A'));
+    first.addStudent(student('s2', 'B'));
+    first.replaceStudent(student('s1', 'A2', { skills: ['x', 'y'] }));
+    const second = logOver(store);
+    expect(second.students).toEqual(first.students);
+    expect(second.mode).toBe('saving');
+  });
+});
