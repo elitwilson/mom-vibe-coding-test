@@ -54,7 +54,11 @@ describe('downloadStudentLog', () => {
     downloadStudentLog(student, new Date(2026, 10, 30));
     const blob = createObjectURL.mock.calls[0][0] as Blob;
     expect(blob.type).toBe('text/csv;charset=utf-8');
-    expect(await blob.text()).toBe(exportStudentCsv(student));
+    // blob.text() would strip the leading BOM, so decode the bytes keeping it.
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    expect(new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes)).toBe(
+      exportStudentCsv(student),
+    );
   });
 
   it('removes the link at once and revokes the object URL only after a delay', () => {
