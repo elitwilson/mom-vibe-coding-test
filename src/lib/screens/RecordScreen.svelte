@@ -11,6 +11,7 @@
     chooseSkill,
     draftFromEpisode,
     draftToEpisode,
+    hasUnsavedChanges,
     isDraftComplete,
     newDraft,
     setHit,
@@ -39,6 +40,7 @@
   import { hrefFor } from '../navigation/routes';
   import type { Notices } from './notice.svelte';
   import DeleteEpisodeDialog from './DeleteEpisodeDialog.svelte';
+  import UnsavedEpisodeDialog from './UnsavedEpisodeDialog.svelte';
   import RecordChoiceGroup, { type ChoiceOption } from './RecordChoiceGroup.svelte';
   import RecordOutcome from './RecordOutcome.svelte';
   import RecordSteps, { type RecordStep } from './RecordSteps.svelte';
@@ -78,6 +80,8 @@
   let status = $state('');
   let showDone = $state(false);
   let deleteOpen = $state(false);
+  let leaveDialogOpen = $state(false);
+  let answerLeave: ((leave: boolean) => void) | null = null;
   let form: HTMLFormElement | undefined = $state();
 
   // Derived from the saved episode, not the draft, so a recorded skill that has left the student's
@@ -98,6 +102,35 @@
     draft.justBefore === null ? null : JUST_BEFORE_LABELS[draft.justBefore],
     draft.hit || draft.skill !== '' ? outcomeText(draft) : null,
   ]);
+
+  const unsaved = $derived(hasUnsavedChanges(draft));
+
+  function settleLeave(leave: boolean): void {
+    const resolve = answerLeave;
+    answerLeave = null;
+    resolve?.(leave);
+  }
+
+  // Registered only while the draft is unsaved. Ending paths either reset the draft (tearing this
+  // down) or use router.replace, which skips guards. Cleanup settles a pending answer so the
+  // router is never left waiting on a screen that no longer exists.
+  $effect(() => {
+    if (!unsaved) return;
+    const unregister = router.registerLeaveGuard(
+      () =>
+        new Promise<boolean>((resolve) => {
+          answerLeave = resolve;
+          leaveDialogOpen = true;
+        }),
+    );
+    const onBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => {
+      unregister();
+      window.removeEventListener('beforeunload', onBeforeUnload);
+      settleLeave(false);
+    };
+  });
 
   async function goTo(next: RecordStep): Promise<void> {
     step = next;
@@ -252,5 +285,6 @@
       onmissing={() => (status = EPISODE_NOT_FOUND_MESSAGE)}
     />
   {/if}
+  <UnsavedEpisodeDialog bind:open={leaveDialogOpen} onanswer={settleLeave} />
   <StorageStatus {log} />
 </div>
