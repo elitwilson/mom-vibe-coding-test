@@ -9,6 +9,7 @@
     chooseJustBefore,
     chooseSetting,
     chooseSkill,
+    draftFromEpisode,
     draftToEpisode,
     isDraftComplete,
     newDraft,
@@ -17,12 +18,18 @@
     type Clock,
     type EpisodeDraft,
   } from '../domain/episode-draft';
-  import { episodeResultMessage, outcomeText } from '../domain/episode-text';
+  import {
+    EPISODE_DELETED_MESSAGE,
+    EPISODE_NOT_FOUND_MESSAGE,
+    episodeResultMessage,
+    outcomeText,
+  } from '../domain/episode-text';
   import {
     JUST_BEFORE_CODES,
     JUST_BEFORE_LABELS,
     SETTING_CODES,
     SETTING_LABELS,
+    type Episode,
     type JustBeforeCode,
     type SettingCode,
     type Student,
@@ -31,23 +38,27 @@
   import type { Router } from '../navigation/router';
   import { hrefFor } from '../navigation/routes';
   import type { Notices } from './notice.svelte';
+  import DeleteEpisodeDialog from './DeleteEpisodeDialog.svelte';
   import RecordChoiceGroup, { type ChoiceOption } from './RecordChoiceGroup.svelte';
   import RecordOutcome from './RecordOutcome.svelte';
   import RecordSteps, { type RecordStep } from './RecordSteps.svelte';
   import RecordTimeLine from './RecordTimeLine.svelte';
 
-  // router and notices are shared screen props; later work registers a leave guard through
-  // router and shows notices from an edit save.
+  // `episode` is read once: its presence is edit mode, and App keys the screen on the episode id.
   let {
     log,
+    router,
     student,
+    notices,
     now = () => new Date(),
+    episode,
   }: {
     log: StudentLog;
     router: Router;
     student: Student;
     notices: Notices;
     now?: Clock;
+    episode?: Episode;
   } = $props();
 
   const settingOptions: ChoiceOption<SettingCode>[] = SETTING_CODES.map((value) => ({
@@ -61,17 +72,26 @@
     { value: 'D', label: JUST_BEFORE_LABELS.D },
   ];
 
-  let draft = $state<EpisodeDraft>(newDraft());
+  /* svelte-ignore state_referenced_locally */
+  let draft = $state<EpisodeDraft>(episode ? draftFromEpisode(episode) : newDraft());
   let timeEditing = $state(false);
   let status = $state('');
   let showDone = $state(false);
+  let deleteOpen = $state(false);
   let form: HTMLFormElement | undefined = $state();
 
-  const skillChoices = $derived(student.skills);
+  // Derived from the saved episode, not the draft, so a recorded skill that has left the student's
+  // list stays pickable after the teacher chooses another one.
+  const skillChoices = $derived(
+    episode && episode.skill !== '' && !student.skills.includes(episode.skill)
+      ? [...student.skills, episode.skill]
+      : student.skills,
+  );
 
   // On a phone one question shows at a time; the step is kept on a computer but ignored there.
   const wide = new MediaQuery(WIDE_QUERY);
-  let step = $state<RecordStep>(0);
+  /* svelte-ignore state_referenced_locally */
+  let step = $state<RecordStep>(episode ? 2 : 0);
 
   const answers = $derived<[string | null, string | null, string | null]>([
     draft.setting === null ? null : SETTING_LABELS[draft.setting],
@@ -110,12 +130,27 @@
   function save(e: SubmitEvent): void {
     e.preventDefault();
     if (!isDraftComplete(draft)) return;
-    const episode = draftToEpisode(draft);
-    const result = log.addEpisode(student.id, episode);
+    const recorded = draftToEpisode(draft);
+    if (episode) {
+      const result = log.updateEpisode(student.id, recorded);
+      if (result.outcome === 'refused') {
+        if (result.reason === 'episode-not-found') status = EPISODE_NOT_FOUND_MESSAGE;
+        return;
+      }
+      notices.show(episodeResultMessage('edit', result.outcome, student.label, recorded));
+      leave();
+      return;
+    }
+    const result = log.addEpisode(student.id, recorded);
     if (result.outcome === 'refused') return;
-    status = episodeResultMessage('new', result.outcome, student.label, episode);
+    status = episodeResultMessage('new', result.outcome, student.label, recorded);
     showDone = true;
     void resetForm();
+  }
+
+  // replace, not navigate: ending a draft must not trip a leave guard or leave this screen in history.
+  function leave(): void {
+    router.replace({ name: 'student', studentId: student.id });
   }
 
   function clear(): void {
@@ -127,7 +162,7 @@
 
 <div class="flex flex-col gap-6">
   <PageHeader
-    title="Record an episode for {student.label}"
+    title={episode ? `Edit episode for ${student.label}` : `Record an episode for ${student.label}`}
     back={{
       href: hrefFor({ name: 'student', studentId: student.id }),
       label: `Back to ${student.label}`,
@@ -182,13 +217,40 @@
           />
           <div class="flex flex-col gap-2">
             <Button type="submit" variant="primary" disabled={!isDraftComplete(draft)}>
-              Save episode
+              {episode ? 'Save changes' : 'Save episode'}
             </Button>
-            <Button onclick={clear}>Clear episode</Button>
+            {#if episode}
+              <Button onclick={leave}>Cancel edit</Button>
+            {:else}
+              <Button onclick={clear}>Clear episode</Button>
+            {/if}
           </div>
         </div>
       {/if}
     </div>
   </form>
+  {#if episode}
+    <div>
+      <Button
+        variant="danger-secondary"
+        icon="trash"
+        type="button"
+        onclick={() => (deleteOpen = true)}
+      >
+        Delete episode
+      </Button>
+    </div>
+    <DeleteEpisodeDialog
+      bind:open={deleteOpen}
+      {log}
+      {student}
+      {episode}
+      ondeleted={() => {
+        notices.show(EPISODE_DELETED_MESSAGE);
+        leave();
+      }}
+      onmissing={() => (status = EPISODE_NOT_FOUND_MESSAGE)}
+    />
+  {/if}
   <StorageStatus {log} />
 </div>

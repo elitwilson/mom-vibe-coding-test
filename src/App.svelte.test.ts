@@ -6,7 +6,8 @@ import { StudentLog } from './lib/domain/student-log';
 import { STORAGE_KEY, createLogStorage } from './lib/domain/storage';
 import { MemoryStore } from './lib/domain/testing/memory-store';
 import { createRouter, type Router } from './lib/navigation/router';
-import type { Student } from './lib/domain/model';
+import type { Episode, Student } from './lib/domain/model';
+import { formatLocalDateTime } from './lib/domain/student-summary';
 
 const BANNER = 'Changes made in another Safe Hands Log window are now shown here.';
 
@@ -105,6 +106,112 @@ describe('App routing', () => {
   it('does not steal focus on first render', () => {
     open([sam]);
     expect(document.body).toHaveFocus();
+  });
+});
+
+const ep: Episode = {
+  id: 'e1',
+  setting: 'recess',
+  justBefore: 'P',
+  hit: true,
+  skill: '',
+  localDateTime: '2026-03-01T09:00',
+};
+const samWithEpisode: Student = { ...sam, episodes: [ep] };
+
+describe('App episode route', () => {
+  it('sets the edit document title for a known student and episode', () => {
+    open([samWithEpisode], '#/students/s1/episodes/e1');
+    expect(document.title).toBe('Edit episode for Sam – Safe Hands Log');
+    expect(window.location.hash).toBe('#/students/s1/episodes/e1');
+  });
+
+  it('falls back to home and rewrites the address when the student is unknown', () => {
+    open([samWithEpisode], '#/students/missing/episodes/e1');
+    expect(screen.getByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/');
+  });
+
+  it('falls back to the student page when the episode is unknown on a deep link', () => {
+    open([samWithEpisode], '#/students/s1/episodes/nope');
+    expect(screen.getByRole('heading', { level: 1, name: 'Sam' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/students/s1');
+  });
+
+  it('falls back to the student page when the episode is unknown after in-app navigation', async () => {
+    const { router } = open([samWithEpisode], '#/students/s1');
+    await router.navigate({ name: 'episode', studentId: 's1', episodeId: 'nope' });
+    await waitFor(() => expect(window.location.hash).toBe('#/students/s1'));
+    expect(screen.getByRole('heading', { level: 1, name: 'Sam' })).toBeInTheDocument();
+  });
+
+  it('keeps the edit screen open when its episode is deleted while it is open', async () => {
+    const { log } = open([samWithEpisode], '#/students/s1/episodes/e1');
+    log.deleteEpisode('s1', 'e1');
+    await tick();
+    expect(window.location.hash).toBe('#/students/s1/episodes/e1');
+    expect(document.title).toBe('Edit episode for Sam – Safe Hands Log');
+    expect(screen.getByRole('link', { name: 'Back to Sam' })).toBeInTheDocument();
+  });
+});
+
+describe('App editing an episode', () => {
+  const later: Episode = { ...ep, id: 'e2', localDateTime: '2026-03-03T09:00' };
+  const withTwo: Student = { ...sam, episodes: [ep, later] };
+
+  it('titles the edit screen for the student', () => {
+    open([samWithEpisode], '#/students/s1/episodes/e1');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Edit episode for Sam' }),
+    ).toBeInTheDocument();
+  });
+
+  it('moves focus to the edit screen heading when navigating to it from the student page', async () => {
+    const { router } = open([samWithEpisode], '#/students/s1');
+    await router.navigate({ name: 'episode', studentId: 's1', episodeId: 'e1' });
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Edit episode for Sam' })).toHaveFocus(),
+    );
+  });
+
+  it('reports the episode gone on Save changes after another window deleted it, writing nothing', async () => {
+    const { log } = open([samWithEpisode], '#/students/s1/episodes/e1');
+    log.deleteEpisode('s1', 'e1');
+    await tick();
+    const before = JSON.stringify(log.students);
+    await fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent(
+      'That episode is no longer in this log.',
+    );
+    expect(JSON.stringify(log.students)).toBe(before);
+    expect(window.location.hash).toBe('#/students/s1/episodes/e1');
+  });
+
+  it('moves a re-timed episode to its new place in the table and shows the saved notice', async () => {
+    open([withTwo], '#/students/s1');
+    const when = () => screen.getAllByRole('rowheader').map((h) => h.textContent?.trim());
+    expect(when()).toEqual([
+      formatLocalDateTime('2026-03-03T09:00'),
+      formatLocalDateTime('2026-03-01T09:00'),
+    ]);
+    await fireEvent.click(
+      screen.getByRole('link', {
+        name: `Edit episode from ${formatLocalDateTime('2026-03-01T09:00')}`,
+      }),
+    );
+    await fireEvent.click(await screen.findByRole('button', { name: 'Change time' }));
+    await fireEvent.input(screen.getByLabelText('Episode date and time'), {
+      target: { value: '2026-03-09T09:00' },
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Sam' })).toBeInTheDocument(),
+    );
+    expect(when()).toEqual([
+      formatLocalDateTime('2026-03-09T09:00'),
+      formatLocalDateTime('2026-03-03T09:00'),
+    ]);
+    expect(screen.getByText(/^Changes saved for Sam · /)).toBeInTheDocument();
   });
 });
 

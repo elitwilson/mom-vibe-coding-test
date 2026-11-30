@@ -7,7 +7,10 @@ import { MemoryStore } from '../domain/testing/memory-store';
 import { createRouter } from '../navigation/router';
 import { createNotices } from './notice.svelte';
 import { downloadStudentLog, savedAsMessage } from '../browser/download';
-import type { Student } from '../domain/model';
+import type { Episode, Student } from '../domain/model';
+import { formatLocalDateTime } from '../domain/student-summary';
+import { outcomeText } from '../domain/episode-text';
+import { JUST_BEFORE_LABELS, SETTING_LABELS } from '../domain/model';
 
 vi.mock('../browser/download', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../browser/download')>()),
@@ -113,5 +116,63 @@ describe('StudentScreen', () => {
     expect(notices.current).toBeNull();
     expect(replace).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+function episode(id: string, localDateTime: string, over: Partial<Episode> = {}): Episode {
+  return { id, setting: 'recess', justBefore: 'P', hit: true, skill: '', localDateTime, ...over };
+}
+
+describe('StudentScreen episode table', () => {
+  const withEpisodes: Student = {
+    ...sam,
+    episodes: [
+      episode('a', '2026-03-01T09:00'),
+      episode('b', '2026-03-05T10:00', { setting: 'lunch', justBefore: 'D', skill: 'Use words' }),
+      episode('c', '2026-03-03T08:00', { hit: false, skill: 'Use words' }),
+    ],
+  };
+
+  it('lists episodes newest first by episode time, not by entry order', () => {
+    show(withEpisodes);
+    const headers = screen.getAllByRole('rowheader').map((h) => h.textContent?.trim());
+    expect(headers).toEqual(
+      ['2026-03-05T10:00', '2026-03-03T08:00', '2026-03-01T09:00'].map((t) =>
+        formatLocalDateTime(t),
+      ),
+    );
+  });
+
+  it('shows the setting, just-before and outcome text of each episode in its row', () => {
+    show(withEpisodes);
+    const row = screen.getAllByRole('row')[1];
+    expect(within(row).getByText(SETTING_LABELS.lunch)).toBeInTheDocument();
+    expect(within(row).getByText(JUST_BEFORE_LABELS.D)).toBeInTheDocument();
+    expect(
+      within(row).getByText(outcomeText({ hit: true, skill: 'Use words' })),
+    ).toBeInTheDocument();
+  });
+
+  it('labels the section Episodes', () => {
+    show(withEpisodes);
+    expect(screen.getByRole('heading', { level: 2, name: 'Episodes' })).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Episodes' })).toBeInTheDocument();
+  });
+
+  it('gives each row an Edit link named for its time and pointing at the encoded episode route', () => {
+    const odd: Student = { ...sam, id: 's/1', episodes: [episode('e/1', '2026-03-01T09:00')] };
+    show(odd);
+    const link = screen.getByRole('link', {
+      name: `Edit episode from ${formatLocalDateTime('2026-03-01T09:00')}`,
+    });
+    expect(link).toHaveAttribute('href', '#/students/s%2F1/episodes/e%2F1');
+    expect(link).toHaveTextContent('Edit');
+  });
+
+  it('shows an empty message and no Episodes table when there are no episodes', () => {
+    show(sam);
+    expect(screen.getByText('No episodes recorded yet.')).toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: 'Episodes' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Episodes' })).toBeNull();
   });
 });

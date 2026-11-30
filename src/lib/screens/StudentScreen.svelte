@@ -1,8 +1,12 @@
 <script lang="ts">
   import Button from '../components/Button.svelte';
+  import ResponsiveList from '../components/ResponsiveList.svelte';
+  import { outcomeText } from '../domain/episode-text';
+  import { sortEpisodesNewestFirst } from '../domain/episode-order';
+  import { formatLocalDateTime } from '../domain/student-summary';
   import StudentPageFrame from './StudentPageFrame.svelte';
   import type { StudentLog } from '../domain/student-log';
-  import type { Student } from '../domain/model';
+  import { JUST_BEFORE_LABELS, SETTING_LABELS, type Episode, type Student } from '../domain/model';
   import { hrefFor } from '../navigation/routes';
   import type { Router } from '../navigation/router';
   import { downloadStudentLog, savedAsMessage } from '../browser/download';
@@ -19,6 +23,9 @@
     notices,
   }: { log: StudentLog; router: Router; student: Student; notices: Notices } = $props();
 
+  const headingId = $props.id();
+  const episodes = $derived(sortEpisodesNewestFirst(student.episodes));
+
   let status = $state('');
   let deleteOpen = $state(false);
 
@@ -29,6 +36,20 @@
     router.replace({ name: 'home' });
   }
 </script>
+
+{#snippet primary(e: Episode)}{formatLocalDateTime(e.localDateTime)}{/snippet}
+{#snippet setting(e: Episode)}{SETTING_LABELS[e.setting]}{/snippet}
+{#snippet justBefore(e: Episode)}{JUST_BEFORE_LABELS[e.justBefore]}{/snippet}
+{#snippet outcome(e: Episode)}{outcomeText(e)}{/snippet}
+{#snippet actions(e: Episode)}
+  <Button
+    href={hrefFor({ name: 'episode', studentId: student.id, episodeId: e.id })}
+    icon="edit"
+    aria-label="Edit episode from {formatLocalDateTime(e.localDateTime)}"
+  >
+    Edit
+  </Button>
+{/snippet}
 
 <StudentPageFrame {student}>
   {#snippet primaryAction()}
@@ -56,4 +77,25 @@
     <p role="status">{status}</p>
     <DeleteStudentDialog bind:open={deleteOpen} {log} {student} ondeleted={onStudentDeleted} />
   {/snippet}
+  <section aria-labelledby={headingId} class="flex flex-col gap-3">
+    <h2 id={headingId} class="text-xl font-semibold">Episodes</h2>
+    {#if episodes.length > 0}
+      <ResponsiveList
+        items={episodes}
+        key={(e) => e.id}
+        caption="Episodes"
+        primaryHeader="When"
+        {primary}
+        columns={[
+          { header: 'What was happening', cell: setting },
+          { header: 'What happened just before', cell: justBefore },
+          { header: 'What the student did', cell: outcome },
+        ]}
+        actionsHeader="Actions"
+        {actions}
+      />
+    {:else}
+      <p>No episodes recorded yet.</p>
+    {/if}
+  </section>
 </StudentPageFrame>
