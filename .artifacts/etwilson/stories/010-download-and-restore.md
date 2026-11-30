@@ -2,7 +2,7 @@
 id: STR-010
 title: Download and restore
 epic: EPIC-003
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---

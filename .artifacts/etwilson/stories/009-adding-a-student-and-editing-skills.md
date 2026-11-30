@@ -2,7 +2,7 @@
 id: STR-009
 title: Adding a student and editing skills
 epic: EPIC-003
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---
