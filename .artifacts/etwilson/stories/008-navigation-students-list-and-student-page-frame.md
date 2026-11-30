@@ -2,7 +2,7 @@
 id: STR-008
 title: Navigation, students list, and the Student page frame
 epic: EPIC-003
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---

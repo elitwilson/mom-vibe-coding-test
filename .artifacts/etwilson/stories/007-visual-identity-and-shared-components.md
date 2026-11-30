@@ -2,7 +2,7 @@
 id: STR-007
 title: Visual identity and shared components
 epic: EPIC-003
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---
