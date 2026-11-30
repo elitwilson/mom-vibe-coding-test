@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safe Hands Log — Incident Log</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9f0ec;color:#182f2b;font:16px/1.4 system-ui,sans-serif}
+main{max-width:460px;margin:auto;min-height:100dvh;background:#fafcf9}
+header{background:#194941;color:white;padding:8px 14px}
+header p,h1{margin:0} header p{color:#d6ede2;font-size:.8rem}
+h1{font-size:1.4rem;letter-spacing:-.035em}
+form,details{margin:0;padding:10px 12px}
+fieldset{border:0;padding:0;margin:0 0 8px;min-width:0}
+legend{font-size:1.13rem;font-weight:750;margin-bottom:4px;padding:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.choice{position:relative;display:flex;min-height:44px;align-items:center;justify-content:center;text-align:center;background:white;border:1px solid #aabeb4;border-radius:8px;padding:4px;font-size:.875rem;line-height:1.15;cursor:pointer}
+.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.choice:has(input:checked){background:#d6eee2;border-color:#236454;box-shadow:inset 0 0 0 1px #236454;font-weight:700}
+.choice:focus-within{outline:2px solid #236454;outline-offset:2px}
+.adult{margin-top:4px}
+@media (min-width:360px){
+  #settings{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+button,input[type=datetime-local]{font:inherit}
+button{cursor:pointer}
+#save{width:100%;min-height:46px;border:0;border-radius:8px;background:#194941;color:white;font-weight:750}
+#records button{margin-top:5px;min-height:36px}
+#save:disabled{background:#e1e9e3;color:#4f6359;cursor:default}
+.time{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-bottom:4px;min-height:44px;color:#415c52;font-size:.86rem}
+#change{min-height:44px;border:0;background:transparent;color:#194941;text-decoration:underline;padding:0 2px}
+#time-editor{margin-bottom:10px} #time-editor label{display:block}
+#time-editor input{max-width:100%;min-height:44px}
+#feedback{margin:8px 0 0;color:#194941;font-weight:650}
+details{border-top:1px solid #cbdad0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+ul{list-style:none;padding:0;margin:8px 0 0}
+li{border-bottom:1px solid #dce6de;padding:9px 0}
+small{display:block;color:#415c52}
+
+#outcome{margin-bottom:6px}
+#skill-button[aria-pressed=true]{background:#d6eee2;border-color:#236454;font-weight:700}
+dialog{width:min(420px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:1px solid #aabeb4;border-radius:12px;padding:16px;color:#182f2b;background:#fafcf9}
+dialog::backdrop{background:#182f2b80}
+dialog h2{font-size:1.15rem;margin:0 0 10px}
+dialog button,.setup button{min-height:44px}
+dialog .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.setup label{display:block;margin:8px 0}
+.setup input{font:inherit;width:100%;min-height:44px}
+#download-log{min-height:44px;margin:8px 0;border:1px solid #aabeb4;border-radius:8px;background:white;color:#194941;padding:0 12px}
+
+.student-bar{display:flex;gap:10px;align-items:center;padding:4px 12px;background:#e5f1e9}
+.student-bar select{min-height:44px;flex:1;font:inherit;color:inherit}
+#add-student{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+#add-student input{max-width:100%}
+#staff-setup textarea{display:block;width:100%;font:inherit;resize:vertical}
+#staff-setup button{margin:8px 0 0}
+#staff-sheet{display:none}
+@media print{
+  body.print-staff{margin:0;background:white;color:#202938}
+  body.print-staff main{display:none}
+  @page staff-sheet { size: letter portrait; margin: .42in; }
+  body.print-staff #staff-sheet{display:block;page:staff-sheet;font:9pt/1.2 Arial,sans-serif}
+  #staff-sheet h1{font:bold 19pt Georgia,serif;margin:0 0 4pt}
+  #staff-sheet p{margin:0 0 4pt}
+  #staff-sheet .staff-box{border:.6pt solid #929e99;margin:0 0 4pt;break-inside:avoid}
+  #staff-sheet .staff-row-header{display:flex;gap:22pt;padding:3pt 6pt;border-bottom:.5pt solid #929e99}
+  #staff-sheet .staff-columns{display:grid;grid-template-columns:34% 37% 29%}
+  #staff-sheet .staff-column{padding:3pt 5pt;min-width:0;overflow-wrap:anywhere}
+  #staff-sheet .staff-column+.staff-column{border-left:.5pt solid #929e99}
+  #staff-sheet .staff-heading{font-size:9pt;margin-bottom:2pt;color:#194941}
+  #staff-sheet .staff-hint{font-size:7.25pt;font-weight:normal;margin-left:4pt;color:#26352f}
+  #staff-sheet .staff-options{display:grid;gap:1pt;font-size:8.4pt}
+  #staff-sheet .staff-settings .staff-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:3pt 4pt}
+  #staff-sheet .staff-choice{display:grid;grid-template-columns:6pt 1fr;gap:3pt;align-items:start}
+  #staff-sheet .staff-square{width:6pt;height:6pt;border:.65pt solid #51615c;margin-top:1pt}
+  #staff-sheet .staff-skill-heading{margin:3pt 0 2pt}
+  #staff-instructions-print{white-space:pre-wrap;overflow-wrap:anywhere}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Safe Hands Log</h1><p>Incident log</p></header>
+<div class="student-bar"><label for="student"><strong>Logging for</strong></label><select id="student"></select></div>
+<p id="empty-students" tabindex="-1" hidden><strong>No students in this log.</strong> You can leave it empty or open <strong>Manage students and skills</strong> when you’re ready to add a student.</p>
+<form id="incident">
+  <fieldset><legend>What was happening?</legend><div class="grid" id="settings"></div></fieldset>
+  <fieldset>
+    <legend>What happened just before?</legend>
+    <div class="grid" id="events"></div>
+    <div class="adult" id="adult"></div>
+  </fieldset>
+  <fieldset id="outcome">
+    <legend>What did the student do?</legend>
+    <div class="grid">
+      <label class="choice"><input id="hit" type="checkbox">Hit</label>
+      <button type="button" class="choice" id="skill-button" aria-haspopup="dialog" aria-pressed="false">Used a skill</button>
+    </div>
+  </fieldset>
+  <button id="save" type="submit" disabled>Save incident</button>
+  <button id="clear-incident" type="button">Clear incident</button>
+  <div class="time"><span id="stamp">Time fills in on your first tap</span><button type="button" id="change" hidden aria-expanded="false" aria-controls="time-editor">Change time</button></div>
+  <div id="time-editor" hidden><label for="incident-time">Incident date and time</label><input id="incident-time" type="datetime-local" step="1"></div>
+  <p id="feedback" role="status"></p>
+</form>
+<details id="history"><summary id="history-title">Student log</summary><small id="storage-status" role="status"></small><button type="button" id="download-log" disabled>Download log for Excel (.csv)</button><small>The download includes recorded episodes and any teaching skills you’ve saved for this student.</small><ul id="records"></ul></details>
+<details class="setup" id="staff-setup" hidden>
+  <summary>Print a staff recording sheet</summary>
+  <p id="staff-owner"></p>
+  <label for="staff-setting">Setting or activity for this sheet (optional)</label>
+  <input id="staff-setting" maxlength="60" placeholder="Recess, lunch, art…">
+  <label for="staff-instructions">What counts as one episode?</label>
+  <textarea id="staff-instructions" rows="6" maxlength="650"></textarea>
+  <button id="staff-save" type="button">Save episode description</button>
+  <button id="staff-print" type="button">Print staff sheet</button>
+  <small id="staff-status" role="status"></small>
+</details>
+<details class="setup"><summary>Manage students and skills</summary>
+  <form id="add-student"><label>New student label <input id="student-code" autocomplete="off" required maxlength="24" placeholder="Student A"></label><button type="submit">Add student</button></form>
+  <small id="student-status" role="status"></small>
+  <p id="skill-owner"></p>
+  <button type="button" id="delete-student">Delete student</button>
+  <form id="skill-setup"><p>Enter one to four skills the student is working on. Leave unused fields blank.</p><div id="skill-fields"></div><button type="submit">Save skill labels</button><small id="setup-status" role="status"></small></form>
+</details>
+<dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-copy">
+  <h2 id="delete-title"></h2>
+  <p id="delete-copy"></p>
+  <p id="delete-status" role="status"></p>
+  <div class="actions">
+    <button type="button" id="cancel-delete" autofocus>Cancel</button>
+    <button type="button" id="download-before-delete">Download log for Excel</button>
+    <button type="button" id="confirm-delete">Delete student</button>
+  </div>
+</dialog>
+<datalist id="suggested-skills">
+<option>Ask for help</option><option>Ask for a turn</option><option>Ask for a break</option>
+<option>Say “Please stop”</option><option>Say “I need space”</option><option>Step away</option>
+<option>Take three slow breaths</option><option>Show a help or break card</option>
+</datalist>
+<dialog id="skill-picker" aria-labelledby="skill-heading">
+  <h2 id="skill-heading">Which skill did the student use?</h2>
+  <div class="grid" id="skill-choices"></div>
+  <div class="actions"><button type="button" id="cancel-skill">Cancel</button><button type="button" id="remove-skill" hidden>Clear skill</button></div>
+</dialog>
+</main>
+<section id="staff-sheet" aria-label="Staff recording sheet"></section>
+<script>
+const settings = {
+  arrival: "Arrival", whole: "Whole-group instruction", independent: "Independent work",
+  small: "Small group", partner: "Partner / group work", transition: "Hallway / transition",
+  centers: "Centers / free play", recess: "Recess", lunch: "Lunch"
+};
+const events = {
+  T: "Peer took an item", W: "Waiting for a turn", L: "Lost a game or turn",
+  P: "Peer teased, bumped or crowded", O: "Other peer interaction",
+  U: "Unknown", D: "Adult gave a direction or correction"
+};
+const form = document.querySelector("#incident");
+const save = document.querySelector("#save");
+const feedback = document.querySelector("#feedback");
+const timeInput = document.querySelector("#incident-time");
+const change = document.querySelector("#change");
+const editor = document.querySelector("#time-editor");
+const hit = document.querySelector("#hit");
+const skillButton = document.querySelector("#skill-button");
+const picker = document.querySelector("#skill-picker");
+const clearSkill = document.querySelector("#remove-skill");
+const defaultSkills = ["Use words", "Take deep breaths", "Walk away", "Ask for help"];
+const studentSelect = document.querySelector("#student");
+const storageKey = "no-hitting-computer-demo-v1";
+let students = [];
+let activeIndex = -1;
+let selectedSkill = "";
+let readFailed = false;
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  if (saved !== null) {
+    if (!Array.isArray(saved.students) || !(saved.activeIndex === -1 && saved.students.length === 0) && !saved.students[saved.activeIndex]) throw new Error("Invalid log");
+    students = saved.students.map(student => ({
+      ...student, records: student.records.map(record => ({...record, time: new Date(record.time)}))
+    }));
+    activeIndex = saved.activeIndex;
+  }
+} catch {
+  readFailed = true;
+}
+function activeStudent() {
+  return students[activeIndex];
+}
+const dateFormat = new Intl.DateTimeFormat(undefined, {
+  weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+});
+function addChoices(container, name, choices) {
+  for (const [value, title] of Object.entries(choices)) {
+    const label = document.createElement("label");
+    label.className = "choice";
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = name;
+    radio.value = value;
+    radio.required = true;
+    label.append(radio, title);
+    document.querySelector(container).append(label);
+  }
+}
+const {D: adult, ...otherEvents} = events;
+addChoices("#settings", "setting", settings);
+addChoices("#events", "event", otherEvents);
+addChoices("#adult", "event", {D: adult});
+
+function chooseSkill(label) {
+  selectedSkill = label;
+  skillButton.textContent = label || "Used a skill";
+  skillButton.setAttribute("aria-pressed", String(Boolean(label)));
+  if (picker.open) picker.close();
+  updateForm();
+}
+function renderSkillChoices() {
+  const choices = document.querySelector("#skill-choices");
+  choices.replaceChildren();
+  for (const label of activeStudent().skills) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "choice";
+    button.textContent = label;
+    button.addEventListener("click", () => chooseSkill(label));
+    choices.append(button);
+  }
+}
+skillButton.addEventListener("click", () => {
+  clearSkill.hidden = !selectedSkill;
+  picker.showModal();
+});
+document.querySelector("#cancel-skill").addEventListener("click", () => picker.close());
+clearSkill.addEventListener("click", () => chooseSkill(""));
+const skillFields = document.querySelector("#skill-fields");
+for (const index of defaultSkills.keys()) {
+  const field = document.createElement("label");
+  field.textContent = "Skill " + (index + 1);
+  const input = document.createElement("input");
+  input.maxLength = 40;
+  input.setAttribute("list", "suggested-skills");
+  input.value = activeStudent()?.skills[index] ?? "";
+  field.append(input);
+  skillFields.append(field);
+}
+document.querySelector("#skill-setup").addEventListener("submit", event => {
+  event.preventDefault();
+  const inputs = Array.from(skillFields.querySelectorAll("input"));
+  const labels = inputs.map(input => input.value.trim()).filter(Boolean);
+  const status = document.querySelector("#setup-status");
+  if (!labels.length) {
+    status.textContent = "Enter at least one skill.";
+    return;
+  }
+  if (new Set(labels.map(label => label.toLowerCase())).size !== labels.length) {
+    status.textContent = "Give each skill a different name.";
+    return;
+  }
+  const student = activeStudent();
+  if (selectedSkill && !labels.includes(selectedSkill)) chooseSkill("");
+  student.skills = labels;
+  student.teachingSkillsSaved = true;
+  inputs.forEach((input, index) => { input.value = labels[index] ?? ""; });
+  renderSkillChoices();
+  status.textContent = persistRecords() ? "Skill labels saved for " + student.code + "." : "Skill labels updated for this session.";
+});
+function outcomeText(record) {
+  if (record.hit && record.skill) return "Hit + used skill: " + record.skill;
+  if (record.skill) return "Used skill: " + record.skill;
+  return "Hit";
+}
+function localValue(date) {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 19);
+}
+const storageStatus = document.querySelector("#storage-status");
+const downloadLog = document.querySelector("#download-log");
+const localStorageMessage = "Entries are stored in this browser. Reopen the same file to see them.";
+const sessionMessage = "This browser could not save entries on this device. Download each log before closing.";
+storageStatus.textContent = readFailed ? sessionMessage : localStorageMessage;
+
+function persistRecords(nextStudents = students, nextIndex = activeIndex) {
+  try {
+    if (readFailed) return false;
+    localStorage.setItem(storageKey, JSON.stringify({students: nextStudents, activeIndex: nextIndex}));
+    storageStatus.textContent = localStorageMessage;
+    return true;
+  } catch {
+    storageStatus.textContent = sessionMessage;
+    return false;
+  }
+}
+
+function csvCell(value) {
+  const text = String(value);
+  const safe = /^[\s]*[=+@-]/.test(text) ? "'" + text : text;
+  return '"' + safe.replaceAll('"', '""') + '"';
+}
+function makeCsv(student) {
+  const weekday = new Intl.DateTimeFormat("en-US", {weekday: "long"});
+  const rows = [["Date", "Day", "Time", "Setting", "What happened just before", "Hit", "Replacement skill", "Student code", "Teaching skills"]];
+  for (const record of student.records) {
+    const [date, time] = (record.localTime || localValue(record.time)).split("T");
+    rows.push([date, weekday.format(new Date(date + "T12:00:00")), time, settings[record.setting],
+      events[record.event], record.hit ? "Yes" : "No", record.skill, student.code, student.teachingSkillsSaved ? JSON.stringify(student.skills) : ""]);
+  }
+  return "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}
+function downloadStudentLog(student) {
+  if (!student.records.length) return;
+  const url = URL.createObjectURL(new Blob([makeCsv(student)], {type: "text/csv;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "No-Hitting-Log-" + student.code.replace(/[^a-z0-9_-]+/gi, "-") + "-" + localValue(new Date()).slice(0, 10) + ".csv";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+downloadLog.addEventListener("click", () => downloadStudentLog(activeStudent()));
+let editingRecord = null;
+const clearIncident = document.querySelector("#clear-incident");
+
+function hasIncidentDraft() {
+  return Boolean(editingRecord || timeInput.value || hit.checked || selectedSkill ||
+    form.querySelector('input[type="radio"]:checked'));
+}
+function editRecord(record) {
+  if (hasIncidentDraft()) {
+    alert("Save or clear the current incident before editing a saved incident.");
+    return;
+  }
+  editingRecord = record;
+  for (const input of form.querySelectorAll('input[type="radio"]')) {
+    input.checked = input.value === record[input.name];
+  }
+  timeInput.value = record.localTime || localValue(record.time);
+  hit.checked = record.hit;
+  chooseSkill(record.skill || "");
+  change.hidden = false;
+  showEditor(true);
+  save.textContent = "Save changes";
+  clearIncident.textContent = "Cancel edit";
+  feedback.textContent = "Editing a saved incident for " + activeStudent().code + ".";
+  timeInput.focus();
+}
+function renderRecords() {
+  const list = document.querySelector("#records");
+  list.replaceChildren();
+  const {code, records} = activeStudent();
+  for (const record of records) {
+    const item = document.createElement("li");
+    const date = document.createElement("small");
+    date.textContent = dateFormat.format(record.time);
+    item.append(settings[record.setting] + " · " + events[record.event] + " · " + outcomeText(record), date);
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.textContent = "Edit";
+    edit.setAttribute("aria-label", "Edit incident from " + date.textContent);
+    edit.addEventListener("click", () => editRecord(record));
+    item.append(edit);
+    list.append(item);
+  }
+  document.querySelector("#history-title").textContent = code + " log (" + records.length + ")";
+  downloadLog.disabled = records.length === 0;
+  downloadLog.textContent = "Download " + code + " log for Excel (.csv)";
+}
+function updateForm() {
+  const values = new FormData(form);
+  const time = new Date(timeInput.value);
+  const hasTime = Number.isFinite(time.getTime());
+  document.querySelector("#stamp").textContent = hasTime
+    ? dateFormat.format(time) : "Time fills in on your first tap";
+  save.disabled = !(values.has("setting") && values.has("event") && hasTime && (hit.checked || selectedSkill));
+}
+function showEditor(open) {
+  editor.hidden = !open;
+  change.setAttribute("aria-expanded", String(open));
+  change.textContent = open ? "Done" : "Change time";
+}
+form.addEventListener("change", (event) => {
+  if (event.target === hit) {
+    updateForm();
+    return;
+  }
+  if (event.target.type !== "radio") return;
+  if (change.hidden) {
+    timeInput.value = localValue(new Date());
+    change.hidden = false;
+    feedback.textContent = "";
+  }
+  updateForm();
+});
+timeInput.addEventListener("input", updateForm);
+change.addEventListener("click", () => {
+  showEditor(editor.hidden);
+  if (!editor.hidden) timeInput.focus();
+});
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (save.disabled) return;
+  const values = new FormData(form);
+  const record = {
+    setting: values.get("setting"), event: values.get("event"), time: new Date(timeInput.value),
+    hit: hit.checked, skill: selectedSkill, localTime: localValue(new Date(timeInput.value))
+  };
+  const student = activeStudent();
+  const wasEditing = editingRecord !== null;
+  if (wasEditing) {
+    const index = student.records.indexOf(editingRecord);
+    if (index === -1) {
+      resetEntry();
+      feedback.textContent = "That incident is no longer in this log.";
+      return;
+    }
+    student.records[index] = record;
+  } else {
+    student.records.unshift(record);
+  }
+  const stored = persistRecords();
+  storageStatus.textContent = stored ? localStorageMessage : sessionMessage;
+  renderRecords();
+  resetEntry();
+  feedback.textContent = (stored ? (wasEditing ? "Changes saved for " : "Saved for ") + student.code + " · " : (wasEditing ? "Changes kept for this session." : "Added for this session.") + " Download the log before closing. · ") + settings[record.setting] + " · " + events[record.event]
+    + " · " + outcomeText(record) + " · " + dateFormat.format(record.time);
+});
+
+clearIncident.addEventListener("click", () => {
+  resetEntry();
+  feedback.textContent = "";
+});
+function resetEntry() {
+  editingRecord = null;
+  save.textContent = "Save incident";
+  clearIncident.textContent = "Clear incident";
+  form.reset();
+  chooseSkill("");
+  showEditor(false);
+  change.hidden = true;
+  updateForm();
+}
+const staffSetup = document.querySelector("#staff-setup");
+const staffSetting = document.querySelector("#staff-setting");
+const staffInstructions = document.querySelector("#staff-instructions");
+const staffStatus = document.querySelector("#staff-status");
+const staffSheet = document.querySelector("#staff-sheet");
+const previousEpisodeDescription = "Watch for times when the student uses a skill successfully, especially in situations that are usually hard. Record those moments even if no hitting happens. Fill in one box if the student hits or tries a skill in a difficult moment. Use one box for the whole situation, even if the student hits more than once. If the student hits and tries a skill, circle both. Start a new box when the first situation has ended and a new one begins.";
+const defaultEpisodeDescription = "Record hitting or skill use during a difficult moment. Use one row for the whole situation, even if the student hits more than once. Start a new row when that situation ends and another begins.";
+
+function savedEpisodeDescription(student) {
+  const description = student.episodeDescription;
+  return description && description !== previousEpisodeDescription ? description : defaultEpisodeDescription;
+}
+
+function staffText(parent, tag, text, className) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  parent.append(node);
+  return node;
+}
+function staffHeading(parent, label, hint, className = "staff-heading") {
+  const heading = staffText(parent,"div","",className);
+  staffText(heading,"strong",label);
+  if (hint) staffText(heading,"span",hint,"staff-hint");
+}
+function staffChoices(parent, choices) {
+  const options = staffText(parent,"div","","staff-options");
+  for (const choice of choices) {
+    const row = staffText(options,"div","","staff-choice");
+    staffText(row,"span","","staff-square").setAttribute("aria-hidden","true");
+    staffText(row,"span",choice);
+  }
+}
+function buildStaffSheet(student, setting, description) {
+  staffSheet.replaceChildren();
+  staffText(staffSheet,"h1","Safe Hands Log · Staff recording sheet");
+  staffText(staffSheet,"p",student.code + "  |  Date ____________" + (setting ? "  |  Setting or activity " + setting : ""));
+  staffText(staffSheet,"strong","What counts as one episode?");
+  staffText(staffSheet,"p",description).id = "staff-instructions-print";
+  staffText(staffSheet,"p","Watch for successful skill use even when no hitting occurs. Check Hit and one skill if both happened. For notes, use the back and write the episode number beside each note.");
+  for (let episode = 1; episode <= 5; episode++) {
+    const box = staffText(staffSheet,"section","","staff-box");
+    const details = staffText(box,"div","","staff-row-header");
+    staffText(details,"strong","Episode " + episode);
+    staffText(details,"span","Time ____________");
+    staffText(details,"span","Staff initials ______");
+
+    const columns = staffText(box,"div","","staff-columns");
+    const settingColumn = staffText(columns,"div","","staff-column staff-settings");
+    staffHeading(settingColumn,"What was happening?","Check one");
+    staffChoices(settingColumn,Object.values(settings));
+
+    const eventColumn = staffText(columns,"div","","staff-column");
+    staffHeading(eventColumn,"What happened just before?","Check one");
+    staffChoices(eventColumn,Object.values(events));
+
+    const outcomeColumn = staffText(columns,"div","","staff-column");
+    staffHeading(outcomeColumn,"What did the student do?");
+    staffChoices(outcomeColumn,["Hit"]);
+    staffHeading(outcomeColumn,"Used a skill","Check one if used","staff-skill-heading");
+    staffChoices(outcomeColumn,student.skills);
+  }
+}
+document.querySelector("#staff-save").addEventListener("click", () => {
+  const student = activeStudent();
+  if (!student) return;
+  student.episodeDescription = staffInstructions.value.trim() || defaultEpisodeDescription;
+  staffInstructions.value = student.episodeDescription;
+  staffStatus.textContent = persistRecords() ? "Episode description saved for " + student.code + "." : "Description updated for this session.";
+});
+document.querySelector("#staff-print").addEventListener("click", () => {
+  const student = activeStudent();
+  if (!student) return;
+  buildStaffSheet(student,staffSetting.value.trim(),staffInstructions.value.trim() || defaultEpisodeDescription);
+  document.body.classList.add("print-staff");
+  try { window.print(); } catch {
+    document.body.classList.remove("print-staff");
+    staffStatus.textContent = "Printing is unavailable in this browser.";
+  }
+});
+window.addEventListener("afterprint", () => document.body.classList.remove("print-staff"));
+
+function showStudent() {
+  const student = activeStudent();
+  studentSelect.replaceChildren(...students.map(({code}, index) => new Option(code, index)));
+  studentSelect.value = String(activeIndex);
+  studentSelect.disabled = !student;
+  form.hidden = !student;
+  document.querySelector("#history").hidden = !student;
+  document.querySelector("#empty-students").hidden = Boolean(student);
+  document.querySelector("#skill-owner").hidden = !student;
+  document.querySelector("#skill-setup").hidden = !student;
+  document.querySelector("#delete-student").hidden = !student;
+  staffSetup.hidden = !student;
+  if (!student) return;
+  document.querySelector("#staff-owner").textContent = "Recording sheet for " + student.code;
+  staffSetting.value = "";
+  staffInstructions.value = savedEpisodeDescription(student);
+  staffStatus.textContent = "";
+  document.querySelector("#skill-owner").textContent = "Replacement skills for " + student.code;
+  document.querySelector("#setup-status").textContent = "";
+  skillFields.querySelectorAll("input").forEach((input, index) => { input.value = student.skills[index] ?? ""; });
+  renderSkillChoices();
+  renderRecords();
+}
+studentSelect.addEventListener("change", () => {
+  const nextIndex = Number(studentSelect.value);
+  if (hasIncidentDraft()) {
+    alert("Save or clear the current incident before switching students.");
+    studentSelect.value = String(activeIndex);
+    return;
+  }
+  activeIndex = nextIndex;
+  resetEntry();
+  feedback.textContent = "";
+  persistRecords();
+  showStudent();
+});
+document.querySelector("#add-student").addEventListener("submit", event => {
+  event.preventDefault();
+  const field = document.querySelector("#student-code");
+  const status = document.querySelector("#student-status");
+  const code = field.value.trim();
+  if (!code || students.some(student => student.code.toLowerCase() === code.toLowerCase())) {
+    status.textContent = "Enter a different student label.";
+    return;
+  }
+  students.push({code, skills: defaultSkills.slice(), records: []});
+  if (activeIndex === -1) activeIndex = 0;
+  const stored = persistRecords();
+  field.value = "";
+  showStudent();
+  status.textContent = code + (stored ? " added." : " added for this session.");
+});
+const deleteDialog = document.querySelector("#delete-dialog");
+const confirmDelete = document.querySelector("#confirm-delete");
+const downloadBeforeDelete = document.querySelector("#download-before-delete");
+const deleteStatus = document.querySelector("#delete-status");
+document.querySelector("#delete-student").addEventListener("click", () => {
+  const {code, records} = activeStudent();
+  document.querySelector("#delete-title").textContent = "Delete " + code + "?";
+  const count = records.length;
+  const entries = count === 1 ? "1 saved entry" : count + " saved entries";
+  document.querySelector("#delete-copy").textContent =
+    "This permanently removes " + code + " and " + entries + " from Safe Hands Log. " +
+    (count ? "To keep a copy, click Download log for Excel first. " : "") +
+    "Any copies you already downloaded will stay on your device.";
+  downloadBeforeDelete.hidden = count === 0;
+  confirmDelete.textContent = "Delete " + code;
+  deleteStatus.textContent = "";
+  deleteDialog.showModal();
+});
+document.querySelector("#cancel-delete").addEventListener("click", () => deleteDialog.close());
+downloadBeforeDelete.addEventListener("click", () => downloadStudentLog(activeStudent()));
+confirmDelete.addEventListener("click", () => {
+  const code = activeStudent().code;
+  const remaining = students.filter((student, index) => index !== activeIndex);
+  const nextIndex = Math.min(activeIndex, remaining.length - 1);
+  if (!persistRecords(remaining, nextIndex)) {
+    deleteStatus.textContent = "This browser could not save the change. No student was deleted.";
+    return;
+  }
+  students = remaining;
+  activeIndex = nextIndex;
+  deleteDialog.close();
+  resetEntry();
+  feedback.textContent = "";
+  showStudent();
+  document.querySelector("#student-status").textContent = code + " was deleted.";
+  if (remaining.length) {
+    studentSelect.focus();
+  } else {
+    document.querySelector("#empty-students").focus({preventScroll:true});
+  }
+  window.scrollTo(0,0);
+});
+showStudent();
+</script>
+</body>
+</html>

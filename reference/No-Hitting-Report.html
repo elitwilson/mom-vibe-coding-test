@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Safe Hands Log · Student report</title>
+<style id="report-styles">
+*{box-sizing:border-box}
+:root{--ink:#252b38;--blue:#243b58;--rule:#bfc4c9;--paper:#fffdf7;--ochre:#985b24}
+body{margin:0;background:#f2efe7;color:var(--ink);font:16px/1.5 Arial,sans-serif}
+header,main{max-width:1000px;margin:auto;padding:20px}
+header{border-top:6px solid var(--blue);margin-top:20px}
+h1,h2,p{margin:0 0 8px}
+h1,h2{font-family:Georgia,serif;color:var(--blue)}
+h1{font-size:clamp(28px,5vw,43px);line-height:1.1}
+h2{font-size:1.25rem}
+main{padding-top:0}
+article{background:var(--paper);padding:clamp(14px,4vw,32px);border:1px solid var(--rule)}
+section,details,.controls{border-top:1px solid var(--rule);padding:12px 0;margin:0 0 12px}
+button,input{font:inherit}
+.student-name input{display:block;width:100%;max-width:15rem}
+button{background:var(--blue);color:white;border:1px solid var(--blue);border-radius:2px;padding:6px 10px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:12px 24px}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 0;border-block:2px solid var(--blue)}
+.counts>div{padding:6px 8px;border-right:1px solid var(--rule)}
+.counts>div:last-child{border-right:0}
+.counts strong{display:block;font: bold 1.6em Georgia,serif;color:var(--blue)}
+.next{border-left:3px solid var(--ochre);padding-left:12px}
+.bar-row{display:grid;grid-template-columns:minmax(105px,1.2fr) 1fr 2.5ch;align-items:center;gap:8px;margin:5px 0;font-size:.86em}
+.track{background:#e7e5dc;height:9px}
+.fill{height:100%;background:var(--blue)}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;margin-top:8px}
+th,td{text-align:left;padding:7px;border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;font-weight:700}
+[hidden]{display:none!important}
+.print-title,.appendix-title{display:none}
+.graph-caption{font-size:.88em;margin:5px 0 0}
+.graph-result{font-weight:bold;color:var(--blue);margin:10px 0 10px}
+.grid section,.skills{border:1px solid var(--rule);padding:12px}
+.chart-note{font-size:.81em}
+.skills .scroll{margin-bottom:8px}
+.teacher-comments{display:none}
+body.print-comments .teacher-comments{display:block}
+.comments-input{margin-top:8px}
+.comments-input textarea{display:block;width:100%;font:inherit;resize:vertical}
+.comment-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-line{height:1.45em;border-bottom:1px solid #717782}
+@media screen and (max-width:480px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))}.counts>div:nth-child(2){border-right:0}.counts>div:nth-child(-n+2){border-bottom:1px solid var(--rule)}}
+@media print{
+  @page{margin:0.52in}
+  .controls,body>header,.next,.teacher-finding{display:none!important}
+  body{background:white;color:#172c27;font-size:10pt;line-height:1.35}
+  main{max-width:none;padding:0}
+  article{border:0;background:white;padding:0}
+  .print-title{display:block;font-size:21pt;line-height:1.15;margin:0 0 8pt;padding-bottom:6pt;border-bottom:2pt solid var(--blue)}
+  .print-title h1{font-size:21pt;margin:0}
+  h2{font-size:12pt;margin-bottom:4pt}
+  p{margin-bottom:5pt}
+  section{border:0;border-radius:0;padding:0;margin:0 0 8pt;break-inside:avoid}
+  .counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:6pt 0 0;padding-top:0;border-top:2px solid var(--blue)}
+  .counts strong{font-size:15pt}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8pt 16pt}
+  .grid section,.skills{border:1px solid var(--rule);padding:6pt 8pt}
+  .grid section{margin:0;min-width:0}
+  .bar-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 2.5ch;gap:4pt;margin:2pt 0;font-size:8pt;min-height:11pt}
+  .track{height:7pt}
+  .fill,.track{print-color-adjust:exact}
+  .grid section:nth-child(n+3){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 12pt;align-items:start}
+  .grid section:nth-child(n+3) h2{grid-column:1/-1}
+  .graph-caption{font-size:8.5pt;margin:3pt 0 0}
+  .graph-result{margin:6pt 0}
+  .chart-note{font-size:8pt;color:#405d53}
+  .context-detail,body:not(.print-incidents) .report-detail{display:none!important}
+  body.print-incidents .appendix-title{display:block;break-before:page;margin:0 0 10pt}
+  .report-detail{padding:0;margin:0 0 12pt;border:0;border-radius:0}
+  .scroll{overflow:visible}
+  table{font-size:8.5pt}
+  th,td{padding:4pt}
+  .skills table,.report-detail table{border-collapse:separate;border-spacing:0}
+  .skills th,.skills td,.report-detail th,.report-detail td{border-bottom:1px solid #717782}
+  .teacher-comments{margin:8pt 0 0}
+  tr{break-inside:avoid}
+  thead{display:table-header-group}
+}
+</style>
+<header><h1>Safe Hands Log</h1><span>Student report</span></header>
+<main>
+<div class="controls">
+  <div class="actions"><label for="file"><strong>Open a downloaded log (.csv)</strong></label><input id="file" type="file" accept=".csv,text/csv"><button id="sample" type="button">Try a pretend log</button></div>
+  <p id="status" role="status"></p>
+  <div class="actions" id="student-name-field" hidden>
+    <label class="student-name" for="student-first-name">First name (optional)
+      <input id="student-first-name" type="text" autocomplete="off">
+    </label>
+    <label class="student-name" for="student-last-name">Last name (optional)
+      <input id="student-last-name" type="text" autocomplete="off">
+    </label>
+  </div>
+  <div class="actions" id="filters" hidden>
+    <label>From <input id="from" type="date"></label>
+    <label>Through <input id="through" type="date"></label>
+    <button id="all" type="button">Show all dates</button>
+    <button id="print" type="button">Print report</button>
+    <button id="save-print" type="button">Save printable copy</button>
+    <label><input id="print-comments" type="checkbox"> Include teacher comments</label>
+    <label><input id="print-incidents" type="checkbox"> Include incident details in print</label>
+  </div>
+  <div class="comments-input" id="comments-input" hidden>
+    <label for="comment-entry"><strong>Teacher comments</strong></label>
+    <textarea id="comment-entry" rows="3" placeholder="Type comments to share with the family"></textarea>
+  </div>
+  <p id="print-help" role="status" hidden></p>
+</div>
+<article id="report" hidden></article>
+</main>
+<script>
+"use strict";
+const columns = ["Date", "Day", "Time", "Setting", "What happened just before", "Hit", "Replacement skill", "Student code"];
+const settingNames = ["Arrival", "Whole-group instruction", "Independent work", "Small group", "Partner / group work", "Hallway / transition", "Centers / free play", "Recess", "Lunch"];
+const eventNames = ["Peer took an item", "Waiting for a turn", "Lost a game or turn", "Peer teased, bumped or crowded", "Other peer interaction", "Adult gave a direction or correction", "Unknown"];
+const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const localDate = value => new Date(value + "T12:00:00");
+const weekday = new Intl.DateTimeFormat("en-US", {weekday:"long"});
+function parseCsv(source) {
+  const text = source.replace(/^\uFEFF/, "");
+  const rows = [];
+  let row = [], value = "", state = "start";
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index];
+    if (state === "quoted") {
+      if (char !== '"') value += char;
+      else if (text[index + 1] === '"') { value += '"'; index++; }
+      else state = "closed";
+      continue;
+    }
+    if (char === "," || char === "\n" || char === "\r") {
+      row.push(value);
+      value = "";
+      state = "start";
+      if (char !== ",") {
+        if (char === "\r" && text[index + 1] === "\n") index++;
+        rows.push(row);
+        row = [];
+      }
+    } else if (char === '"' && state === "start") state = "quoted";
+    else if (char === '"' || state === "closed") throw new Error("The downloaded log has a damaged row.");
+    else { value += char; state = "plain"; }
+  }
+  if (state === "quoted") throw new Error("The downloaded log has an unfinished row.");
+  if (row.length || state !== "start") rows.push([...row, value]);
+  return rows.filter(cells => cells.some(cell => cell.trim()));
+}
+function loadLog(text) {
+  const [header, ...rows] = parseCsv(text);
+  if (!header || ![7,8,9].includes(header.length) ||
+      header.some((name,index) => name !== (index === 8 ? "Teaching skills" : columns[index]))) {
+    throw new Error("Choose a log downloaded from Safe Hands Log.");
+  }
+  if (!rows.length) throw new Error("This log has no saved entries.");
+  const entries = rows.map(([date, , time, setting, before, hit, skill, student], index) => {
+    const day = localDate(date);
+    if (rows[index].length !== header.length || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+        !Number.isFinite(day.getTime()) || day.getDate() !== Number(date.slice(8)) ||
+        !/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(time) ||
+        !setting || !before || !["Yes","No"].includes(hit) || (hit === "No" && !skill.trim()) ||
+        (header.length >= 8 && !student.trim())) {
+      throw new Error("Check row " + (index + 2) + " of the downloaded log.");
+    }
+    const restore = value => /^'[\s]*[=+@-]/.test(value) ? value.slice(1) : value;
+    return {date,time,setting,before,hit:hit === "Yes",skill:restore(skill),student:student === undefined ? "Student log" : restore(student)};
+  });
+  if (new Set(entries.map(entry => entry.student)).size > 1) throw new Error("Choose a downloaded log for one student.");
+  const teachingValues = new Set(rows.map(row => row[8] || ""));
+  let teachingSkills = [];
+  try {
+    if (teachingValues.size > 1) throw new Error();
+    teachingSkills = JSON.parse(rows[0][8] || "[]");
+    if (!Array.isArray(teachingSkills) || teachingSkills.length > 4 ||
+        teachingSkills.some(skill => typeof skill !== "string" || !skill.trim())) throw new Error();
+  } catch {
+    throw new Error("Check the Teaching skills column of the downloaded log.");
+  }
+  return {entries: entries.sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time)), teachingSkills};
+}
+function outcome(entry) {
+  if (entry.hit && entry.skill) return "Hit and also tried a skill";
+  return entry.hit ? "Hit only" : "Used a skill without hitting";
+}
+function groups(entries, key) {
+  const result = new Map();
+  for (const entry of entries) {
+    const label = key(entry);
+    if (!result.has(label)) result.set(label, []);
+    result.get(label).push(entry);
+  }
+  return result;
+}
+const situation = entry => JSON.stringify([entry.setting, entry.before]);
+function findings(entries) {
+  const recurring = [...groups(entries.filter(entry => entry.hit), situation).values()]
+    .sort((a,b) => b.length - a.length);
+  const priority = recurring[0];
+  if (!priority || priority.length < 2 || priority.length === recurring[1]?.length) {
+    if (entries.length && !priority) {
+      return ["The selected dates show skill use without hitting in all " + entries.length + " logged episodes.",
+        "Next week, watch during an activity where the student has already used a skill. When you see the skill again, tell the student exactly what you noticed. For example, “You asked for help while you were waiting for a turn.” Keep recording when the student tries a skill and any time hitting happens."];
+    }
+    return ["The hitting entries show no single recurring situation above the others.",
+      "Next week, choose one activity to watch, such as lining up for lunch or taking turns at recess. If hitting happens during that activity, record what happened just before. Also record any time the student tries a skill they’re working on, even if there’s no hitting."];
+  }
+  const [first] = priority;
+  const context = first.setting + " · " + first.before;
+  const successes = entries.filter(entry => !entry.hit && entry.skill && situation(entry) === situation(first));
+  const skills = [...groups(successes, entry => entry.skill).entries()].sort((a,b) => b[1].length - a[1].length);
+  const summary = context + " appeared in " + priority.length + " logged episodes with hitting, across " +
+    new Set(priority.map(entry => entry.date)).size + " day(s).";
+  if (skills.length && skills[0][1].length !== skills[1]?.[1].length) {
+    const [skill, uses] = skills[0];
+    return [summary + ' “' + skill + '” was recorded without hitting in ' + uses.length + " episode(s) in that same situation.",
+      'Before the activity (' + first.setting + '), remind the student of the skill you’ve been teaching: “' + skill + '.” When you see the student use it in that situation, acknowledge what they did and help them follow through. Keep logging what happens in similar situations.'];
+  }
+  if (skills.length > 1) {
+    const skillNames = skills.map(([label]) => '“' + label + '”').join(", ");
+    return [summary + " Skills recorded without hitting in that situation include " + skillNames + ".",
+      "Choose one of the skills listed above. Before the activity starts, remind the student of the skill you chose. When they use it, tell them what you noticed. Keep recording when the student tries the skill and any time hitting happens during that activity."];
+  }
+  const setting = first.setting.toLowerCase();
+  const practiceTime = setting === "recess" || setting === "lunch"
+    ? "before the next " + setting
+    : "before the activity starts next time (" + first.setting + ")";
+  const attemptedSkills = [...groups(priority.filter(entry => entry.skill), entry => entry.skill)]
+    .sort((a,b) => b[1].length - a[1].length);
+  if (first.before !== "Unknown" && attemptedSkills.length) {
+    const highestCount = attemptedSkills[0][1].length;
+    const names = attemptedSkills.filter(([, attempts]) => attempts.length === highestCount)
+      .map(([skill]) => '“' + skill + '”');
+    const attempted = names.length === 1 ? names[0] : listFormat.format(names);
+    return [summary + " The student also tried " + attempted + " during episodes that included hitting.",
+      "Practice " + (names.length === 1 ? names[0] : "one of the skills listed above") + " briefly " +
+        practiceTime + ". Give a short reminder when that situation comes up, and tell the student what you noticed when they try the skill. Keep recording skill attempts and any hitting."];
+  }
+  if (first.before === "Waiting for a turn" || first.before === "Lost a game or turn") {
+    const preparation = first.before === "Waiting for a turn"
+      ? "show the student how they’ll know when it’s their turn. Practice a skill they can use while they wait, such as asking for the next turn."
+      : "practice one skill the student can use if they lose the game or miss a turn. For example, they might ask when they can play again or ask for a short break.";
+    return [summary, "Before the next turn-taking activity or the next game, " + preparation +
+      " Give a quick reminder before the activity starts. When the student tries the skill, tell them what you noticed. Keep recording skill attempts and any hitting."];
+  }
+  if (first.before === "Unknown") {
+    return [summary, "During " + first.setting.toLowerCase() + ", watch what happens just before an episode. If you didn’t see how it began, ask a staff member or student who saw it, “What happened just before?” Record what they saw. If you still don’t know, choose Unknown."];
+  }
+  return [summary, "Choose one skill you already teach that fits what happened before the hitting, and practice it briefly " +
+    practiceTime + ". Give a brief reminder when that situation comes up, and acknowledge the student when they use the skill."];
+}
+const $ = id => document.getElementById(id);
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function section(title, className) {
+  const box = element("section", undefined, className);
+  box.append(element("h2",title));
+  return box;
+}
+const listFormat = new Intl.ListFormat("en-US");
+const episodeCount = count => count + (count === 1 ? " episode" : " episodes");
+function graphCaption(buckets, kind, shownLabels) {
+  const [[label, records]] = buckets;
+  const count = records.length;
+  const leaders = buckets.filter(([,entries]) => entries.length === count);
+  const names = listFormat.format(leaders.map(([name]) => name));
+  const total = buckets.reduce((sum,[,entries]) => sum + entries.length,0);
+  if (kind === "before") {
+    const unknownCount = buckets.find(([name]) => name === "Unknown")?.[1].length ?? 0;
+    const known = buckets.filter(([name]) => name !== "Unknown");
+    const note = unknownCount ? "What happened just before was unknown in " + episodeCount(unknownCount) + "." : "";
+    if (!known.length) return note;
+    const topCount = known[0][1].length;
+    const patterns = known.filter(([,entries]) => entries.length === topCount).map(([event, entries]) =>
+      event + " was recorded just before " + episodeCount(entries.length) + ".");
+    return [...patterns, note].filter(Boolean).join(" ");
+  }
+  if (kind === "day" && leaders.length === buckets.length && leaders.length > 1) {
+    if (shownLabels.slice(0,5).every(day => leaders.some(([name]) => name === day)) && leaders.length === 5) {
+      return episodeCount(count) + (count === 1 ? " was" : " were") +
+        " recorded each school day. No single day stood out.";
+    }
+    return names + " each had " + episodeCount(count) + " recorded. No single day stood out.";
+  }
+  if (total === 1) return "One episode was recorded (" + label + ").";
+  if (leaders.length > 1) return names + " each had " + episodeCount(count) + " recorded.";
+  return label + " had " + count + " of the " + total + " recorded episodes.";
+}
+const graphPurpose = {
+  day: "Looking at episodes across the week helps us see whether they tend to be recorded on particular days or are spread across the week.",
+  time: "Knowing when episodes are recorded helps teachers look for patterns and plan when the student may benefit most from extra support.",
+  setting: "Knowing where episodes are recorded and what the student was doing helps teachers decide where to observe more closely and where extra support may help.",
+  before: "Knowing what happened just before an episode helps teachers look for situations that come up repeatedly and plan when to remind the student about a skill they’re working on."
+};
+const graphGuidance = {
+  day: "If several episodes were recorded on the same day of the week, think about what may be different for the student on that day. Consider the school schedule, activities the student looks forward to or finds difficult, and interactions with classmates. It may also help to talk about recent events or upcoming plans outside school.",
+  time: "If several episodes were recorded around the same time of day, think about what the student was doing then or getting ready to do. For example, was the student starting independent work, waiting in line for lunch, or coming in from recess?",
+  setting: "If more episodes were recorded during one activity, consider how much time the student spends in that activity and what usually happens while they’re there.",
+  before: "If the same event was recorded before several episodes, think about what was happening at that moment and what about the situation may have felt challenging for the student."
+};
+function graph(title, labels, grouped, kind) {
+  const box = section(title);
+  const maximum = Math.max(1,...labels.map(label => grouped.get(label)?.length ?? 0));
+  const bars = element("div");
+  for (const label of labels) {
+    const count = grouped.get(label)?.length ?? 0;
+    const row = element("div",undefined,"bar-row");
+    const track = element("div",undefined,"track");
+    track.setAttribute("aria-hidden","true");
+    const fill = element("div",undefined,"fill");
+    fill.style.width = (100 * count / maximum) + "%";
+    track.append(fill);
+    row.append(element("span",label),track,element("strong",count));
+    bars.append(row);
+  }
+  const explanation = element("div");
+  const buckets = [...grouped.entries()].sort((a,b) => b[1].length - a[1].length);
+  explanation.append(element("p",graphCaption(buckets,kind,labels),"graph-caption graph-result"),
+    element("p",graphPurpose[kind],"graph-caption"));
+  const topCount = buckets[0][1].length;
+  const showGuidance = kind === "before"
+    ? buckets.some(([label, records]) => label !== "Unknown" && records.length >= 2)
+    : topCount >= 2 && topCount > (buckets[1]?.[1].length ?? 0);
+  if (showGuidance) explanation.append(element("p",graphGuidance[kind],"graph-caption"));
+  box.append(bars,explanation);
+  return box;
+}
+function reportTable(headers, records) {
+  const wrap = element("div",undefined,"scroll");
+  const table = element("table");
+  const head = table.createTHead().insertRow();
+  for (const label of headers) {
+    const cell = element("th",label);
+    cell.scope = "col";
+    head.append(cell);
+  }
+  const body = table.createTBody();
+  for (const record of records) {
+    const row = body.insertRow();
+    for (const value of record) row.insertCell().textContent = value;
+  }
+  wrap.append(table);
+  return wrap;
+}
+function detailsTable(title, headers, records) {
+  const details = element("details");
+  details.append(element("summary",title),reportTable(headers,records));
+  return details;
+}
+const hours = ["Before 9 a.m.", "9–10 a.m.", "10–11 a.m.", "11 a.m.–noon", "Noon–1 p.m.", "1 p.m. or later"];
+const hourGroup = entry => hours[Math.min(5,Math.max(0,Number(entry.time.slice(0,2))-8))];
+let entries = [];
+let teachingSkills = [];
+function skillsSection(selected, student) {
+  const observed = selected.filter(entry => entry.skill);
+  if (!teachingSkills.length && !observed.length) return null;
+  const heading = teachingSkills.length
+    ? (teachingSkills.length === 1 ? "Skill " : "Skills ") + student + " is working on"
+    : "Skills used during these dates";
+  const box = section(heading,"skills");
+  if (teachingSkills.length) box.append(element("p",listFormat.format(teachingSkills)));
+  if (observed.length) {
+    const rows = [...groups(observed,entry => JSON.stringify([entry.skill,entry.setting,hourGroup(entry)])).values()];
+    box.append(reportTable(["Skill","Where and when","Used without hitting","Hit and also tried the skill"],
+      rows.map(records => {
+        const [first] = records;
+        const hit = records.filter(entry => entry.hit).length;
+        return [first.skill,first.setting + ", " + hourGroup(first),records.length - hit,hit];
+      })));
+    const withoutHitting = observed.filter(entry => !entry.hit).length;
+    const withHitting = observed.length - withoutHitting;
+    const effort = [];
+    if (withoutHitting) effort.push(student + " used a skill without hitting in " + episodeCount(withoutHitting) + ".");
+    if (withHitting) effort.push(student + (withoutHitting ? " also" : "") + " tried a skill in " + episodeCount(withHitting) + " where hitting occurred.");
+    box.append(element("p",effort.join(" ")));
+    box.append(element("p","Each time a child tries a skill in a challenging situation, they get practice using it. If hitting also happens, the child still had a chance to practice the skill."));
+  }
+  const unobserved = teachingSkills.filter(skill => !observed.some(entry => entry.skill === skill));
+  if (unobserved.length) box.append(element("p","No attempts to use " +
+    listFormat.format(unobserved.map(skill => '“' + skill + '”')) + " were recorded during the dates shown."));
+  return box;
+}
+function render() {
+  const output = $("report");
+  output.replaceChildren();
+  const start = $("from").value, end = $("through").value;
+  const selected = entries.filter(entry => (!start || entry.date >= start) && (!end || entry.date <= end));
+  $("print").disabled = $("save-print").disabled = selected.length === 0;
+  $("print-help").hidden = true;
+  if (!selected.length) {
+    output.append(section(start && end && start > end ? "Choose an end date on or after the start date" : "No entries in this date range"));
+    return;
+  }
+  const [summary,next] = findings(selected);
+  const firstName = $("student-first-name").value.trim();
+  const lastName = $("student-last-name").value.trim();
+  const student = firstName || entries[0].student;
+  const fullName = [firstName,lastName].filter(Boolean).join(" ") || student;
+  const overview = section(fullName + " · Summary");
+  const counts = element("div",undefined,"counts");
+  const outcomes = groups(selected,outcome);
+  for (const [label,count] of [["Logged episodes",selected.length],
+    ...["Hit only","Used a skill without hitting","Hit and also tried a skill"].map(label => [label,outcomes.get(label)?.length ?? 0])]) {
+    const item = element("div");
+    item.append(element("strong",count),element("span",label));
+    counts.append(item);
+  }
+  overview.append(element("p",(start || selected[0].date) + " through " + (end || selected.at(-1).date)),
+    element("p","This report summarizes the episodes entered in the Safe Hands Log during the dates shown. It shows when episodes were recorded, what the student was doing, and what happened just before. It also shows how the student responded in challenging situations, including times they used a skill instead of hitting and times they hit and also tried a skill. Seeing where the student is already using these skills helps everyone working with them build on that progress and reduce hitting."),
+    element("p",summary,"teacher-finding"),counts);
+  const nextBox = section("What to try next week","next");
+  nextBox.append(element("p",next));
+  const graphs = element("div",undefined,"grid");
+  const bySetting = groups(selected,entry => entry.setting), byEvent = groups(selected,entry => entry.before);
+  graphs.append(graph("Day of the week",days,groups(selected,entry => weekday.format(localDate(entry.date))),"day"),
+    graph("Time of day",hours,groups(selected,hourGroup),"time"),
+    graph("Setting or activity",[...new Set([...settingNames,...bySetting.keys()])],bySetting,"setting"),
+    graph("What happened just before",[...new Set([...eventNames,...byEvent.keys()])],byEvent,"before"));
+  const pairs = [...groups(selected,situation).values()].sort((a,b) => b.length - a.length).map(records => {
+    const byOutcome = groups(records,outcome);
+    return [records[0].setting,records[0].before,...["Hit only","Used a skill without hitting","Hit and also tried a skill"].map(label => byOutcome.get(label)?.length ?? 0),records.length];
+  });
+  const printTitle = element("div",undefined,"print-title");
+  printTitle.append(element("h1","Safe Hands Log · Student report"));
+  output.append(printTitle,overview);
+  const skills = skillsSection(selected,student);
+  if (skills) output.append(skills);
+  const comments = section("Teacher comments","teacher-comments");
+  for (let line = 0; line < 3; line++) {
+    const rule = element("div",undefined,"comment-line");
+    rule.setAttribute("aria-hidden","true");
+    comments.append(rule);
+  }
+  output.append(nextBox,
+    element("p","A zero means no episodes were logged for that category. The log reflects what people noticed and recorded.","chart-note"),graphs,comments,
+    element("h2","Incident details · " + student,"appendix-title"),
+    detailsTable("Setting and what happened just before",["Setting","What happened just before","Hit only","Skill only","Both","Total"],pairs),
+    detailsTable("Individual entries",["Date","Day","Time","Setting","What happened just before","Outcome","Replacement skill"],
+      selected.map(entry => [entry.date,weekday.format(localDate(entry.date)),entry.time,entry.setting,entry.before,outcome(entry),entry.skill])));
+  const [contextDetail, individualDetail] = output.querySelectorAll("details");
+  contextDetail.classList.add("context-detail");
+  individualDetail.classList.add("report-detail");
+}
+function show(log,label) {
+  ({entries,teachingSkills} = log);
+  $("status").textContent = label;
+  $("from").value = entries[0].date;
+  $("through").value = entries.at(-1).date;
+  $("student-first-name").value = "";
+  $("student-last-name").value = "";
+  $("student-name-field").hidden = false;
+  $("filters").hidden = false;
+  $("report").hidden = false;
+  $("print-incidents").checked = false;
+  $("print-comments").checked = false;
+  $("comment-entry").value = "";
+  $("comments-input").hidden = true;
+  render();
+}
+const sample = [
+  ["16","10:38","Recess","Waiting for a turn","Yes",""],
+  ["16","11:42","Lunch","Unknown","Yes",""],
+  ["17","10:44","Recess","Waiting for a turn","No","Ask for help"],
+  ["19","09:16","Independent work","Adult gave a direction or correction","Yes",""],
+  ["19","10:41","Recess","Waiting for a turn","Yes","Ask for help"],
+  ["19","10:49","Recess","Waiting for a turn","Yes",""],
+  ["20","11:08","Recess","Peer teased, bumped or crowded","Yes",""],
+  ["20","12:55","Centers / free play","Peer took an item","No","Walk away"]
+];
+$("sample").addEventListener("click", () => {
+  const rows = sample.map(([day,time,setting,before,hit,skill]) =>
+    ["2026-11-" + day,"",time,setting,before,hit,skill,"Pretend student",JSON.stringify(["Ask for help","Walk away","Ask for a break"])]);
+  show(loadLog([[...columns,"Teaching skills"],...rows].map(row => row.map(value => '"' + value.replaceAll('"', '""') + '"' ).join(",")).join("\n")),"Showing a pretend log.");
+});
+$("file").addEventListener("change",async event => {
+  const [file] = event.target.files;
+  if (!file) return;
+  try { show(loadLog(await file.text()),"Opened " + file.name); }
+  catch (error) {
+    $("status").textContent = error.message;
+    $("report").hidden = true;
+    $("student-first-name").value = "";
+    $("student-last-name").value = "";
+    $("student-name-field").hidden = true;
+    $("filters").hidden = true;
+  } finally { event.target.value = ""; }
+});
+$("print-comments").addEventListener("change", () => {
+  $("comments-input").hidden = !$("print-comments").checked;
+  if (!$("comments-input").hidden) $("comment-entry").focus();
+});
+function applyComments(report) {
+  const section = report.querySelector(".teacher-comments");
+  if (!section) return;
+  section.querySelector(".comment-text")?.remove();
+  const text = $("comment-entry").value.trim();
+  for (const line of section.querySelectorAll(".comment-line")) line.hidden = Boolean(text);
+  if (text) section.append(element("p",text,"comment-text"));
+}
+let closedForPrint = [];
+window.addEventListener("beforeprint", () => {
+  const includeIncidents = $("print-incidents").checked;
+  document.body.classList.toggle("print-incidents", includeIncidents);
+  document.body.classList.toggle("print-comments", $("print-comments").checked);
+  if ($("print-comments").checked) applyComments($("report"));
+  closedForPrint = includeIncidents ? [...$("report").querySelectorAll(".report-detail:not([open])")] : [];
+  for (const detail of closedForPrint) detail.open = true;
+});
+window.addEventListener("afterprint", () => {
+  for (const detail of closedForPrint) detail.open = false;
+  closedForPrint = [];
+  $("report").querySelector(".comment-text")?.remove();
+  for (const line of $("report").querySelectorAll(".comment-line")) line.hidden = false;
+  document.body.classList.remove("print-incidents","print-comments");
+});
+function printHelp(message) {
+  const help = $("print-help");
+  help.textContent = message;
+  help.hidden = false;
+}
+$("print").addEventListener("click", () => {
+  printHelp("If the print window doesn’t open, click Save printable copy.");
+  try { window.print(); } catch {
+    printHelp("Printing is unavailable here. Click Save printable copy.");
+  }
+});
+function printableDocument() {
+  const include = $("print-incidents").checked;
+  const includeComments = $("print-comments").checked;
+  const report = $("report").cloneNode(true);
+  if (includeComments) applyComments(report);
+  else report.querySelector(".teacher-comments")?.remove();
+  report.querySelector(".context-detail")?.remove();
+  for (const note of report.querySelectorAll(".next,.teacher-finding")) note.remove();
+  for (const detail of report.querySelectorAll(".report-detail")) {
+    if (include) detail.open = true;
+    else detail.remove();
+  }
+  if (!include) report.querySelector(".appendix-title")?.remove();
+  const styles = $("report-styles").textContent;
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>Safe Hands Log · Printable report</title><style>' + styles +
+    '@media screen{.print-title,.appendix-title{display:block}}</style></head>' +
+    '<body class="' + (include ? 'print-incidents ' : '') + (includeComments ? 'print-comments' : '') + '"><main>' +
+    '<p class="controls">To print, press Ctrl+P on Windows or Command+P on a Mac.</p>' +
+    report.outerHTML + '</main></body></html>';
+}
+$("save-print").addEventListener("click", () => {
+  const url = URL.createObjectURL(new Blob([printableDocument()], {type:"text/html;charset=utf-8"}));
+  const link = element("a");
+  link.href = url;
+  link.download = "No-Hitting-Printable-Report.html";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),30000);
+  printHelp("Look in Downloads for No-Hitting-Printable-Report.html. Open it in your browser and press Ctrl+P on Windows or Command+P on a Mac.");
+});
+for (const id of ["student-first-name","student-last-name"]) $(id).addEventListener("input",render);
+for (const id of ["from","through"]) $(id).addEventListener("change",render);
+$("all").addEventListener("click",() => {
+  $("from").value = entries[0].date;
+  $("through").value = entries.at(-1).date;
+  render();
+});
+</script>
+</html>

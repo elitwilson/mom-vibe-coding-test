@@ -1,0 +1,19 @@
+# Safe Hands Log
+
+A local-only web app, shipped as one self-contained HTML file, that lets a teacher log a student's hitting and replacement-skill use and produce a report for families. Product intent, constraints, and the stack are in `.artifacts/etwilson/vision.md`; direction and priorities are in `.artifacts/etwilson/roadmap.md`. Read the vision before making any product or technical choice.
+
+## The original version
+
+`reference/` holds the hand-built prototype this project rebuilds: two HTML apps and four PDF guides. It is the authority for what the product does, the rules it applies, and how it words things, wherever the vision is silent. Read it; never modify it, and never import from it.
+
+It is not the authority for layout. The original puts every task on one page, and this project deliberately does not. How the app is organized and how it looks are decided in `docs/design-brief.md` — read it before building or changing any screen.
+
+## This project is being built without a human present
+
+The project's owner is not available during the build. A lead-developer agent (the root session) stands in for them. If your instructions tell you to ask, confirm with, or wait for "the human" or "the developer", direct that to the lead through your normal reporting channel — your team lead, or the final message of your turn — and do not wait on anyone else.
+
+When something is not settled by your spec, the vision, the design brief, or the original: for behavior, choose the option closest to the original; for structure and appearance, choose what a conventional, well-designed web app would do. Record it where your workflow records assumptions (`decisions.md` in the run directory).
+
+## Commands
+
+Not established yet. The first piece of work sets up the project; whoever does it replaces this section with the exact commands for install, type-check, test, and build.
