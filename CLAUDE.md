@@ -18,12 +18,13 @@ When something is not settled by your spec, the vision, the design brief, or the
 
 The Node version in `.nvmrc` must be active first (`nvm use`).
 
-- Install: `pnpm install`
+- Install: `pnpm install && pnpm exec playwright install chromium`
 - Type-check: `pnpm type-check`
 - Lint (Prettier check + ESLint): `pnpm lint`
 - Format (fix): `pnpm format`
 - Build: `pnpm build` — writes the single file `dist/Safe-Hands-Log.html`
 - Test: `pnpm test` — runs unit and component tests once from source; no build needed. `*.test.ts` runs in Node, `*.svelte.test.ts` runs in jsdom for component tests.
+- End-to-end test: `pnpm test:e2e` — builds first, then opens `dist/Safe-Hands-Log.html` over `file://` in headless Chromium and fails on any network request or CSP violation. Needs the Chromium install from the Install entry. `pnpm build` itself also fails if `dist/` holds anything but the one file or the file references an external resource.
 
 ## Layering rule
 
