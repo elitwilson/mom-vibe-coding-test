@@ -28,4 +28,4 @@ The Node version in `.nvmrc` must be active first (`nvm use`).
 
 ## Layering rule
 
-Domain logic (episodes, counts, CSV, report rules, storage) lives in `src/lib/domain/` as plain TypeScript with no Svelte imports, is unit-tested directly without a DOM, and is kept apart from UI components in `src/lib/components/`. Components call into domain code, never the reverse. This is enforced by lint (a `no-restricted-imports` override in `eslint.config.js`), not by convention.
+Domain logic (episodes, counts, CSV, report rules, storage) lives in `src/lib/domain/` as plain TypeScript with no Svelte imports, is unit-tested directly without a DOM, and is kept apart from UI components in `src/lib/components/`. Components call into domain code, never the reverse. Lint (a `no-restricted-imports` override in `eslint.config.js`) enforces the Svelte part — no `svelte`, `svelte/*`, `.svelte` or `.svelte.ts` imports under `src/lib/domain/`; keeping domain code from importing other UI modules is a convention reviewers check.
