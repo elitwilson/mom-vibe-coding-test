@@ -2,7 +2,7 @@
 id: STR-004
 title: Student log model and saving on the device
 epic: EPIC-002
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---
@@ -36,7 +36,7 @@ Define the stored data model for students and their episodes, and keep it in the
   - replace a student (destructive)
 - **Behavior when storage is unusable:**
   - Stored data that cannot be read (corrupt, wrong shape, or a schema version newer than the app knows) puts the app into session-only mode, and the app never writes to storage for the rest of the session.
-  - A write that throws (quota, private mode, storage disabled) has the same effect.
+  - A write that throws (quota, private mode, storage disabled) makes that save fail and puts the app into session-only mode, but later saves try again, as in the original. A later successful save writes the whole in-memory record and returns the app to saving mode. (Changed during spec review: this story first made a write failure stop all later writes, like a read failure. The lead chose the original's retry behavior because it is closer to the original and loses less data.)
 - **A best-effort `navigator.storage.persist()` request** on start. If it is missing, refused or rejects, behavior is unchanged.
 - **Deleting the placeholder** `src/lib/domain/example.ts` and its test, keeping the plain-TypeScript unit-test pattern for real domain code
 
@@ -57,7 +57,7 @@ Define the stored data model for students and their episodes, and keep it in the
   - stored data that is not valid JSON
   - stored data with the wrong shape
   - stored data with a schema version newer than the app knows
-- [ ] When a write throws, the save reports failure and the app enters session-only mode
+- [ ] When a write throws, the save reports failure and the app enters session-only mode; a later save that succeeds writes everything held in memory and returns the app to saving mode
 - [ ] Adding a student when the save fails keeps the student in memory for the session and reports that it was not saved
 - [ ] Replacing a student when the save fails leaves the in-memory data exactly as it was before the attempt and reports that it was refused
 - [ ] The saved record carries a schema version
@@ -79,7 +79,7 @@ Define the stored data model for students and their episodes, and keep it in the
   - **Not carried over** from the original: `activeIndex` (replaced by the students list) and `teachingSkillsSaved` (skills are always saved explicitly in the rebuild).
 - **Only add and replace a student are built here.** These are the two operations restore needs. Building other operations before their screens exist would be speculative, since their validation (skill count, distinct skill names, label rules on rename) belongs with those screens.
 - **The commit step's rule comes from the original.** A non-destructive change whose save fails is kept for the session ("Added for this session"). A change that would destroy data if its save failed is refused ("This browser could not save the change. No student was deleted."). Replace counts as destructive.
-- **Session-only mode never writes.** The original stops writing after a failed read so it cannot overwrite data it could not parse. Keep that, and extend it to a schema version newer than the app knows, which is the same risk.
+- **After a failed read, the app never writes.** The original stops writing after a failed read so it cannot overwrite data it could not parse. Keep that, and extend it to a schema version newer than the app knows, which is the same risk. A failed *write* does not lock out later writes; as in the original, the next save tries again.
 - **The constants use the original's wording exactly**, taken from `reference/No-Hitting-Log.html`:
   - Settings: arrival, whole, independent, small, partner, transition, centers, recess, lunch.
   - "Just before": T, W, L, P, O, U, D.

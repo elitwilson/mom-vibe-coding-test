@@ -2,7 +2,7 @@
 id: STR-006
 title: CSV download and restore
 epic: EPIC-002
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---

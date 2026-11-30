@@ -2,7 +2,7 @@
 id: STR-005
 title: Telling the teacher whether entries are saved
 epic: EPIC-002
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---
