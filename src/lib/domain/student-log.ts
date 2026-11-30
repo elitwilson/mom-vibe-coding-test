@@ -157,6 +157,9 @@ export class StudentLog {
   }
 }
 
+/** Subscribable surface the UI needs; StudentLog satisfies it. */
+export type LogStatusSource = Pick<StudentLog, 'subscribe'>;
+
 /** Start-up: builds a log over the browser's storage (or the given store) and requests persistence without awaiting it. */
 export function openStudentLog(
   options: {
