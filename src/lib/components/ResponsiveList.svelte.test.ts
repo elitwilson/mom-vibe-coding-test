@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { createRawSnippet } from 'svelte';
+import { createRawSnippet, mount, unmount } from 'svelte';
 import { render, screen, within } from '@testing-library/svelte';
 import ResponsiveList from './ResponsiveList.svelte';
+import Button from './Button.svelte';
+import MenuButton from './MenuButton.svelte';
 import { setViewportWide } from './testing/match-media';
 
 interface Row {
@@ -88,13 +90,23 @@ describe('ResponsiveList on a narrow viewport', () => {
     expect(within(first).getByTestId('action')).toBeInTheDocument();
   });
 
-  it('has room in the action area for two buttons', () => {
+  it('has room in the action area for two buttons and a More menu', () => {
     setViewportWide(false);
-    const buttons = createRawSnippet<[Row]>(() => ({
-      render: () => '<span><button>Record</button><button>Report</button></span>',
+    const rowActions = createRawSnippet<[Row]>(() => ({
+      render: () => '<div></div>',
+      setup: (node) => {
+        const word = createRawSnippet(() => ({ render: () => '<span>Go</span>' }));
+        const mounted = [
+          mount(Button, { target: node, props: { children: word } }),
+          mount(Button, { target: node, props: { children: word } }),
+          mount(MenuButton, { target: node, props: { label: 'More', items: [] } }),
+        ];
+        return () => mounted.forEach((m) => unmount(m));
+      },
     }));
-    render(ResponsiveList<Row>, props({ actions: buttons }));
+    render(ResponsiveList<Row>, props({ actions: rowActions }));
     const first = screen.getAllByRole('listitem')[0];
-    expect(within(first).getAllByRole('button')).toHaveLength(2);
+    expect(within(first).getAllByRole('button')).toHaveLength(3);
+    expect(within(first).getByRole('button', { name: 'More' })).toBeInTheDocument();
   });
 });
