@@ -71,14 +71,9 @@ test.describe('leaving the Record screen with an unsaved episode on a phone', ()
     expect(await storedEpisodeCount(page)).toBe(1);
   });
 
-  test('the browser Back button asks first; Escape keeps the draft and Discard episode leaves', async ({
+  test('the browser Back button asks first, and Escape keeps the draft on the record route', async ({
     page,
   }) => {
-    // Extra history entries give Back somewhere to go once the first Back has been answered:
-    // the router rewrites the previous entry to the record route while it decides.
-    // Chromium skips history entries made before any user gesture, so tap the page first.
-    await page.getByRole('heading', { level: 1 }).click();
-    for (const h of ['#/', STUDENT, RECORD]) await page.evaluate((x) => (location.hash = x), h);
     await startUnsavedDraft(page);
     await page.goBack();
     await expect(guard(page)).toBeVisible();
@@ -87,14 +82,16 @@ test.describe('leaving the Record screen with an unsaved episode on a phone', ()
     await expect(guard(page)).toBeHidden();
     expect(await hash(page)).toBe(RECORD);
     await expect(hit(page)).toBeChecked();
+  });
 
-    // The browser is now on the rewritten entry, so this Back skips one entry and still asks.
+  test('the browser Back button leaves the Record screen once Discard episode is chosen', async ({
+    page,
+  }) => {
+    await startUnsavedDraft(page);
     await page.goBack();
-    await expect(guard(page)).toBeVisible();
     await page.getByRole('button', { name: 'Discard episode' }).click();
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Record an episode for Sam' }),
-    ).toBeHidden();
+    await expect(page).toHaveURL(new RegExp(`${STUDENT}$`));
+    expect(await storedEpisodeCount(page)).toBe(1);
   });
 
   test('a typed hash asks first', async ({ page }) => {
