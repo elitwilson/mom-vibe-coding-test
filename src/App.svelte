@@ -99,8 +99,10 @@
   }
 </script>
 
-<header class="border-b border-border bg-surface px-4 py-3">
-  <p class="text-lg font-semibold">Safe Hands Log</p>
+<header class="border-b border-border bg-surface">
+  <div class="mx-auto max-w-5xl px-4 py-3">
+    <p class="text-lg font-semibold">Safe Hands Log</p>
+  </div>
 </header>
 <main class="mx-auto flex max-w-5xl flex-col gap-6 p-4">
   {#if snapshot.updatedFromAnotherWindow}

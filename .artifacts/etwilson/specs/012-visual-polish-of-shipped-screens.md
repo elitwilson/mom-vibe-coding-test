@@ -1,7 +1,8 @@
 ---
 number: 012
-status: ready
+status: complete
 created: 2026-11-30
+completed: 2026-11-30
 base_branch: main
 depends_on: []
 scope_files:

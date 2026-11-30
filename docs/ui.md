@@ -31,7 +31,7 @@ Every text/background pair in use is checked for WCAG AA in `tests/theme-contras
 
 | Component | Use when |
 | --- | --- |
-| `Button` | Any text action. `primary` for the one main action, `secondary` default, `danger` for destructive. Pass `href` for navigation (renders a link). |
+| `Button` | Any text action. `primary` for the one main action, `secondary` default, `danger` for destructive; `danger-secondary` (surface background, danger text and border) for a destructive action that should not dominate the page, with `danger` kept for the confirmation inside its dialog. Pass `href` for navigation (renders a link). |
 | `IconButton` | An icon-only action; `label` is required and becomes its accessible name. |
 | `Icon` | A decorative glyph inside a control. Add a name to `IconName` and a path to the map to extend. |
 | `TextField` | Any text, number, date or multiline input. Handles label, hint, error and ARIA wiring. |
@@ -39,7 +39,7 @@ Every text/background pair in use is checked for WCAG AA in `tests/theme-contras
 | `Dialog` | Confirmations and short forms that must be answered. Modal, traps Tab, Escape closes, focus returns to the opener. No backdrop click, so typed input is not lost. |
 | `PageHeader` | The `<h1>`, optional back link and page-level actions of every screen. |
 | `Banner` | A notice (`info`, `success`, `error`). Add `ondismiss` and `dismissLabel` for a dismiss button; the screen removes it. |
-| `MenuButton` | Secondary actions behind "More" (WAI-ARIA menu button). Choosing an item closes the menu and focuses the trigger before the action runs. |
+| `MenuButton` | Secondary actions behind "More" (WAI-ARIA menu button). Pass `text` to show a bordered secondary trigger with the dots icon and that visible word; `label` stays the accessible name and must contain the visible text. Without `text` it is an icon-only trigger. Choosing an item closes the menu and focuses the trigger before the action runs. |
 
 ## Screens and navigation
 
@@ -56,4 +56,6 @@ A new route needs a `Route` variant, cases in `parseHash` and `hrefFor`, and a b
 
 - **Downloads.** `downloadStudentLog(student)` in `src/lib/browser/download.ts` triggers the CSV download and returns the filename; show `savedAsMessage(filename)` afterwards.
 - **Status line.** A screen keeps one always-present `<p role="status">` fed by local state for same-screen results (downloads, restore outcomes); never `role="alert"` for these.
+- **Storage statement placement.** The storage statement follows a screen's primary content (the list or empty state, or the form), never precedes it. Action-result status lines stay near the top under the page header.
+- **Shell header.** The header's background and border run full width, but its text sits in the same `mx-auto max-w-5xl px-4` column as `main`.
 - **Destructive confirmations.** Put `data-initial-focus` on Cancel so it takes focus when the dialog opens, and use the danger `Button` for the confirm action.

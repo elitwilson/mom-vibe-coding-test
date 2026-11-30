@@ -7,6 +7,7 @@ const variants: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-on-primary hover:bg-primary-hover',
   secondary: 'bg-surface text-ink border border-control-border hover:bg-surface-muted',
   danger: 'bg-danger text-on-danger hover:bg-danger-hover',
+  'danger-secondary': 'bg-surface text-danger border border-danger hover:bg-danger-soft',
 };
 
 export function buttonClasses(variant: ButtonVariant): string {

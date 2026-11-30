@@ -12,9 +12,10 @@ const student: Student = {
 };
 
 describe('StudentRowActions', () => {
-  it('shows an icon-only More button named for the student when there are menu items', () => {
+  it('shows a More button with visible text, named for the student, when there are menu items', () => {
     render(StudentRowActions, { student, menuItems: [{ label: 'Delete', onselect: () => {} }] });
-    expect(screen.getByRole('button', { name: 'More actions for Sam' })).toBeInTheDocument();
+    const trigger = screen.getByRole('button', { name: 'More actions for Sam' });
+    expect(trigger).toHaveTextContent('More');
   });
 
   it('calls onselect when a menu item is chosen', async () => {

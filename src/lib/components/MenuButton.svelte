@@ -106,12 +106,12 @@
     aria-haspopup="menu"
     aria-expanded={open}
     aria-controls={menuId}
-    aria-label={text ? undefined : label}
+    aria-label={label}
     title={text ? undefined : label}
     onclick={() => (open ? (open = false) : openMenu('none'))}
     onkeydown={onTriggerKeydown}
   >
-    {#if text}{text}{:else}<Icon name="more" />{/if}
+    <Icon name="more" />{#if text}{text}{/if}
   </button>
   {#if open}
     <ul

@@ -41,4 +41,13 @@ describe('Button', () => {
     expect(classes).toContain(cls);
     expect(classes).toContain('min-h-target');
   });
+
+  it('the danger-secondary variant has a surface background, a danger border and a soft-danger hover', () => {
+    render(Button, { children: label, variant: 'danger-secondary' });
+    const classes = screen.getByRole('button').classList;
+    expect(classes).toContain('bg-surface');
+    expect(classes).toContain('text-danger');
+    expect(classes).toContain('border-danger');
+    expect(classes).toContain('hover:bg-danger-soft');
+  });
 });

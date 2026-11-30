@@ -14,5 +14,5 @@
 {#if directActions}{@render directActions(student)}{/if}
 <!-- An empty menu would fail accessibility checks and open nothing, so More appears only with items. -->
 {#if menuItems.length > 0}
-  <MenuButton label="More actions for {student.label}" items={menuItems} />
+  <MenuButton text="More" label="More actions for {student.label}" items={menuItems} />
 {/if}

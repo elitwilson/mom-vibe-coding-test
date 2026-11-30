@@ -32,18 +32,22 @@
 
 <StudentPageFrame {student}>
   {#snippet management()}
-    <Button href={hrefFor({ name: 'skills', studentId: student.id })}>Skills</Button>
-    <Button
-      icon="download"
-      onclick={() => {
-        status = savedAsMessage(downloadStudentLog(student));
-      }}
-    >
-      Download log for Excel (.csv)
-    </Button>
-    <Button variant="danger" icon="trash" onclick={() => (deleteOpen = true)}>
-      Delete student
-    </Button>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <Button href={hrefFor({ name: 'skills', studentId: student.id })}>Skills</Button>
+        <Button
+          icon="download"
+          onclick={() => {
+            status = savedAsMessage(downloadStudentLog(student));
+          }}
+        >
+          Download log for Excel (.csv)
+        </Button>
+      </div>
+      <Button variant="danger-secondary" icon="trash" onclick={() => (deleteOpen = true)}>
+        Delete student
+      </Button>
+    </div>
     <p role="status">{status}</p>
     <DeleteStudentDialog bind:open={deleteOpen} {log} {student} ondeleted={onStudentDeleted} />
   {/snippet}

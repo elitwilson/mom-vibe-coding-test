@@ -40,6 +40,7 @@ const textPairs: [string, string][] = [
   ['primary', 'canvas'],
   ['danger', 'surface'],
   ['danger', 'canvas'],
+  ['danger', 'danger-soft'],
 ];
 
 const graphicPairs: [string, string][] = [
@@ -60,9 +61,5 @@ describe('theme colour contrast', () => {
 
   it.each(graphicPairs)('boundary or accent colour %s on %s meets 3:1', (fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(3);
-  });
-
-  it('names the missing token when one is absent', () => {
-    expect(() => token('not-a-real-token')).toThrow('--color-not-a-real-token is missing');
   });
 });

@@ -102,7 +102,6 @@
       <RestoreStudent {log} onresult={(message) => (status = message)} />
     {/snippet}
   </PageHeader>
-  <StorageStatus {log} />
   <p role="status">{status}</p>
   {#if students.length === 0}
     <p>
@@ -127,6 +126,7 @@
       {actions}
     />
   {/if}
+  <StorageStatus {log} />
 </div>
 
 <AddStudentDialog bind:open={addOpen} {log} {onadded} />

@@ -1,9 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { createRawSnippet, mount, unmount } from 'svelte';
+import { createRawSnippet } from 'svelte';
 import { render, screen, within } from '@testing-library/svelte';
 import ResponsiveList from './ResponsiveList.svelte';
-import Button from './Button.svelte';
-import MenuButton from './MenuButton.svelte';
 import { setViewportWide } from './testing/match-media';
 
 interface Row {
@@ -90,23 +88,16 @@ describe('ResponsiveList on a narrow viewport', () => {
     expect(within(first).getByTestId('action')).toBeInTheDocument();
   });
 
-  it('has room in the action area for two buttons and a More menu', () => {
+  it("puts a phone row's actions on the same line as its label, before the details", () => {
     setViewportWide(false);
-    const rowActions = createRawSnippet<[Row]>(() => ({
-      render: () => '<div></div>',
-      setup: (node) => {
-        const word = createRawSnippet(() => ({ render: () => '<span>Go</span>' }));
-        const mounted = [
-          mount(Button, { target: node, props: { children: word } }),
-          mount(Button, { target: node, props: { children: word } }),
-          mount(MenuButton, { target: node, props: { label: 'More', items: [] } }),
-        ];
-        return () => mounted.forEach((m) => unmount(m));
-      },
-    }));
-    render(ResponsiveList<Row>, props({ actions: rowActions }));
+    render(ResponsiveList<Row>, props());
     const first = screen.getAllByRole('listitem')[0];
-    expect(within(first).getAllByRole('button')).toHaveLength(3);
-    expect(within(first).getByRole('button', { name: 'More' })).toBeInTheDocument();
+    const label = within(first).getByRole('link', { name: 'Sam' });
+    const action = within(first).getByTestId('action');
+    const topRow = label.closest('li > div')!;
+    const details = first.querySelector('dl')!;
+    expect(topRow.contains(action)).toBe(true);
+    expect(topRow.contains(details)).toBe(false);
+    expect(action.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
