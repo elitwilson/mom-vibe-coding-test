@@ -56,7 +56,24 @@ describe('StudentsScreen', () => {
   it('shows the Students heading and the storage status', () => {
     show([]);
     expect(screen.getByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument();
-    expect(screen.getAllByRole('status')[0]).toHaveTextContent(/stored in this browser/);
+    expect(screen.getByText(/stored in this browser/)).toBeInTheDocument();
+  });
+
+  const follows = (a: Element, b: Element) =>
+    !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it('puts the storage statement after the student list, below the action status line', () => {
+    show(roster);
+    const storage = screen.getByText(/stored in this browser/);
+    const actionStatus = screen.getAllByRole('status').find((s) => s !== storage)!;
+    expect(follows(actionStatus, screen.getByRole('table'))).toBe(true);
+    expect(follows(screen.getByRole('table'), storage)).toBe(true);
+  });
+
+  it('puts the storage statement after the add-first-student button when there are no students', () => {
+    show([]);
+    const add = screen.getByRole('button', { name: 'Add your first student' });
+    expect(follows(add, screen.getByText(/stored in this browser/))).toBe(true);
   });
 
   it('with no students shows the explanation and one add button, and no table or list', () => {

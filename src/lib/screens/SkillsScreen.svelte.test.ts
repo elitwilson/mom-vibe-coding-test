@@ -55,6 +55,14 @@ describe('SkillsScreen', () => {
     expect(values()).toEqual(['Use words', 'Walk away', '', '']);
   });
 
+  it('puts the storage statement after the form, below the Save skill labels button and its status line', () => {
+    show();
+    const storage = screen.getByText(/stored in this browser/);
+    const form = screen.getByRole('button', { name: 'Save skill labels' }).closest('form')!;
+    expect(form.contains(storage)).toBe(false);
+    expect(form.compareDocumentPosition(storage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('offers the suggested skills through one shared datalist and limits each field to 40 characters', () => {
     show();
     const list = document.querySelector('datalist#suggested-skills')!;

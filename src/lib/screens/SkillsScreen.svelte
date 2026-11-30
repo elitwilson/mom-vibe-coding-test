@@ -64,7 +64,6 @@
       label: `Back to ${student.label}`,
     }}
   />
-  <StorageStatus {log} />
   <p>Enter one to four skills the student is working on. Leave unused fields blank.</p>
   <form onsubmit={submit} class="flex max-w-xl flex-col gap-4">
     {#each values.keys() as i (i)}
@@ -86,4 +85,5 @@
     </div>
     <p role="status">{message}</p>
   </form>
+  <StorageStatus {log} />
 </div>

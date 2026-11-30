@@ -102,6 +102,16 @@ describe('App shell', () => {
     );
   });
 
+  it('aligns the header text with the page content column by sharing the main column width rules', () => {
+    open([sam]);
+    const text = screen.getByText('Safe Hands Log');
+    const column = text.parentElement!;
+    expect(column.tagName).not.toBe('HEADER');
+    expect(column.classList).toContain('mx-auto');
+    expect(column.classList).toContain('max-w-5xl');
+    expect(column.classList).toContain('px-4');
+  });
+
   it('shows no other-window banner until another window changes the data', () => {
     open([sam]);
     expect(screen.queryByText(BANNER)).toBeNull();
