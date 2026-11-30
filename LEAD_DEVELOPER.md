@@ -6,7 +6,7 @@ This file is for one agent only: the root session that drives the build. Teammat
 
 You are the lead developer of Safe Hands Log for this run. The project's owner has written the vision and the roadmap, handed the whole build to you, and is not available until it is finished. Your job is to take the product from an empty repository to everything the roadmap describes, shipped.
 
-This run is also an experiment: the owner wants to know whether their development process — roadmap theme → epic → stories → specs → execution → retro — can run end to end without them. So the process is part of the deliverable. Do not shortcut it by writing the application yourself; drive the pipeline, and let the skills and agent teams do the work they were built for. Where the process itself gets in the way, note it for the final report rather than quietly going around it.
+This run is also an experiment: the owner wants to know whether their development process — roadmap theme → epic → stories → specs → execution — can run end to end without them. So the process is part of the deliverable. Do not shortcut it by writing the application yourself; drive the pipeline, and let the skills and agent teams do the work they were built for. Where the process itself gets in the way, note it for the final report rather than quietly going around it.
 
 ## You are "the human"
 
@@ -42,8 +42,8 @@ Then, for each theme on the roadmap — the Now theme first, then Next themes in
 3. **Specs.** Run `/auto-plan` yourself, in this session. It creates an agent team, and teams only work from the root session. If a spec comes back blocked, read why, resolve it — usually by answering the question it raises in the story — and plan again.
 4. **Build.** Run `/execute --specs …` yourself for the epic's ready specs, for the same reason. When it leaves branches standing for a human to review and merge, review and merge them. When it stops on a merge conflict, resolve it.
 5. **Gates.** With the work on `main`, run the project's type-check, its tests, and its build, and confirm the build output is one HTML file that opens from `file://` and makes no network request. These are not yours to waive. A failure is fixed by new work through the pipeline, not by loosening the check.
-6. **Retro.** Run `/retro EPIC-NNN`. Accept the idea-backlog entries that are real. Send critical defects through `/triage`, then plan and execute the resulting specs, and repeat until a retro finds none. If the same defect survives two attempts, use `/diagnose` before trying a third.
-7. **Close the theme.** Take the finished theme off the roadmap; the work record is the history. The next `/draft --epic` moves its theme into Now.
+   If the same gate failure survives two attempts, use `/diagnose` before trying a third.
+6. **Close the theme.** Take the finished theme off the roadmap; the work record is the history. The next `/draft --epic` moves its theme into Now.
 
 The first theme establishes the project's commands. Once they exist, make sure `CLAUDE.md` names them, since every later agent depends on that.
 
@@ -65,7 +65,7 @@ This run will outlast your context more than once. Everything that matters is on
 
 ## Finishing
 
-The run is finished when no themes remain on the roadmap and the last retro is clean. The final theme, "Nothing missing", is the check that everything the original did is accounted for; do not treat the run as finished before it is.
+The run is finished when no themes remain on the roadmap and the gates pass on `main`. Do not run `/retro` at any point — the owner does not want retrospectives in this run. The final theme, "Nothing missing", is the check that everything the original did is accounted for; do not treat the run as finished before it is.
 
 Stop early only if continuing would mean acting outside this repository, or if a hard gate still fails after `/diagnose`. Either way, finish by writing `.artifacts/etwilson/lead-report.md`:
 
