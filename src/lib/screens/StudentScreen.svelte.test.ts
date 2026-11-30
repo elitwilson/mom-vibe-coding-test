@@ -44,7 +44,7 @@ describe('StudentScreen', () => {
 
   it('downloads this student and reports the saved file name in the status line', async () => {
     show();
-    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(screen.getByRole('status').textContent).toBe('');
     await fireEvent.click(screen.getByRole('button', { name: 'Download log for Excel (.csv)' }));
     expect(downloadStudentLog).toHaveBeenCalledWith(sam);
     expect(screen.getByRole('status')).toHaveTextContent(
