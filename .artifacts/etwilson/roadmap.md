@@ -32,16 +32,15 @@ What gets favored when choices conflict.
 ## Now
 Committed. Work has started, or it is the next thing to start.
 
-_Nothing committed right now; the next `/draft --epic` moves a Next theme here._
-
-## Next
-Intended. Understood well enough to shape; no work yet.
-
 ### Recording in seconds
 - **Problem:** A teacher supervising students has seconds to capture an episode — for the right student, with the skills that student is working on — and an entry made later or made wrong has to be correctable.
 - **Outcome:** A teacher records an episode for a chosen student on a phone in a few taps without scrolling, sees that student's saved episodes, and can back-date, edit, or discard an entry without losing or mixing up anyone's records.
 - **Objective:** O1, O6
 - **Notes:** Depends on A place for everything.
+- **Links:** EPIC-004
+
+## Next
+Intended. Understood well enough to shape; no work yet.
 
 ### Recording without the app
 - **Problem:** The adult with the student at recess or lunch is often not the teacher and does not have the app, so what they see goes unrecorded.

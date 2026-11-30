@@ -53,3 +53,14 @@ Every place the lead developer's judgment stood in for the owner's, because the 
 - **Skills saved through a new non-destructive `setSkills`** (spec 009), not `replaceStudent`: replace refuses on save failure, which would make "Skill labels updated for this session." impossible. The original applies skill edits in memory when it cannot save; episodes keep their recorded wording, so nothing is lost. Cross-screen messages use `notice.svelte.ts` (`createNotices`), lasting one screen.
 - **Restore wording and placement** (spec 010): Restore is always a secondary button in the home header, including the empty screen (a teacher who lost data starts there). Replace-dialog and result wording are the architect's, in the original's register; new-student restores reuse the original's "<label> added." A clash whose new label leads to an id match re-runs the decision and asks for replace confirmation.
 - **Visual polish spec after screenshot review** (spec 012): "More" gets a visible text label beside the dots (a bare "…" is ambiguous for low-comfort users); destructive buttons outside dialogs use a new danger-secondary style; the storage-status line moves below primary content on every screen. Conventional-design calls where the brief only says "look as though a designer worked on it".
+
+## 2026-11-30 — epic drafting, "Recording in seconds" (asked by: epic drafter)
+
+- **Phone recording is stepped.** 9 settings + 7 just-before choices + outcome + Save cannot fit 390×664 at 44px targets, and the vision requires no scrolling. The brief frees the arrangement, so on phone one question shows at a time and a tap advances; on a computer all three show at once. Proven by e2e: each step fits at 390×664, ≤5 taps per episode.
+- **Unsaved-episode guard is a dialog plus `beforeunload`.** The original blocks with an alert and has no reload protection; the brief says an unsaved episode is never lost silently, including by navigating away.
+- **Edit counts as unsaved only when changed;** new episode counts once any choice is made.
+- **After saving a new episode, stay on Record with the original's "Saved for…" line; after an edit, return to the Student page with a notice.** The brief says the teacher "can record another straight away or go back".
+- **Single-episode delete lives on the edit screen,** with new wording ("Delete this episode?", "Episode deleted."); the original has no delete.
+- **Episode table sorted by date/time, newest first** (the original used entry order, which misplaces back-dated entries).
+- **A renamed/removed skill stays as recorded** and shows as the selected choice in the skill dialog when editing.
+- **Wording settled before speccing (to avoid mid-draft churn):** episode table empty state "No episodes recorded yet."; guard dialog title "Leave without saving?", body "This episode hasn't been saved. If you leave now, it will be lost." with "Keep recording" / "Discard episode". Mine; the original used an alert.
