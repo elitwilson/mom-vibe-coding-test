@@ -1,0 +1,31 @@
+import { describe, it, expect } from 'vitest';
+import { parseHash, hrefFor } from './routes';
+
+describe('parseHash', () => {
+  it('treats an empty hash and #/ as the home route', () => {
+    expect(parseHash('')).toEqual({ name: 'home' });
+    expect(parseHash('#/')).toEqual({ name: 'home' });
+  });
+
+  it('decodes a URI-encoded student id', () => {
+    expect(parseHash('#/students/a%2Fb')).toEqual({ name: 'student', studentId: 'a/b' });
+  });
+
+  it('returns null for unknown paths, a missing student id, and undecodable ids', () => {
+    expect(parseHash('#/nope')).toBeNull();
+    expect(parseHash('#/students/')).toBeNull();
+    expect(parseHash('#/students/%E0%A4%A')).toBeNull();
+  });
+});
+
+describe('hrefFor', () => {
+  it('writes #/ for home and an encoded id for a student', () => {
+    expect(hrefFor({ name: 'home' })).toBe('#/');
+    expect(hrefFor({ name: 'student', studentId: 'a/b' })).toBe('#/students/a%2Fb');
+  });
+
+  it('round-trips through parseHash', () => {
+    const route = { name: 'student', studentId: 'x y/é' } as const;
+    expect(parseHash(hrefFor(route))).toEqual(route);
+  });
+});
