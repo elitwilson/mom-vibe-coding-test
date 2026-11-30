@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/svelte';
+import { render, screen, fireEvent, within } from '@testing-library/svelte';
 import StudentScreen from './StudentScreen.svelte';
 import { StudentLog } from '../domain/student-log';
 import { createLogStorage } from '../domain/storage';
@@ -34,15 +34,6 @@ function show(student: Student = sam, store = new MemoryStore()) {
 }
 
 describe('StudentScreen', () => {
-  it('puts the Download log for Excel button after Skills in the management area', () => {
-    show();
-    const skills = screen.getByRole('link', { name: 'Skills' });
-    const download = screen.getByRole('button', { name: 'Download log for Excel (.csv)' });
-    expect(
-      skills.compareDocumentPosition(download) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-  });
-
   it('downloads this student and reports the saved file name in the status line', async () => {
     show();
     expect(screen.getByRole('status').textContent).toBe('');
@@ -59,6 +50,34 @@ describe('StudentScreen', () => {
       .map((e) => e.textContent?.trim())
       .filter((t) => t !== 'Dismiss');
     expect(names).toEqual(['Skills', 'Download log for Excel (.csv)', 'Delete student']);
+  });
+
+  it('styles Delete student as a secondary danger button and sets it apart from the other controls', () => {
+    show();
+    const del = screen.getByRole('button', { name: 'Delete student' });
+    expect(del.classList).toContain('border-danger');
+    expect(del.classList).not.toContain('bg-danger');
+    const skills = screen.getByRole('link', { name: 'Skills' });
+    const download = screen.getByRole('button', { name: 'Download log for Excel (.csv)' });
+    expect(skills.parentElement).toBe(download.parentElement);
+    expect(del.parentElement).not.toBe(skills.parentElement);
+    expect(del.parentElement).toBe(skills.parentElement!.parentElement);
+  });
+
+  it('shows the status line on its own line below the management buttons', () => {
+    show();
+    const status = screen.getByRole('status');
+    const row = screen.getByRole('button', { name: 'Delete student' }).parentElement!;
+    expect(row.contains(status)).toBe(false);
+    expect(row.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('keeps the delete confirmation button solid danger', async () => {
+    show();
+    await fireEvent.click(screen.getByRole('button', { name: 'Delete student' }));
+    const dialog = screen.getByRole('dialog', { name: 'Delete Sam?' });
+    const confirm = within(dialog).getByRole('button', { name: /^Delete Sam/ });
+    expect(confirm.classList).toContain('bg-danger');
   });
 
   it('opens the delete dialog from the Delete student button', async () => {
