@@ -2,7 +2,7 @@
 id: STR-013
 title: Recording a new episode
 epic: EPIC-004
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---
