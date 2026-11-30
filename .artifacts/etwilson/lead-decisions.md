@@ -65,3 +65,10 @@ Every place the lead developer's judgment stood in for the owner's, because the 
 - **A renamed/removed skill stays as recorded** and shows as the selected choice in the skill dialog when editing.
 - **Wording settled before speccing (to avoid mid-draft churn):** episode table empty state "No episodes recorded yet."; guard dialog title "Leave without saving?", body "This episode hasn't been saved. If you leave now, it will be lost." with "Keep recording" / "Discard episode". Mine; the original used an alert.
 - **Accepted router Back quirk** (spec 016): after "Keep recording" on a Back press, a later Back skips one history entry. No data is lost; fixing it means reworking the hash router, which the gain does not justify now.
+
+## 2026-11-30 — epic drafting, "Recording without the app" (asked by: epic drafter)
+
+- **Staff sheet is its own route with an on-screen preview** that is the same component that prints. The original prints blind; a conventional app shows what will print. On phone the preview may collapse so Print stays reachable.
+- **Dropped the original's `previousEpisodeDescription` migration** — the vision rules out compatibility with the original's data.
+- **No batch entry of paper episodes.** The Teacher Guide describes entering them one at a time with Change time, which the Record screen already supports.
+- **One letter page guaranteed in the worst case, proved by a PDF page count.** The vision requires clean letter printing; the original never checked overflow.

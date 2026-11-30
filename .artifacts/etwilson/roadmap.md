@@ -39,14 +39,15 @@ Committed. Work has started, or it is the next thing to start.
 - **Notes:** Depends on A place for everything.
 - **Links:** EPIC-004
 
-## Next
-Intended. Understood well enough to shape; no work yet.
-
 ### Recording without the app
 - **Problem:** The adult with the student at recess or lunch is often not the teacher and does not have the app, so what they see goes unrecorded.
 - **Outcome:** A teacher hands covering staff a one-page paper sheet for a specific student, carrying the same choices as the app and the team's own description of what counts as one episode, and enters what comes back.
 - **Objective:** O1
 - **Notes:** Depends on Recording in seconds.
+- **Links:** EPIC-005
+
+## Next
+Intended. Understood well enough to shape; no work yet.
 
 ### A report a family can act on
 - **Problem:** Raw entries do not tell a family or school team what the student is learning, where it is already working, or what to try next — and the report has to reach the meeting on paper even when printing from the browser fails.
