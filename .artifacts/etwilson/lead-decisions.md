@@ -20,3 +20,8 @@ Every place the lead developer's judgment stood in for the owner's, because the 
 - **Build-output check runs inside the build command.** A build that would produce a bad file fails, so nobody can produce one unnoticed.
 - **Lint enforces the layering rule** (no Svelte imports under `src/lib/domain/`), so the rule is checked, not only documented.
 - **Folder names fixed now:** `src/lib/domain/` and `src/lib/components/` — conventional, and lets stories agree without an architect choosing.
+
+## 2026-11-30 — spec review, EPIC-001 (asked by: architects)
+
+- **Node 24 LTS pinned (24.22.3), pnpm 10.32.0, TypeScript ~6.0.** Architect's call, accepted: the machine's Node 20 is end-of-life, 24 is the widely supported LTS, and TS 7 isn't yet accepted by svelte-check/typescript-eslint. I installed Node 24.22.3 via nvm on this machine (a dev-toolchain install outside the repo, like the pnpm store and Playwright's Chromium cache); the global nvm default was left at 20.
+- **STR-002 runs before STR-003.** Added STR-002 to spec 003's `depends_on`, so the build check's unit tests use the real Vitest setup instead of a stopgap one.

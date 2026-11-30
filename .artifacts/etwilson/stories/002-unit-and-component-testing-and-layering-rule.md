@@ -2,7 +2,7 @@
 id: STR-002
 title: Unit and component testing, and the layering rule
 epic: EPIC-001
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---

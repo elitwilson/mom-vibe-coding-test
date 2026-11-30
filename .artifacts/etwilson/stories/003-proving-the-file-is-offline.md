@@ -2,7 +2,7 @@
 id: STR-003
 title: Proving the file is offline
 epic: EPIC-001
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---

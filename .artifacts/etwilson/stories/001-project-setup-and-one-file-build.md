@@ -2,7 +2,7 @@
 id: STR-001
 title: Project setup and the one-file build
 epic: EPIC-001
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---
