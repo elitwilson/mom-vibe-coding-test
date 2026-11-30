@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
   import Banner from './lib/components/Banner.svelte';
+  import type { Episode } from './lib/domain/model';
   import type { LogSnapshot, StudentLog } from './lib/domain/student-log';
   import type { Router } from './lib/navigation/router';
   import type { Route } from './lib/navigation/routes';
@@ -23,6 +24,9 @@
     updatedFromAnotherWindow: false,
   });
   let route = $state<Route>({ name: 'home' });
+  // Captured when the route is entered, not re-derived from later snapshots, so an episode deleted
+  // by another window leaves the edit screen open and Save changes can report it.
+  let openedEpisode = $state<Episode | null>(null);
 
   // Subscribed during initialization so the immediate calls set state before first render.
   /* svelte-ignore state_referenced_locally */
@@ -32,6 +36,12 @@
   /* svelte-ignore state_referenced_locally */
   const stopRouter = router.subscribe((next) => {
     route = next;
+    openedEpisode =
+      next.name === 'episode'
+        ? (snapshot.students
+            .find((s) => s.id === next.studentId)
+            ?.episodes.find((e) => e.id === next.episodeId) ?? null)
+        : null;
     // A notice lasts for one screen: one already current at the previous route change is stale.
     if (routeChangeSeen && notices.current !== null && notices.current === noticeAtLastRouteChange)
       notices.clear();
@@ -50,18 +60,28 @@
       ? undefined
       : snapshot.students.find((s) => s.id === current.studentId);
   });
-  const view = $derived(
-    routeStudent && route.name === 'student'
-      ? ({ name: 'student', student: routeStudent } as const)
-      : routeStudent && route.name === 'skills'
-        ? ({ name: 'skills', student: routeStudent } as const)
-        : routeStudent && route.name === 'record'
-          ? ({ name: 'record', student: routeStudent } as const)
-          : ({ name: 'home' } as const),
-  );
+  const view = $derived.by(() => {
+    if (!routeStudent) return { name: 'home' } as const;
+    switch (route.name) {
+      case 'student':
+        return { name: 'student', student: routeStudent } as const;
+      case 'skills':
+        return { name: 'skills', student: routeStudent } as const;
+      case 'record':
+        return { name: 'record', student: routeStudent } as const;
+      case 'episode':
+        return openedEpisode
+          ? ({ name: 'episode', student: routeStudent, episode: openedEpisode } as const)
+          : ({ name: 'home' } as const);
+      default:
+        return { name: 'home' } as const;
+    }
+  });
 
   $effect(() => {
     if (route.name !== 'home' && !routeStudent) router.replace({ name: 'home' });
+    else if (route.name === 'episode' && routeStudent && openedEpisode === null)
+      router.replace({ name: 'student', studentId: route.studentId });
   });
 
   $effect(() => {
@@ -72,7 +92,9 @@
           ? `Skills for ${view.student.label} – Safe Hands Log`
           : view.name === 'record'
             ? `Record an episode for ${view.student.label} – Safe Hands Log`
-            : 'Students – Safe Hands Log';
+            : view.name === 'episode'
+              ? `Edit episode for ${view.student.label} – Safe Hands Log`
+              : 'Students – Safe Hands Log';
   });
 
   function focusHeading() {
@@ -84,7 +106,12 @@
 
   let lastViewKey: string | undefined;
   $effect(() => {
-    const key = view.name === 'home' ? 'home' : `${view.name}:${view.student.id}`;
+    const key =
+      view.name === 'home'
+        ? 'home'
+        : view.name === 'episode'
+          ? `episode:${view.student.id}:${view.episode.id}`
+          : `${view.name}:${view.student.id}`;
     const changed = lastViewKey !== undefined && lastViewKey !== key;
     lastViewKey = key;
     if (changed) void tick().then(focusHeading);
@@ -126,6 +153,10 @@
     <SkillsScreen {log} {router} {notices} student={view.student} />
   {:else if view.name === 'record'}
     <RecordScreen {log} {router} {notices} student={view.student} />
+  {:else if view.name === 'episode'}
+    {#key view.episode.id}
+      <RecordScreen {log} {router} {notices} student={view.student} episode={view.episode} />
+    {/key}
   {:else}
     <StudentsScreen {log} {router} students={snapshot.students} {notices} />
   {/if}

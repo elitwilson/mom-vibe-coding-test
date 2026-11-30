@@ -6,7 +6,7 @@ import { StudentLog } from './lib/domain/student-log';
 import { STORAGE_KEY, createLogStorage } from './lib/domain/storage';
 import { MemoryStore } from './lib/domain/testing/memory-store';
 import { createRouter, type Router } from './lib/navigation/router';
-import type { Student } from './lib/domain/model';
+import type { Episode, Student } from './lib/domain/model';
 
 const BANNER = 'Changes made in another Safe Hands Log window are now shown here.';
 
@@ -105,6 +105,52 @@ describe('App routing', () => {
   it('does not steal focus on first render', () => {
     open([sam]);
     expect(document.body).toHaveFocus();
+  });
+});
+
+const ep: Episode = {
+  id: 'e1',
+  setting: 'recess',
+  justBefore: 'P',
+  hit: true,
+  skill: '',
+  localDateTime: '2026-03-01T09:00',
+};
+const samWithEpisode: Student = { ...sam, episodes: [ep] };
+
+describe('App episode route', () => {
+  it('sets the edit document title for a known student and episode', () => {
+    open([samWithEpisode], '#/students/s1/episodes/e1');
+    expect(document.title).toBe('Edit episode for Sam – Safe Hands Log');
+    expect(window.location.hash).toBe('#/students/s1/episodes/e1');
+  });
+
+  it('falls back to home and rewrites the address when the student is unknown', () => {
+    open([samWithEpisode], '#/students/missing/episodes/e1');
+    expect(screen.getByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/');
+  });
+
+  it('falls back to the student page when the episode is unknown on a deep link', () => {
+    open([samWithEpisode], '#/students/s1/episodes/nope');
+    expect(screen.getByRole('heading', { level: 1, name: 'Sam' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/students/s1');
+  });
+
+  it('falls back to the student page when the episode is unknown after in-app navigation', async () => {
+    const { router } = open([samWithEpisode], '#/students/s1');
+    await router.navigate({ name: 'episode', studentId: 's1', episodeId: 'nope' });
+    await waitFor(() => expect(window.location.hash).toBe('#/students/s1'));
+    expect(screen.getByRole('heading', { level: 1, name: 'Sam' })).toBeInTheDocument();
+  });
+
+  it('keeps the edit screen open when its episode is deleted while it is open', async () => {
+    const { log } = open([samWithEpisode], '#/students/s1/episodes/e1');
+    log.deleteEpisode('s1', 'e1');
+    await tick();
+    expect(window.location.hash).toBe('#/students/s1/episodes/e1');
+    expect(document.title).toBe('Edit episode for Sam – Safe Hands Log');
+    expect(screen.getByRole('link', { name: 'Back to Sam' })).toBeInTheDocument();
   });
 });
 

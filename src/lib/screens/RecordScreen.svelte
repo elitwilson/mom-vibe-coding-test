@@ -23,6 +23,7 @@
     JUST_BEFORE_LABELS,
     SETTING_CODES,
     SETTING_LABELS,
+    type Episode,
     type JustBeforeCode,
     type SettingCode,
     type Student,
@@ -48,6 +49,7 @@
     student: Student;
     notices: Notices;
     now?: Clock;
+    episode?: Episode;
   } = $props();
 
   const settingOptions: ChoiceOption<SettingCode>[] = SETTING_CODES.map((value) => ({
