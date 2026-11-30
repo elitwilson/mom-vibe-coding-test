@@ -152,12 +152,13 @@ describe('StudentsScreen', () => {
     expect(navigate).toHaveBeenCalledTimes(1);
   });
 
-  it('lists Download log for Excel after Skills in a row More menu and downloads that student', async () => {
+  it('lists Download log for Excel after Skills, then Delete, in a row More menu and downloads that student', async () => {
     show(roster);
     await fireEvent.click(screen.getByRole('button', { name: 'More actions for Ben' }));
     expect(screen.getAllByRole('menuitem').map((i) => i.textContent?.trim())).toEqual([
       'Skills',
       'Download log for Excel (.csv)',
+      'Delete',
     ]);
     await fireEvent.click(screen.getByRole('menuitem', { name: 'Download log for Excel (.csv)' }));
     expect(downloadStudentLog).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }));
@@ -195,5 +196,58 @@ describe('StudentsScreen', () => {
     await waitFor(() =>
       expect(statusTexts()).toContain('Choose a log downloaded from Safe Hands Log.'),
     );
+  });
+  describe('deleting a student from a row', () => {
+    // The screen's students prop follows the log, as App passes it.
+    function showLive(students: Student[]) {
+      const shown = show(students);
+      shown.log.subscribe((snapshot) => void shown.rerender({ students: snapshot.students }));
+      return shown;
+    }
+    async function chooseDelete(label: string) {
+      await fireEvent.click(screen.getByRole('button', { name: `More actions for ${label}` }));
+      await fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+      await tick();
+    }
+
+    it('opens the delete dialog for the row whose menu item was chosen', async () => {
+      show(roster);
+      await chooseDelete('Ben');
+      expect(screen.getByRole('dialog', { name: 'Delete Ben?' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    });
+
+    it('removes the row, reports it in the status line and focuses the first remaining student link', async () => {
+      const { log } = showLive(roster);
+      await chooseDelete('Ben');
+      await fireEvent.click(screen.getByRole('button', { name: 'Delete Ben' }));
+      await waitFor(() => expect(log.students.map((s) => s.id)).toEqual(['c', 'a']));
+      await waitFor(() => expect(statusTexts()).toContain('Ben was deleted.'));
+      expect(screen.queryByRole('link', { name: 'Ben' })).toBeNull();
+      expect(screen.queryByRole('dialog')).toBeNull();
+      await waitFor(() => expect(screen.getByRole('link', { name: 'amy' })).toHaveFocus());
+    });
+
+    it('shows the empty state with the deleted message and focuses the Students heading after the last student goes', async () => {
+      showLive([student('z', 'Zed')]);
+      await chooseDelete('Zed');
+      await fireEvent.click(screen.getByRole('button', { name: 'Delete Zed' }));
+      await waitFor(() => expect(screen.getByText(EXPLAINER)).toBeInTheDocument());
+      await waitFor(() => expect(statusTexts()).toContain('Zed was deleted.'));
+      await waitFor(() =>
+        expect(screen.getByRole('heading', { level: 1, name: 'Students' })).toHaveFocus(),
+      );
+    });
+
+    it('keeps the student listed and shows no deleted message when the save fails', async () => {
+      const store = new MemoryStore();
+      const { log } = show(roster, store);
+      await chooseDelete('Ben');
+      store.failWrites = true;
+      await fireEvent.click(screen.getByRole('button', { name: 'Delete Ben' }));
+      expect(screen.getByRole('dialog', { name: 'Delete Ben?' })).toBeInTheDocument();
+      expect(log.students.some((s) => s.id === 'b')).toBe(true);
+      expect(statusTexts()).not.toContain('Ben was deleted.');
+    });
   });
 });

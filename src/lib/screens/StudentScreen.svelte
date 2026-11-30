@@ -6,14 +6,28 @@
   import { hrefFor } from '../navigation/routes';
   import type { Router } from '../navigation/router';
   import { downloadStudentLog, savedAsMessage } from '../browser/download';
+  import { studentDeletedMessage } from '../domain/delete-student-messages';
   import type { Notices } from './notice.svelte';
+  import DeleteStudentDialog from './DeleteStudentDialog.svelte';
 
   // The single place later work fills the frame's areas (primaryAction, links, management and
-  // main content snippets). notices is unused here until a student-page action reports a result.
-  let { student }: { log: StudentLog; router: Router; student: Student; notices: Notices } =
-    $props();
+  // main content snippets).
+  let {
+    log,
+    router,
+    student,
+    notices,
+  }: { log: StudentLog; router: Router; student: Student; notices: Notices } = $props();
 
   let status = $state('');
+  let deleteOpen = $state(false);
+
+  // Synchronous: notice first, then replace (not navigate), so App never sees a student route with
+  // a missing id and the notice survives the one route change.
+  function onStudentDeleted(label: string): void {
+    notices.show(studentDeletedMessage(label));
+    router.replace({ name: 'home' });
+  }
 </script>
 
 <StudentPageFrame {student}>
@@ -27,6 +41,10 @@
     >
       Download log for Excel (.csv)
     </Button>
+    <Button variant="danger" icon="trash" onclick={() => (deleteOpen = true)}>
+      Delete student
+    </Button>
     <p role="status">{status}</p>
+    <DeleteStudentDialog bind:open={deleteOpen} {log} {student} ondeleted={onStudentDeleted} />
   {/snippet}
 </StudentPageFrame>

@@ -10,3 +10,9 @@ Scope: clean. Coverage: clean.
 Verdict: APPROVED
 Gate order: RED confirmed (suite fails to load; DeleteStudentDialog.svelte does not exist). Only the test file is untracked.
 Scope: clean. Coverage: clean.
+
+## Entry points
+
+Verdict: APPROVED
+Gate order: RED confirmed (11 failed, 38 passed; failures are missing Delete item, button and dialog). Only the three test files are modified.
+Scope: clean. Coverage: clean.

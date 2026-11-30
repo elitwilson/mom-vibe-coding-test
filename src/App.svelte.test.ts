@@ -233,3 +233,29 @@ describe('App add-student flow and notices', () => {
     expect(await screen.findByText('Student A added.')).toBeInTheDocument();
   });
 });
+
+describe('App deleting a student from the student page', () => {
+  async function deleteSam() {
+    const view = open([sam, amy], '#/students/s1');
+    await fireEvent.click(screen.getByRole('button', { name: 'Delete student' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Delete Sam' }));
+    await tick();
+    return view;
+  }
+
+  it('lands on the students list at #/ with the deleted notice and the student gone', async () => {
+    const { log } = await deleteSam();
+    expect(screen.getByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/');
+    expect(screen.getByText('Sam was deleted.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Sam' })).toBeNull();
+    expect(log.students.map((s) => s.id)).toEqual(['s2']);
+  });
+
+  it('removes the deleted notice after a later route change', async () => {
+    const { router } = await deleteSam();
+    await router.navigate({ name: 'student', studentId: 's2' });
+    await tick();
+    expect(screen.queryByText('Sam was deleted.')).toBeNull();
+  });
+});
