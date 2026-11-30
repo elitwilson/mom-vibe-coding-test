@@ -221,6 +221,21 @@ describe('openStudentLog', () => {
     expect(openStudentLog({ store, storageManager: {} }).students).toHaveLength(1);
   });
 
+  it('reloads students when a matching storage event arrives on the window events target', () => {
+    const store = new MemoryStore();
+    const target = new EventTarget();
+    const log = openStudentLog({ store, storageManager: {}, windowEvents: target });
+    logOver(store).addStudent(student('s1', 'A'));
+    target.dispatchEvent(Object.assign(new Event('storage'), { key: STORAGE_KEY, newValue: '{}' }));
+    expect(log.students).toEqual([student('s1', 'A')]);
+  });
+
+  it('opens without listening when window events are null', () => {
+    expect(() =>
+      openStudentLog({ store: new MemoryStore(), storageManager: {}, windowEvents: null }),
+    ).not.toThrow();
+  });
+
   it('is session-only when the given store is null', () => {
     expect(openStudentLog({ store: null, storageManager: {} }).mode).toBe('session-only');
   });

@@ -1,3 +1,4 @@
+import { connectToOtherWindows } from './other-windows';
 import { SCHEMA_VERSION, type Student } from './model';
 import {
   createLogStorage,
@@ -161,10 +162,19 @@ export function openStudentLog(
   options: {
     store?: KeyValueStore | null;
     storageManager?: { persist?: () => Promise<boolean> };
+    /** Where 'storage' events from other windows arrive; defaults to the global scope when it can listen. */
+    windowEvents?: EventTarget | null;
   } = {},
 ): StudentLog {
   const store = options.store === undefined ? getBrowserStorage() : options.store;
   const log = new StudentLog(createLogStorage(store));
+  const windowEvents =
+    options.windowEvents !== undefined
+      ? options.windowEvents
+      : typeof globalThis.addEventListener === 'function'
+        ? globalThis
+        : null;
+  if (windowEvents) connectToOtherWindows(log, windowEvents);
   void requestPersistentStorage(options.storageManager);
   return log;
 }
