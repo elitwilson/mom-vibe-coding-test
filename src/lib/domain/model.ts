@@ -97,7 +97,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isEpisode(value: unknown): value is Episode {
+/** Structural check of one episode; also the guard that keeps an unloadable record from being written. */
+export function isEpisode(value: unknown): value is Episode {
   return (
     isRecord(value) &&
     typeof value.id === 'string' &&
