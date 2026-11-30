@@ -61,6 +61,19 @@ for (const width of SCREEN_WIDTHS) {
       const save = await box(page.getByRole('button', { name: 'Save skill labels' }));
       expect((await box(storage(page))).y).toBeGreaterThanOrEqual(save.y + save.height);
     });
+
+    test('the storage statement follows Save episode on the Record screen', async ({
+      page,
+      context,
+    }) => {
+      await openApp(page, context, { width, students: [sam], hash: '#/students/a/record' });
+      if (width === 390) {
+        await page.getByRole('radio', { name: 'Recess' }).click();
+        await page.getByRole('radio', { name: 'Unknown' }).click();
+      }
+      const save = await box(page.getByRole('button', { name: 'Save episode' }));
+      expect((await box(storage(page))).y).toBeGreaterThanOrEqual(save.y + save.height);
+    });
   });
 }
 
@@ -84,7 +97,7 @@ test.describe('layout at 390px', () => {
     context,
   }) => {
     await openApp(page, context, { width: 390, students: [longStudent] });
-    const link = await box(page.getByRole('link', { name: longLabel }));
+    const link = await box(page.getByRole('link', { name: longLabel, exact: true }));
     const more = await box(page.getByRole('button', { name: `More actions for ${longLabel}` }));
     const card = await box(page.getByRole('listitem'));
     expect(more.y).toBeGreaterThanOrEqual(link.y);

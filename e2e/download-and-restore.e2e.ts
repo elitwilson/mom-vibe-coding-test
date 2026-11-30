@@ -85,7 +85,7 @@ test.describe('restoring from a downloaded file', () => {
     const record = await openApp(page, context, { width: 1280 });
     await chooseFile(page, exportStudentCsv({ ...sam, id: 'fresh', label: 'Fresh' }));
     await expect(page.getByText('Fresh added.')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Fresh' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Fresh', exact: true })).toBeVisible();
     expectNoNetwork(record);
   });
 
@@ -96,7 +96,7 @@ test.describe('restoring from a downloaded file', () => {
     await openApp(page, context, { width: 1280, students: [sam] });
     await chooseFile(page, 'hello,world');
     await expect(page.getByText('Choose a log downloaded from Safe Hands Log.')).toBeVisible();
-    await expect(page.getByRole('link')).toHaveCount(1);
+    await expect(page.getByRole('link', { name: /^Record an episode for / })).toHaveCount(1);
   });
 
   for (const width of SCREEN_WIDTHS) {
@@ -132,7 +132,7 @@ test.describe('restoring from a downloaded file', () => {
         .fill('Sam Two');
       await page.getByRole('button', { name: 'Restore', exact: true }).click();
       await expect(page.getByText('Sam Two added.')).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Sam Two' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Sam Two', exact: true })).toBeVisible();
       expectNoNetwork(record);
     });
   }
