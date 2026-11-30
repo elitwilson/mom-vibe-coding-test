@@ -32,16 +32,15 @@ What gets favored when choices conflict.
 ## Now
 Committed. Work has started, or it is the next thing to start.
 
-_Nothing committed right now; the next `/draft --epic` moves a Next theme here._
-
-## Next
-Intended. Understood well enough to shape; no work yet.
-
 ### Records that survive
 - **Problem:** Browser storage can vanish without warning, and a teacher has no way back to their students' records when it does.
 - **Outcome:** Entries persist on the device between sessions; the teacher is told plainly when they are not being saved; a student's full log can be downloaded as a spreadsheet-safe CSV and restored completely from that file.
 - **Objective:** O3
 - **Notes:** Depends on The one file. The storage mechanism is undecided and is settled by the work, within the vision's constraint that browser storage is treated as losable and the CSV is the durable copy. Restore from CSV is the one capability the original does not have.
+- **Links:** EPIC-002
+
+## Next
+Intended. Understood well enough to shape; no work yet.
 
 ### A place for everything
 - **Problem:** In the original, every task competes for attention on one page and the report lives in a separate file, so a teacher cannot tell where to start, where they are, or which student a control applies to — and the two halves do not look like one product.

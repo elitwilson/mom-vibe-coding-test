@@ -25,3 +25,14 @@ Every place the lead developer's judgment stood in for the owner's, because the 
 
 - **Node 24 LTS pinned (24.22.3), pnpm 10.32.0, TypeScript ~6.0.** Architect's call, accepted: the machine's Node 20 is end-of-life, 24 is the widely supported LTS, and TS 7 isn't yet accepted by svelte-check/typescript-eslint. I installed Node 24.22.3 via nvm on this machine (a dev-toolchain install outside the repo, like the pnpm store and Playwright's Chromium cache); the global nvm default was left at 20.
 - **STR-002 runs before STR-003.** Added STR-002 to spec 003's `depends_on`, so the build check's unit tests use the real Vitest setup instead of a stopgap one.
+
+## 2026-11-30 — epic drafting, "Records that survive" (asked by: epic drafter)
+
+- **No screens in this epic.** Storage, CSV, restore logic and a status component only; download/restore controls land with the students list in "A place for everything". The roadmap orders this theme before the navigation theme, so building throwaway screens would be waste; integration tests carry the proof instead.
+- **Stable ids for students and episodes.** Episode ids are needed for single-episode edit/delete (design brief). Student ids decouple restore matching from the label. Conventional; the original matched nothing because it had no restore.
+- **localStorage, one versioned record, plus best-effort `navigator.storage.persist()`.** Roadmap left the mechanism open; synchronous saves let failure be reported on the failing save, as the original does.
+- **Cross-tab: reload on the `storage` event and tell the teacher.** The original ignores it; I chose not to because a silent wipe contradicts "data safety is never traded away".
+- **Restore: replace-with-confirmation on id match, ask for a new label on a label clash, otherwise add. No merging.** Merging raises questions (diverging skills) with no good answer.
+- **CSV columns:** original readable columns first ("Student code" → "Student label"), then Skill 1–4, episode description, and machine ids at the far right; student-level fields repeat on every row; a student with no episodes is still downloadable. The original omitted the description and sometimes the skills, which makes complete restore impossible.
+- **No raw-data download when stored data is unreadable.** Beyond the original; kept to the original's "never overwrite what couldn't be read".
+- **Story-level calls accepted (STR-004–006):** fix the original's formula-prefix round-trip loss (`'=x` came back as `=x`); a window that can't save ignores other windows' storage events (its memory may be the only copy); a newer stored schema is treated as unreadable (session-only, never overwritten); an id match whose label belongs to another stored student is a label conflict, not a replace. All lean toward never losing data.
