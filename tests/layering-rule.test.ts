@@ -57,7 +57,7 @@ describe('layering rule', () => {
 
   it('allows ordinary relative TypeScript imports in domain code', async () => {
     const messages = await restrictedImportMessages(
-      "import { sum } from './example';\nsum([]);\n",
+      "import { isStudent } from './model';\nisStudent(null);\n",
       domainProbe,
     );
     expect(messages).toEqual([]);
