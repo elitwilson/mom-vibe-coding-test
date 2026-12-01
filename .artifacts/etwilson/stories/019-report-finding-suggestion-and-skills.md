@@ -2,7 +2,7 @@
 id: STR-019
 title: Report finding, suggestion and skills section
 epic: EPIC-006
-status: open
+status: specced
 priority: high
 created: 2026-12-01
 ---
