@@ -322,3 +322,20 @@ ol > li::marker {
 body.guide-teacher {
   page: teacher-guide;
 }
+
+/* FAQ: opts into the same running footer as the Teacher Guide. */
+@page faq {
+  margin: 0.5in 0.5in 0.75in;
+
+  @bottom-left {
+    content: 'Safe Hands Log  |  FAQ';
+  }
+
+  @bottom-right {
+    content: counter(page);
+  }
+}
+
+body.guide-faq {
+  page: faq;
+}
