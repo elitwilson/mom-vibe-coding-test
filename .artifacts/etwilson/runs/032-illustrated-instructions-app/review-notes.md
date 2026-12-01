@@ -34,3 +34,13 @@
 2. `skills` crop narrowed from paragraph + form to the form alone. The reasoning is sound (a 1008 px crop shown at 4.1 in is scale 0.39, under the 0.6 floor), but it departs from the spec table and the intro-paragraph is no longer in the picture. Record it in decisions.md and tell the lead; no test change needed.
 
 Update (coder message): the lead approved reusing the existing `student` and `student-downloaded` entries when the pictured state matches, so finding 1 above is resolved. The union-crop case is the `students-list` test in 'screen capture'. Guide figures must use `student` and `student-downloaded` as their `data-screen`.
+
+## Task: Six pages (guide structure test)
+
+## Verdict: APPROVED
+
+**Gate order:** RED confirmed (9 failed, 2 passed; only tests/illustrated-instructions.test.ts untracked, no guide or production edits)
+**Test command run:** `pnpm exec vitest run tests/illustrated-instructions.test.ts` (CI=true) - non-zero, scoped
+**Scope issues:** none
+**Coverage gaps:** none. Six titles in order, per-page kicker/intro/footnote/figure-with-callout, img src = screenshots/<figure screen>.png and no other images, callout anchor/side/parent, no script or coordinates, and all seven carried passages verbatim are covered. Label conformance, anchors and layout are covered by the e2e and release runs.
+**Note:** two tests pass vacuously on the empty guide (no-script, figure/img count), and the per-page it.each rows do not exist until sections exist. The titles test is the RED gate for the structure rows. The coder already disclosed this; once the guide is written, confirm the per-page rows appear (6 rows) in the GREEN run.

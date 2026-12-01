@@ -6,6 +6,369 @@
     <link rel="stylesheet" href="guide.css" />
   </head>
   <body>
-    <h1>Illustrated Instructions</h1>
+    <h1 class="visually-hidden">Illustrated Instructions</h1>
+
+    <section class="illus-page" data-screen="students-list">
+      <p class="illus-kicker">Safe Hands Log</p>
+      <h2 class="illus-title">Meet the Students screen</h2>
+      <p class="illus-intro">
+        This is the first screen you see when you open Safe Hands Log. Every student you add is
+        listed here.
+      </p>
+      <figure class="illus illus--wide" data-screen="students-list">
+        <img
+          src="screenshots/students-list.png"
+          alt="The Students screen with Student A listed and the More menu open."
+        />
+        <div class="callout" data-anchor="add-student" data-side="above">
+          <h3 class="callout-title">Add a student</h3>
+          <p>Choose <b data-ui>Add student</b> to add another student.</p>
+        </div>
+        <div class="callout" data-anchor="restore" data-side="above">
+          <h3 class="callout-title">Restore</h3>
+          <p>
+            Choose <b data-ui>Restore from a downloaded file</b> to bring back a student's log from
+            a .csv file. See Download and restore.
+          </p>
+        </div>
+        <div class="callout" data-anchor="student-link" data-side="below">
+          <h3 class="callout-title">Open a student</h3>
+          <p>Choose the student's label to open their page and saved episodes.</p>
+        </div>
+        <div class="callout" data-anchor="row-buttons" data-side="below">
+          <h3 class="callout-title">Record or report</h3>
+          <p>
+            <b data-ui="contains">Record an episode</b> opens the recording screen for that student.
+            <b data-ui>Report</b> opens their report.
+          </p>
+        </div>
+        <div class="callout" data-anchor="more-menu" data-side="below">
+          <h3 class="callout-title">More</h3>
+          <p>
+            <b data-ui>More</b> holds <b data-ui>Skills</b>, <b data-ui>Staff recording sheet</b>,
+            <b data-ui>Download log for Excel (.csv)</b> and <b data-ui="contains">Delete</b>.
+          </p>
+        </div>
+      </figure>
+      <figure class="illus" data-screen="add-student-dialog">
+        <img
+          src="screenshots/add-student-dialog.png"
+          alt="The Add a student box with the label field."
+        />
+        <div class="callout" data-anchor="label-field" data-side="right">
+          <h3 class="callout-title">Choose a label</h3>
+          <p>
+            Use a label such as Student A for privacy. If your school allows it, you can use a name,
+            nickname, initials, or school student ID. Enter it, then choose
+            <b data-ui>Add student</b>.
+          </p>
+        </div>
+      </figure>
+      <aside class="illus-help">
+        <h3>No students yet?</h3>
+        <p>
+          When the list is empty, choose
+          <b data-ui data-screen="students-empty">Add your first student</b>.
+          <b data-ui data-screen="students-empty">See a sample report</b> shows a report made from a
+          pretend student.
+        </p>
+      </aside>
+      <p class="illus-footnote">
+        Illustration based on the Safe Hands Log screens. The example uses a pretend student.
+      </p>
+    </section>
+
+    <section class="illus-page" data-screen="student">
+      <p class="illus-kicker">Safe Hands Log</p>
+      <h2 class="illus-title">The student's page</h2>
+      <p class="illus-intro">
+        Choose a student's label on the Students screen. Everything on this page is for that
+        student.
+      </p>
+      <figure class="illus illus--wide" data-screen="student">
+        <img
+          src="screenshots/student.png"
+          alt="The page for Student A with the saved episodes table."
+        />
+        <div class="callout" data-anchor="record" data-side="above">
+          <h3 class="callout-title">Record an episode</h3>
+          <p>Choose <b data-ui>Record an episode</b> each time something happens.</p>
+        </div>
+        <div class="callout" data-anchor="report" data-side="above">
+          <h3 class="callout-title">Report and staff sheet</h3>
+          <p>
+            <b data-ui>Report</b> opens this student's report. <b data-ui>Staff recording sheet</b>
+            prints a paper sheet for other adults.
+          </p>
+        </div>
+        <div class="callout" data-anchor="skills" data-side="above">
+          <h3 class="callout-title">Manage the student</h3>
+          <p>
+            <b data-ui>Skills</b> changes the student's skills.
+            <b data-ui>Download log for Excel (.csv)</b> saves a copy.
+            <b data-ui>Delete student</b> removes the student.
+          </p>
+        </div>
+        <div class="callout" data-anchor="episodes" data-side="below">
+          <h3 class="callout-title">Saved episodes</h3>
+          <p>
+            Each row shows when the episode happened, what was happening, what happened just before
+            and what the student did. The newest is at the top.
+          </p>
+        </div>
+        <div class="callout" data-anchor="edit" data-side="below">
+          <h3 class="callout-title">Edit</h3>
+          <p>Choose <b data-ui="contains">Edit</b> to fix a saved episode or delete it.</p>
+        </div>
+      </figure>
+      <p class="illus-footnote">
+        Illustration based on the Safe Hands Log screens. The example uses a pretend student.
+      </p>
+    </section>
+
+    <section class="illus-page" data-screen="record">
+      <p class="illus-kicker">Safe Hands Log</p>
+      <h2 class="illus-title">Record an episode</h2>
+      <p class="illus-intro">
+        Choose <b data-ui data-screen="student">Record an episode</b>. On a phone, the screen asks
+        one question at a time.
+      </p>
+      <figure class="illus illus--phone" data-screen="record-just-before">
+        <img
+          src="screenshots/record-just-before.png"
+          alt="The second question on a phone, with the steps list above it."
+        />
+        <div class="callout" data-anchor="setting-step" data-side="right">
+          <h3 class="callout-title">
+            <span data-ui data-screen="record">What was happening?</span>
+          </h3>
+          <p>
+            Choose the setting or activity the student was in, such as recess, lunch, or independent
+            work. The next question appears. Tap <b data-ui="contains">Setting</b> to change your
+            answer.
+          </p>
+        </div>
+        <div class="callout" data-anchor="just-before" data-side="right">
+          <h3 class="callout-title"><span data-ui>What happened just before?</span></h3>
+          <p>
+            Choose what happened just before the episode began. If a peer interaction came first and
+            the student hit again after an adult corrected them, record the peer interaction. Choose
+            <b data-ui>Adult gave a direction or correction</b> when that's what happened just
+            before the episode began.
+          </p>
+        </div>
+      </figure>
+      <figure class="illus illus--phone" data-screen="record-outcome">
+        <img
+          src="screenshots/record-outcome.png"
+          alt="The third question on a phone, with Hit and Used a skill."
+        />
+        <div class="callout" data-anchor="outcome" data-side="right">
+          <h3 class="callout-title"><span data-ui>What did the student do?</span></h3>
+          <p>
+            Choose <b data-ui>Hit</b>, <b data-ui>Used a skill</b>, or both. Record skill use even
+            when there was no hitting.
+          </p>
+        </div>
+        <div class="callout" data-anchor="change-time" data-side="right">
+          <h3 class="callout-title">Change time</h3>
+          <p>
+            The time fills in on your first tap. Recording later? Choose
+            <b data-ui>Change time</b> and enter when it happened.
+          </p>
+        </div>
+        <div class="callout" data-anchor="save" data-side="right">
+          <h3 class="callout-title">Save</h3>
+          <p>Choose <b data-ui>Save episode</b> when all three questions are answered.</p>
+        </div>
+      </figure>
+      <figure class="illus illus--phone" data-screen="record-skill-dialog">
+        <img
+          src="screenshots/record-skill-dialog.png"
+          alt="The box that asks which skill the student used."
+        />
+        <div class="callout" data-anchor="skills" data-side="right">
+          <h3 class="callout-title"><span data-ui>Which skill did the student use?</span></h3>
+          <p>
+            When you tap <b data-ui data-screen="record-outcome">Used a skill</b>, choose the main
+            skill the student used during the episode.
+          </p>
+        </div>
+      </figure>
+      <figure class="illus illus--phone" data-screen="record-saved-phone">
+        <img
+          src="screenshots/record-saved-phone.png"
+          alt="The message shown after an episode is saved."
+        />
+        <div class="callout" data-anchor="saved" data-side="right">
+          <h3 class="callout-title">Saved</h3>
+          <p>
+            The message starting <b data-ui="contains">Saved for</b> shows what was saved. Record
+            the next episode straight away, or choose <b data-ui>Done recording</b> to go back to
+            the student's page.
+          </p>
+        </div>
+      </figure>
+      <p class="illus-footnote">
+        Illustration based on the Safe Hands Log screens. The example uses a pretend student.
+      </p>
+    </section>
+
+    <section class="illus-page" data-screen="skills">
+      <p class="illus-kicker">Safe Hands Log</p>
+      <h2 class="illus-title">Skills</h2>
+      <p class="illus-intro">
+        On the student's page, choose <b data-ui data-screen="student">Skills</b>.
+      </p>
+      <figure class="illus" data-screen="skills">
+        <img
+          src="screenshots/skills.png"
+          alt="The Skills screen with four skill fields and a save button."
+        />
+        <div class="callout" data-anchor="skill-1" data-side="right">
+          <h3 class="callout-title">One to four skills</h3>
+          <p>Enter one to four skills the student is working on. Leave extra fields blank.</p>
+        </div>
+        <div class="callout" data-anchor="skill-3" data-side="right">
+          <h3 class="callout-title">Suggested wording</h3>
+          <p>Tap a Skill field to use a suggested skill or type your own.</p>
+        </div>
+        <div class="callout" data-anchor="save" data-side="right">
+          <h3 class="callout-title">Choose skills and save</h3>
+          <p>
+            Choose <b data-ui>Save skill labels</b>. These choices appear when you tap
+            <b data-ui data-screen="record-outcome">Used a skill</b>.
+          </p>
+        </div>
+      </figure>
+      <aside class="illus-help">
+        <h3>Check whose skills you're editing</h3>
+        <p>
+          The page title names the student, for example <b data-ui="contains">Skills for</b>
+          Student A. For another student, go back to the Students screen and choose
+          <b data-ui data-screen="students-list">More</b>, then
+          <b data-ui data-screen="students-list">Skills</b> on that student's row.
+        </p>
+      </aside>
+      <p class="illus-footnote">
+        Illustration based on the Safe Hands Log screens. The example uses a pretend student.
+      </p>
+    </section>
+
+    <section class="illus-page" data-screen="staff-sheet">
+      <p class="illus-kicker">Safe Hands Log</p>
+      <h2 class="illus-title">Print a staff recording sheet</h2>
+      <p class="illus-intro">
+        On the student's page, choose <b data-ui data-screen="student">Staff recording sheet</b>.
+      </p>
+      <figure class="illus" data-screen="staff-sheet">
+        <img src="screenshots/staff-sheet.png" alt="The staff recording sheet controls." />
+        <div class="callout" data-anchor="description" data-side="right">
+          <h3 class="callout-title"><span class="callout-number">1</span> Check the description</h3>
+          <p>
+            Keep the wording in the box or select it and type your own. Choose
+            <b data-ui>Save episode description</b> to reuse it.
+          </p>
+        </div>
+        <div class="callout" data-anchor="setting" data-side="right">
+          <h3 class="callout-title">
+            <span class="callout-number">2</span> Name the setting (optional)
+          </h3>
+          <p>
+            Type the setting or activity, such as recess, to print it on this sheet. It is not
+            saved.
+          </p>
+        </div>
+        <div class="callout" data-anchor="print" data-side="right">
+          <h3 class="callout-title"><span class="callout-number">3</span> Open Print Preview</h3>
+          <p>
+            Choose <b data-ui>Print staff sheet</b>. It uses the student's label and current skill
+            choices.
+          </p>
+        </div>
+      </figure>
+      <aside class="illus-help">
+        <h3>Taking the sheet with you?</h3>
+        <p>
+          Use one row per episode. Check the setting and what happened just before, then mark Hit,
+          one skill, or both if both happened. Write notes on the back with the episode number. If
+          another adult will use the sheet, point out which skills to watch for and where to return
+          it.
+        </p>
+      </aside>
+      <p class="illus-footnote">
+        Illustration based on the Safe Hands Log screens. The example uses a pretend student.
+      </p>
+    </section>
+
+    <section class="illus-page" data-screen="student-downloaded">
+      <p class="illus-kicker">Safe Hands Log</p>
+      <h2 class="illus-title">Download and restore</h2>
+      <p class="illus-intro">
+        On the student's page, choose <b data-ui>Download log for Excel (.csv)</b>. It is also under
+        <b data-ui data-screen="students-list">More</b> on the Students screen.
+      </p>
+      <figure class="illus illus--wide" data-screen="student-downloaded">
+        <img
+          src="screenshots/student-downloaded.png"
+          alt="The student's page after the log was downloaded."
+        />
+        <div class="callout" data-anchor="download" data-side="above">
+          <h3 class="callout-title">Download a copy</h3>
+          <p>
+            Download a copy to keep, to open in Excel, or to move to another device. The download
+            includes recorded episodes and any teaching skills you've saved for this student.
+          </p>
+        </div>
+        <div class="callout" data-anchor="saved-as" data-side="below">
+          <h3 class="callout-title">Find the file</h3>
+          <p>The message starting <b data-ui="contains">Saved as</b> gives the file's name.</p>
+        </div>
+      </figure>
+      <aside class="illus-help">
+        <h3>Where did the file go?</h3>
+        <p>
+          Open the file app on your phone. On a Samsung Galaxy, open My Files → Downloads. On an
+          iPhone, open Files and look in Downloads. On a computer, open your Downloads folder.
+          Choose the most recent file with the student's label in its name and .csv at the end.
+        </p>
+      </aside>
+      <aside class="illus-help">
+        <h3>Restore on another device</h3>
+        <p>
+          On the other device, open Safe Hands Log and choose
+          <b data-ui data-screen="students-list">Restore from a downloaded file</b> on the Students
+          screen. Choose the .csv file. If that student is already on the device, you are asked
+          before anything is replaced.
+        </p>
+      </aside>
+      <h3 class="illus-subhead">Deleting a student</h3>
+      <p class="illus-lead">
+        On the student's page, choose <b data-ui data-screen="student">Delete student</b>.
+      </p>
+      <figure class="illus illus--dialog" data-screen="delete-student-dialog">
+        <img
+          src="screenshots/delete-student-dialog.png"
+          alt="The box that asks before deleting Student A."
+        />
+        <div class="callout" data-anchor="download" data-side="right">
+          <h3 class="callout-title">Keep a copy first</h3>
+          <p>
+            If you need a copy of the saved entries, choose
+            <b data-ui="contains">Download log for Excel</b> before you confirm deletion.
+          </p>
+        </div>
+        <div class="callout" data-anchor="delete" data-side="right">
+          <h3 class="callout-title">Delete</h3>
+          <p>
+            <b data-ui>Delete Student A</b> removes the student and their saved entries from this
+            device. Copies you already downloaded stay on your device.
+          </p>
+        </div>
+      </figure>
+      <p class="illus-footnote">
+        Illustration based on the Safe Hands Log screens. The example uses a pretend student.
+      </p>
+    </section>
   </body>
 </html>
