@@ -2,7 +2,7 @@
 id: STR-031
 title: Illustrated Instructions, part 1: setting up and recording
 epic: EPIC-008
-status: open
+status: specced
 priority: medium
 created: 2026-12-01
 ---
