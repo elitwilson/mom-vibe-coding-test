@@ -102,3 +102,9 @@ Every place the lead developer's judgment stood in for the owner's, because the 
 - **"From the guides alone" verified by a Quick Start walkthrough e2e, label conformance across all guides, a page cap matching the original, and the lead reading the PDFs.** No simulated reader.
 - **One `pnpm release` command builds app, screenshots, PDFs, folder and zip together** so guides can never be built from a different app build than the one shipped. **Zip via the dev-only `fflate` dependency** rather than a hand-rolled writer (less risk; ships nothing at runtime). **Quick Start covers the computer path** like the original; recording pictures are at phone width.
 - **One running-footer mechanism for the guides:** the Teacher Guide and FAQ specs were drafted in parallel and each invented a footer (CSS page-margin box vs Chromium header/footer template). I kept the CSS one and had the FAQ spec reuse it.
+
+## 2026-12-01 — inventory findings (EPIC-009 audit)
+
+- **Seconds in episode times (original's `step="1"` time field; CSV Time column) stay dropped.** Minute precision was decided in the stored model; seconds add nothing a teacher or family uses and would complicate the phone time editor. Changed for this reason, not restored.
+- **Three missing behaviors are restored** as one fix story: the edit screen opens with the time editor open (as the original's edit did); the note under the CSV download ("The download includes recorded episodes and …"), worded for what the rebuilt file contains; and the report's print/save help line clears when the report is redrawn by a change of range or options.
+- **Weekday restored in episode dates** (Student page table, Record time line), added to the same fix story — the audit's reason for dropping it was borrowed from the report's date decision and doesn't apply.
