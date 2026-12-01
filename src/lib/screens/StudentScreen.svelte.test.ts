@@ -54,6 +54,15 @@ describe('StudentScreen', () => {
     );
   });
 
+  it('links to this student report ahead of the staff recording sheet in the same row', () => {
+    show({ ...sam, id: 's/1' });
+    const report = screen.getByRole('link', { name: 'Report' });
+    expect(report).toHaveAttribute('href', '#/students/s%2F1/report');
+    const sheet = screen.getByRole('link', { name: 'Staff recording sheet' });
+    expect(report.parentElement).toBe(sheet.parentElement);
+    expect(report.nextElementSibling).toBe(sheet);
+  });
+
   it('offers Record an episode as a primary link to this student record screen', () => {
     show();
     const link = screen.getByRole('link', { name: 'Record an episode' });

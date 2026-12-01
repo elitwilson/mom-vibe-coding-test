@@ -171,4 +171,10 @@
   >
     Record an episode
   </Button>
+  <Button
+    href={hrefFor({ name: 'report', studentId: student.id })}
+    aria-label="Report for {student.label}"
+  >
+    Report
+  </Button>
 {/snippet}

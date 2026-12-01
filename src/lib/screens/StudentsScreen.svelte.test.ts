@@ -115,6 +115,17 @@ describe('StudentsScreen', () => {
     expect(link).toHaveTextContent('Record an episode');
   });
 
+  it('gives every row a Report link to that student report right after its Record an episode link', () => {
+    show(roster);
+    expect(screen.getAllByRole('link', { name: /^Report for / })).toHaveLength(3);
+    const link = screen.getByRole('link', { name: 'Report for Ben' });
+    expect(link).toHaveAttribute('href', '#/students/b/report');
+    expect(link).toHaveTextContent(/^Report$/);
+    expect(screen.getByRole('link', { name: 'Record an episode for Ben' }).nextElementSibling).toBe(
+      link,
+    );
+  });
+
   it('shows a table with Student, Episodes, Last episode and Actions headers on a wide screen', () => {
     show(roster);
     const headers = screen.getAllByRole('columnheader').map((h) => h.textContent);
