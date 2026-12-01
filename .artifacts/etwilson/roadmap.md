@@ -39,11 +39,13 @@ Committed. Work has started, or it is the next thing to start.
 - **Notes:** Depends on every theme that changes what the teacher sees; comes after them. The originals exist only as PDFs with no source files. How the guides are authored, built to PDF, and illustrated is undecided and is settled by the work.
 - **Links:** EPIC-008
 
-## Next
-Intended. Understood well enough to shape; no work yet.
-
 ### Nothing missing
 - **Problem:** A rebuild that reorganizes the app can silently drop a behavior, a rule, or a piece of wording, and nobody has checked the result against the original.
 - **Outcome:** Every behavior of the original is accounted for in the rebuilt app — present where the design brief puts it, or changed for a recorded reason — and the vision's success measures can each be observed.
 - **Objective:** O1
 - **Notes:** Comes last; depends on all other themes.
+- **Links:** EPIC-009
+
+## Next
+Intended. Understood well enough to shape; no work yet.
+
