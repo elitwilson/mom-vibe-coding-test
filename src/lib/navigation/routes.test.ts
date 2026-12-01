@@ -19,6 +19,13 @@ describe('parseHash', () => {
     expect(parseHash('#/students/a%2Fb/record')).toEqual({ name: 'record', studentId: 'a/b' });
   });
 
+  it('decodes a URI-encoded student id on the staff sheet route', () => {
+    expect(parseHash('#/students/a%2Fb/staff-sheet')).toEqual({
+      name: 'staff-sheet',
+      studentId: 'a/b',
+    });
+  });
+
   it('decodes URI-encoded student and episode ids on the episode route', () => {
     expect(parseHash('#/students/a%2Fb/episodes/e%2F1')).toEqual({
       name: 'episode',
@@ -42,6 +49,8 @@ describe('parseHash', () => {
     expect(parseHash('#/students//skills')).toBeNull();
     expect(parseHash('#/students//record')).toBeNull();
     expect(parseHash('#/students/x/record/extra')).toBeNull();
+    expect(parseHash('#/students//staff-sheet')).toBeNull();
+    expect(parseHash('#/students/x/staff-sheet/extra')).toBeNull();
     expect(parseHash('#/students/%E0%A4%A/skills')).toBeNull();
   });
 });
@@ -58,6 +67,10 @@ describe('hrefFor', () => {
 
   it('writes the record address with an encoded id', () => {
     expect(hrefFor({ name: 'record', studentId: 'a/b' })).toBe('#/students/a%2Fb/record');
+  });
+
+  it('writes the staff sheet address with an encoded id', () => {
+    expect(hrefFor({ name: 'staff-sheet', studentId: 'a/b' })).toBe('#/students/a%2Fb/staff-sheet');
   });
 
   it('writes the episode address with both ids encoded', () => {
@@ -78,6 +91,11 @@ describe('hrefFor', () => {
 
   it('round-trips the skills route through parseHash', () => {
     const route = { name: 'skills', studentId: 'x y/é' } as const;
+    expect(parseHash(hrefFor(route))).toEqual(route);
+  });
+
+  it('round-trips the staff sheet route through parseHash', () => {
+    const route = { name: 'staff-sheet', studentId: 'x y/é' } as const;
     expect(parseHash(hrefFor(route))).toEqual(route);
   });
 
