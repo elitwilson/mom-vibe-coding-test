@@ -2,7 +2,7 @@
 id: STR-035
 title: Back keeps working after "Keep recording"
 epic: EPIC-009
-status: open
+status: specced
 priority: medium
 created: 2026-12-01
 ---

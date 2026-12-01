@@ -2,7 +2,7 @@
 id: STR-036
 title: Phone card order and a required CSP
 epic: EPIC-009
-status: open
+status: specced
 priority: medium
 created: 2026-12-01
 ---

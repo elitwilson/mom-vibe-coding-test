@@ -2,7 +2,7 @@
 id: STR-037
 title: Test tidy-up from the qa-reviews
 epic: EPIC-009
-status: open
+status: specced
 priority: low
 created: 2026-12-01
 ---
