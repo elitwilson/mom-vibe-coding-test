@@ -1,7 +1,12 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/svelte';
 import ReportScreen from './ReportScreen.svelte';
+import { downloadPrintableCopy } from '../browser/printable-copy';
 import type { Episode, Student } from '../domain/model';
+
+vi.mock('../browser/printable-copy', () => ({
+  downloadPrintableCopy: vi.fn(() => 'Saved-File.html'),
+}));
 
 function episode(localDateTime: string, hit: boolean, skill = ''): Episode {
   return {
@@ -31,6 +36,7 @@ const last = () => screen.getByLabelText('Last name (optional)') as HTMLInputEle
 // The screen's own status line is the first status region; the print help line is the second.
 const screenStatus = () => screen.getAllByRole('status')[0];
 const printButton = () => screen.getByRole('button', { name: 'Print report' });
+const saveButton = () => screen.getByRole('button', { name: 'Save printable copy' });
 const entriesBox = () =>
   screen.getByRole('checkbox', { name: 'Include individual entries in print' }) as HTMLInputElement;
 const printRoot = () => document.querySelector('[data-print-root]') as HTMLElement;
@@ -439,5 +445,33 @@ describe('ReportScreen teacher comments', () => {
       for (const call of spy.mock.calls) expect(JSON.stringify(call)).not.toContain(secret);
     }
     expect(location.hash).toBe(hash);
+  });
+});
+
+describe('ReportScreen save printable copy', () => {
+  it('saves the print root under the student label and shows the filename in the help line', async () => {
+    vi.mocked(downloadPrintableCopy).mockClear();
+    render(ReportScreen, { student: { ...student(), label: 'Sam' } });
+    await type(first(), 'Pat');
+    await type(last(), 'Lee');
+    await fireEvent.click(saveButton());
+    expect(downloadPrintableCopy).toHaveBeenCalledTimes(1);
+    expect(downloadPrintableCopy).toHaveBeenCalledWith(printRoot(), 'Sam');
+    expect(screen.getAllByRole('status')[1].textContent).toBe(
+      'Look in Downloads for Saved-File.html. Open it in your browser and press Ctrl+P on Windows or Command+P on a Mac.',
+    );
+  });
+
+  it('disables Save printable copy while the range has no entries and enables it after Show all dates', async () => {
+    render(ReportScreen, { student: student() });
+    await type(from(), '2026-12-01');
+    expect(saveButton()).toBeDisabled();
+    await fireEvent.click(screen.getByRole('button', { name: 'Show all dates' }));
+    expect(saveButton()).toBeEnabled();
+  });
+
+  it('shows no Save printable copy button for a student with no episodes', () => {
+    render(ReportScreen, { student: student([]) });
+    expect(screen.queryByRole('button', { name: 'Save printable copy' })).toBeNull();
   });
 });

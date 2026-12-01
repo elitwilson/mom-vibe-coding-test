@@ -1,10 +1,9 @@
 import { exportStudentCsv, studentCsvFilename } from '../domain/csv';
 import type { Student } from '../domain/model';
 
-/** Downloads exportStudentCsv(student) as studentCsvFilename(student.label, now). Returns the filename. */
-export function downloadStudentLog(student: Student, now: Date = new Date()): string {
-  const filename = studentCsvFilename(student.label, now);
-  const blob = new Blob([exportStudentCsv(student)], { type: 'text/csv;charset=utf-8' });
+/** Downloads `content` through a temporary link. Nothing is sent anywhere. */
+export function downloadFile(content: string, type: string, filename: string): void {
+  const blob = new Blob([content], { type });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -14,6 +13,12 @@ export function downloadStudentLog(student: Student, now: Date = new Date()): st
   link.remove();
   // Revoking synchronously can cancel the download in some browsers.
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
+
+/** Downloads exportStudentCsv(student) as studentCsvFilename(student.label, now). Returns the filename. */
+export function downloadStudentLog(student: Student, now: Date = new Date()): string {
+  const filename = studentCsvFilename(student.label, now);
+  downloadFile(exportStudentCsv(student), 'text/csv;charset=utf-8', filename);
   return filename;
 }
 

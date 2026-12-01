@@ -67,10 +67,19 @@ export function exportStudentCsv(student: Student): string {
   return '﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 
-export function studentCsvFilename(label: string, now: Date = new Date()): string {
+/** Makes a student label safe for a filename: each run of other characters becomes one hyphen. */
+export function filenameLabel(label: string): string {
+  return label.replace(/[^a-zA-Z0-9_-]+/g, '-');
+}
+
+/** The local calendar date as YYYY-MM-DD. */
+export function localDateStamp(now: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
-  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  return `Safe-Hands-Log-${label.replace(/[^a-zA-Z0-9_-]+/g, '-')}-${date}.csv`;
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+export function studentCsvFilename(label: string, now: Date = new Date()): string {
+  return `Safe-Hands-Log-${filenameLabel(label)}-${localDateStamp(now)}.csv`;
 }
 
 export const IMPORT_MESSAGES = {

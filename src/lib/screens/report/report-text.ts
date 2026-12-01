@@ -44,6 +44,10 @@ export const PRINT_BUTTON_LABEL = 'Print report';
 export const INCLUDE_ENTRIES_LABEL = 'Include individual entries in print';
 export const PRINT_HELP_BEFORE = 'If the print window doesn’t open, click Save printable copy.';
 export const PRINT_HELP_UNAVAILABLE = 'Printing is unavailable here. Click Save printable copy.';
+export const SAVE_COPY_LABEL = 'Save printable copy';
+export function printableSavedHelp(filename: string): string {
+  return `Look in Downloads for ${filename}. Open it in your browser and press Ctrl+P on Windows or Command+P on a Mac.`;
+}
 export function appendixHeading(name: string): string {
   return `Episode details · ${name}`;
 }

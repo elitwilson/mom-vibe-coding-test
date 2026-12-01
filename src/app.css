@@ -99,6 +99,22 @@
   }
 }
 
+/* Layout of the saved printable copy (src/lib/browser/printable-copy.ts). Neither attribute appears in the app. */
+[data-printable-copy] {
+  display: block;
+  max-width: 56rem;
+  margin-inline: auto;
+  padding: 1.5rem 1rem;
+}
+[data-save-hint] {
+  margin-bottom: 1.5rem;
+}
+@media print {
+  [data-save-hint] {
+    display: none !important;
+  }
+}
+
 /* The report's paper. Everything here is keyed on the markup attributes documented in docs/ui.md
    (Printing), never on print events, so a clone of the print root prints the same. */
 @page report {
