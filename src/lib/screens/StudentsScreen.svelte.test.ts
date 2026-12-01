@@ -115,7 +115,7 @@ describe('StudentsScreen', () => {
         .find((a) => /^#\/students\/[^/]+$/.test(a.getAttribute('href') ?? ''))!;
     expect(rows.map((r) => studentLink(r).textContent)).toEqual(['amy', 'Ben', 'carl']);
     expect(plain(rows[0].textContent)).toContain('2 episodes');
-    expect(plain(rows[0].textContent)).toContain('Nov 28, 2026, 10:15 AM');
+    expect(plain(rows[0].textContent)).toContain('Sat, Nov 28, 2026, 10:15 AM');
     expect(plain(rows[1].textContent)).toContain('1 episode');
     expect(plain(rows[2].textContent)).toContain('0 episodes');
     expect(plain(rows[2].textContent)).toContain('No episodes yet');
