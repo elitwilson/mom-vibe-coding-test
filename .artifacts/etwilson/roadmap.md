@@ -32,13 +32,6 @@ What gets favored when choices conflict.
 ## Now
 Committed. Work has started, or it is the next thing to start.
 
-### Starting alone
-- **Problem:** A teacher with low technical comfort has no one to ask and only the guides to go on, and the original's guides describe an app that no longer matches.
-- **Outcome:** The Quick Start, Teacher Guide, FAQ, and Illustrated Instructions describe the rebuilt app accurately, and a teacher who has never seen it reaches a first saved episode and a first report from them alone.
-- **Objective:** O5
-- **Notes:** Depends on every theme that changes what the teacher sees; comes after them. The originals exist only as PDFs with no source files. How the guides are authored, built to PDF, and illustrated is undecided and is settled by the work.
-- **Links:** EPIC-008
-
 ### Nothing missing
 - **Problem:** A rebuild that reorganizes the app can silently drop a behavior, a rule, or a piece of wording, and nobody has checked the result against the original.
 - **Outcome:** Every behavior of the original is accounted for in the rebuilt app — present where the design brief puts it, or changed for a recorded reason — and the vision's success measures can each be observed.
