@@ -75,6 +75,14 @@ describe('BarChart', () => {
     expect(countEl).toHaveClass('shrink-0');
   });
 
+  it('marks each row track so print styles can outline it', () => {
+    const { container } = render(BarChart, { label: 'Day of week', items: week });
+    const tracks = container.querySelectorAll('[data-chart-track]');
+    expect(tracks).toHaveLength(3);
+    tracks.forEach((track) => expect(track.closest('svg')).not.toBeNull());
+    expect(container.querySelector('[data-chart-bar]')).not.toHaveAttribute('data-chart-track');
+  });
+
   it('colours the fill and track from theme tokens', () => {
     const { container } = render(BarChart, { label: 'Day of week', items: week });
     expect(container.querySelector('[data-chart-bar]')).toHaveClass('fill-primary');

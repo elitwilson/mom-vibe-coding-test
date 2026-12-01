@@ -9,6 +9,9 @@
   import ReportChart from './report/ReportChart.svelte';
   import ReportChartNote from './report/ReportChartNote.svelte';
   import ReportEntries from './report/ReportEntries.svelte';
+  import ReportEntriesAppendix from './report/ReportEntriesAppendix.svelte';
+  import ReportPaperControls from './report/ReportPaperControls.svelte';
+  import { PRINT_TITLE } from './report/report-text';
   import ReportNextWeek from './report/ReportNextWeek.svelte';
   import ReportSettingJustBefore from './report/ReportSettingJustBefore.svelte';
   import ReportSkills from './report/ReportSkills.svelte';
@@ -34,6 +37,8 @@
   // Until the teacher edits a date, the range follows the data so an episode added in
   // another window on a new date appears. After an edit the chosen dates stay fixed.
   let edited = $state(false);
+  // Resets on every mount and is never stored.
+  let includeEntries = $state(false);
 
   $effect.pre(() => {
     if (edited) return;
@@ -88,12 +93,14 @@
         </div>
         <Button onclick={() => (edited = false)}>Show all dates</Button>
       </div>
+      <ReportPaperControls disabled={view.kind !== 'report'} bind:includeEntries />
     </div>
     {#if view.kind === 'empty-range'}
       <p class="text-base">{view.message}</p>
     {:else if view.kind === 'report'}
       {@const content = view.content}
-      <div class="flex min-w-0 flex-col gap-6">
+      <div data-print-root data-report-paper class="flex min-w-0 flex-col gap-6">
+        <h1 data-print-title data-paper-only>{PRINT_TITLE}</h1>
         <ReportSummary
           fullName={names.fullName}
           range={content.range}
@@ -105,15 +112,18 @@
         {/if}
         <ReportNextWeek suggestion={content.suggestion} />
         <ReportChartNote />
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div data-report-charts class="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {#each content.charts as chart (chart.kind)}
             <div class="min-w-0">
               <ReportChart kind={chart.kind} buckets={chart.buckets} text={chart.text} />
             </div>
           {/each}
         </div>
-        <ReportSettingJustBefore rows={content.settingJustBefore} />
-        <ReportEntries rows={content.entries} />
+        <div data-screen-only><ReportSettingJustBefore rows={content.settingJustBefore} /></div>
+        <div data-screen-only><ReportEntries rows={content.entries} /></div>
+        {#if includeEntries}
+          <ReportEntriesAppendix name={names.fullName} rows={content.entries} />
+        {/if}
       </div>
     {/if}
   {/if}

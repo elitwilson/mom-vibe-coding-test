@@ -11,6 +11,7 @@
     upload: 'M12 16V5M7 9l5-5 5 5M5 20h14',
     trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
     edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+    check: 'M5 12l5 5 9-10',
   };
 </script>
 

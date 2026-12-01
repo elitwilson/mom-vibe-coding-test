@@ -300,7 +300,7 @@ describe('App report route', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Report for Pretend student' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Showing a pretend log.');
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent('Showing a pretend log.');
     expect(screen.getByRole('link', { name: 'Back to students' })).toHaveAttribute('href', '#/');
     expect(document.title).toBe('Report for Pretend student – Safe Hands Log');
     expect(window.location.hash).toBe('#/sample-report');

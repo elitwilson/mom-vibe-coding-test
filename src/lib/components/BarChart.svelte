@@ -24,7 +24,7 @@
         preserveAspectRatio="none"
         class="block h-2.5 w-2/5 shrink-0"
       >
-        <rect x="0" y="0" width="100" height="10" class="fill-border" />
+        <rect data-chart-track x="0" y="0" width="100" height="10" class="fill-border" />
         {#if item.count > 0}
           <rect
             data-chart-bar
