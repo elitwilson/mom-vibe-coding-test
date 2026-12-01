@@ -156,6 +156,13 @@ describe('StudentsScreen', () => {
     expect(navigate).toHaveBeenCalledWith({ name: 'skills', studentId: 'b' });
   });
 
+  it('navigates to that student staff sheet screen from the row More menu Staff recording sheet item', async () => {
+    const { navigate } = show(roster);
+    await fireEvent.click(screen.getByRole('button', { name: 'More actions for Ben' }));
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Staff recording sheet' }));
+    expect(navigate).toHaveBeenCalledWith({ name: 'staff-sheet', studentId: 'b' });
+  });
+
   it('after a successful add shows the added notice and navigates to the new student skills screen', async () => {
     const { log, navigate, notices } = show(roster);
     await fireEvent.click(screen.getByRole('button', { name: 'Add student' }));
@@ -177,11 +184,12 @@ describe('StudentsScreen', () => {
     expect(navigate).toHaveBeenCalledTimes(1);
   });
 
-  it('lists Download log for Excel after Skills, then Delete, in a row More menu and downloads that student', async () => {
+  it('lists Skills, Staff recording sheet, Download log for Excel, then Delete in a row More menu and downloads that student', async () => {
     show(roster);
     await fireEvent.click(screen.getByRole('button', { name: 'More actions for Ben' }));
     expect(screen.getAllByRole('menuitem').map((i) => i.textContent?.trim())).toEqual([
       'Skills',
+      'Staff recording sheet',
       'Download log for Excel (.csv)',
       'Delete',
     ]);

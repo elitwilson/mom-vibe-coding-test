@@ -52,6 +52,10 @@
         onselect: () => void router.navigate({ name: 'skills', studentId: student.id }),
       },
       {
+        label: 'Staff recording sheet',
+        onselect: () => void router.navigate({ name: 'staff-sheet', studentId: student.id }),
+      },
+      {
         label: 'Download log for Excel (.csv)',
         onselect: () => {
           status = savedAsMessage(downloadStudentLog(student));

@@ -266,6 +266,22 @@ describe('App shell', () => {
   });
 });
 
+describe('App staff sheet route', () => {
+  it('shows the staff sheet screen with its document title for a known student', () => {
+    open([sam], '#/students/s1/staff-sheet');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Staff recording sheet for Sam' }),
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Staff recording sheet for Sam – Safe Hands Log');
+  });
+
+  it('falls back to home and rewrites the address when the staff sheet route names an unknown student', () => {
+    open([sam], '#/students/missing/staff-sheet');
+    expect(screen.getByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/');
+  });
+});
+
 describe('App skills route', () => {
   it('shows the Skills screen with its document title for a known student', () => {
     open([sam], '#/students/s1/skills');

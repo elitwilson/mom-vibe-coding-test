@@ -46,6 +46,14 @@ describe('StudentScreen', () => {
       savedAsMessage('Safe-Hands-Log-Sam-2026-11-30.csv'),
     );
   });
+  it('links to this student staff recording sheet screen', () => {
+    show({ ...sam, id: 's/1' });
+    expect(screen.getByRole('link', { name: 'Staff recording sheet' })).toHaveAttribute(
+      'href',
+      '#/students/s%2F1/staff-sheet',
+    );
+  });
+
   it('offers Record an episode as a primary link to this student record screen', () => {
     show();
     const link = screen.getByRole('link', { name: 'Record an episode' });

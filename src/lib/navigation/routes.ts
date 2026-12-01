@@ -3,12 +3,17 @@ export type Route =
   | { name: 'student'; studentId: string }
   | { name: 'skills'; studentId: string }
   | { name: 'record'; studentId: string }
+  | { name: 'staff-sheet'; studentId: string }
   | { name: 'episode'; studentId: string; episodeId: string };
 
-type StudentSubRoute = 'skills' | 'record';
+type StudentSubRoute = 'skills' | 'record' | 'staff-sheet';
 
-const STUDENT_HASH = /^#\/students\/([^/]+)(?:\/(skills|record)|\/episodes\/([^/]+))?$/;
-const SUB_ROUTE_SUFFIX: Record<StudentSubRoute, string> = { skills: '/skills', record: '/record' };
+const STUDENT_HASH = /^#\/students\/([^/]+)(?:\/(skills|record|staff-sheet)|\/episodes\/([^/]+))?$/;
+const SUB_ROUTE_SUFFIX: Record<StudentSubRoute, string> = {
+  skills: '/skills',
+  record: '/record',
+  'staff-sheet': '/staff-sheet',
+};
 
 /** Hash including '#', e.g. '#/students/abc'. '' and '#/' → home; unknown or undecodable → null. */
 export function parseHash(hash: string): Route | null {
@@ -27,7 +32,7 @@ export function parseHash(hash: string): Route | null {
   }
 }
 
-/** '#/' for home; '#/students/' + encodeURIComponent(id) for a student, with '/skills', '/record' or '/episodes/<id>' appended for those screens. */
+/** '#/' for home; '#/students/' + encodeURIComponent(id) for a student, with '/skills', '/record', '/staff-sheet' or '/episodes/<id>' appended for those screens. */
 export function hrefFor(route: Route): string {
   if (route.name === 'home') return '#/';
   const base = `#/students/${encodeURIComponent(route.studentId)}`;
