@@ -57,6 +57,14 @@ describe('parseHash', () => {
     expect(parseHash('#/students/x/staff-sheet/extra')).toBeNull();
     expect(parseHash('#/students/%E0%A4%A/skills')).toBeNull();
   });
+
+  it('parses #/sample-report as the sample-report route', () => {
+    expect(parseHash('#/sample-report')).toEqual({ name: 'sample-report' });
+  });
+
+  it('rejects a path under #/sample-report', () => {
+    expect(parseHash('#/sample-report/x')).toBeNull();
+  });
 });
 
 describe('hrefFor', () => {
@@ -110,5 +118,9 @@ describe('hrefFor', () => {
   it('round-trips through parseHash', () => {
     const route = { name: 'student', studentId: 'x y/é' } as const;
     expect(parseHash(hrefFor(route))).toEqual(route);
+  });
+
+  it('builds #/sample-report for the sample-report route', () => {
+    expect(hrefFor({ name: 'sample-report' })).toBe('#/sample-report');
   });
 });

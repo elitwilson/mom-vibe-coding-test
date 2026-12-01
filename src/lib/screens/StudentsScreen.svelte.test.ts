@@ -85,6 +85,20 @@ describe('StudentsScreen', () => {
     expect(screen.queryByRole('list')).toBeNull();
   });
 
+  it('with no students offers a link to the sample report beside the add button', () => {
+    show([]);
+    const link = screen.getByRole('link', { name: 'See a sample report' });
+    expect(link).toHaveAttribute('href', '#/sample-report');
+    expect(link.parentElement).toBe(
+      screen.getByRole('button', { name: 'Add your first student' }).parentElement,
+    );
+  });
+
+  it('with students shows no sample report link', () => {
+    show(roster);
+    expect(screen.queryByRole('link', { name: 'See a sample report' })).toBeNull();
+  });
+
   it('with students hides the empty-state explanation and add button', () => {
     show(roster);
     expect(screen.queryByText(EXPLAINER)).toBeNull();

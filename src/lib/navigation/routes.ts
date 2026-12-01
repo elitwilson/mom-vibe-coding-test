@@ -1,5 +1,6 @@
 export type Route =
   | { name: 'home' }
+  | { name: 'sample-report' }
   | { name: 'student'; studentId: string }
   | { name: 'skills'; studentId: string }
   | { name: 'record'; studentId: string }
@@ -21,6 +22,7 @@ const SUB_ROUTE_SUFFIX: Record<StudentSubRoute, string> = {
 /** Hash including '#', e.g. '#/students/abc'. '' and '#/' → home; unknown or undecodable → null. */
 export function parseHash(hash: string): Route | null {
   if (hash === '' || hash === '#' || hash === '#/') return { name: 'home' };
+  if (hash === '#/sample-report') return { name: 'sample-report' };
   const match = STUDENT_HASH.exec(hash);
   if (!match) return null;
   try {
@@ -35,9 +37,10 @@ export function parseHash(hash: string): Route | null {
   }
 }
 
-/** '#/' for home; '#/students/' + encodeURIComponent(id) for a student, with '/skills', '/record', '/staff-sheet', '/report' or '/episodes/<id>' appended for those screens. */
+/** '#/' for home; '#/sample-report' for the sample report; '#/students/' + encodeURIComponent(id) for a student, with '/skills', '/record', '/staff-sheet', '/report' or '/episodes/<id>' appended for those screens. */
 export function hrefFor(route: Route): string {
   if (route.name === 'home') return '#/';
+  if (route.name === 'sample-report') return '#/sample-report';
   const base = `#/students/${encodeURIComponent(route.studentId)}`;
   if (route.name === 'episode') return `${base}/episodes/${encodeURIComponent(route.episodeId)}`;
   return route.name === 'student' ? base : `${base}${SUB_ROUTE_SUFFIX[route.name]}`;

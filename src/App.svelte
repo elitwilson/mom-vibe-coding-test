@@ -2,9 +2,10 @@
   import { onDestroy, tick } from 'svelte';
   import Banner from './lib/components/Banner.svelte';
   import type { Episode } from './lib/domain/model';
+  import { SAMPLE_STATUS, SAMPLE_STUDENT } from './lib/domain/sample-student';
   import type { LogSnapshot, StudentLog } from './lib/domain/student-log';
   import type { Router } from './lib/navigation/router';
-  import type { Route } from './lib/navigation/routes';
+  import { hrefFor, type Route } from './lib/navigation/routes';
   import { createNotices } from './lib/screens/notice.svelte';
   import ReportScreen from './lib/screens/ReportScreen.svelte';
   import RecordScreen from './lib/screens/RecordScreen.svelte';
@@ -58,11 +59,12 @@
   // A student or skills route whose student does not exist shows home (and is redirected below).
   const routeStudent = $derived.by(() => {
     const current = route;
-    return current.name === 'home'
+    return current.name === 'home' || current.name === 'sample-report'
       ? undefined
       : snapshot.students.find((s) => s.id === current.studentId);
   });
   const view = $derived.by(() => {
+    if (route.name === 'sample-report') return { name: 'sample-report' } as const;
     if (!routeStudent) return { name: 'home' } as const;
     switch (route.name) {
       case 'student':
@@ -85,7 +87,8 @@
   });
 
   $effect(() => {
-    if (route.name !== 'home' && !routeStudent) router.replace({ name: 'home' });
+    if (route.name !== 'home' && route.name !== 'sample-report' && !routeStudent)
+      router.replace({ name: 'home' });
     else if (route.name === 'episode' && routeStudent && openedEpisode === null)
       router.replace({ name: 'student', studentId: route.studentId });
   });
@@ -102,9 +105,11 @@
               ? `Staff recording sheet for ${view.student.label} – Safe Hands Log`
               : view.name === 'report'
                 ? `Report for ${view.student.label} – Safe Hands Log`
-                : view.name === 'episode'
-                  ? `Edit episode for ${view.student.label} – Safe Hands Log`
-                  : 'Students – Safe Hands Log';
+                : view.name === 'sample-report'
+                  ? `Report for ${SAMPLE_STUDENT.label} – Safe Hands Log`
+                  : view.name === 'episode'
+                    ? `Edit episode for ${view.student.label} – Safe Hands Log`
+                    : 'Students – Safe Hands Log';
   });
 
   function focusHeading() {
@@ -119,9 +124,11 @@
     const key =
       view.name === 'home'
         ? 'home'
-        : view.name === 'episode'
-          ? `episode:${view.student.id}:${view.episode.id}`
-          : `${view.name}:${view.student.id}`;
+        : view.name === 'sample-report'
+          ? 'sample-report'
+          : view.name === 'episode'
+            ? `episode:${view.student.id}:${view.episode.id}`
+            : `${view.name}:${view.student.id}`;
     const changed = lastViewKey !== undefined && lastViewKey !== key;
     lastViewKey = key;
     if (changed) void tick().then(focusHeading);
@@ -165,6 +172,12 @@
     <StaffSheetScreen {log} {router} {notices} student={view.student} />
   {:else if view.name === 'report'}
     <ReportScreen student={view.student} />
+  {:else if view.name === 'sample-report'}
+    <ReportScreen
+      student={SAMPLE_STUDENT}
+      status={SAMPLE_STATUS}
+      back={{ href: hrefFor({ name: 'home' }), label: 'Back to students' }}
+    />
   {:else if view.name === 'record'}
     <RecordScreen {log} {router} {notices} student={view.student} />
   {:else if view.name === 'episode'}

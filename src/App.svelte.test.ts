@@ -294,6 +294,42 @@ describe('App report route', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument();
     expect(window.location.hash).toBe('#/');
   });
+
+  it('shows the pretend log report with its status, back link and title when there are no students', () => {
+    open([], '#/sample-report');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Report for Pretend student' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Showing a pretend log.');
+    expect(screen.getByRole('link', { name: 'Back to students' })).toHaveAttribute('href', '#/');
+    expect(document.title).toBe('Report for Pretend student – Safe Hands Log');
+    expect(window.location.hash).toBe('#/sample-report');
+  });
+
+  it('shows the pretend log report even when real students exist', () => {
+    open([sam], '#/sample-report');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Report for Pretend student' }),
+    ).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/sample-report');
+  });
+
+  it('feeds the pretend episodes through the real report screen', () => {
+    open([], '#/sample-report');
+    expect(screen.getByText('Logged episodes').parentElement).toHaveTextContent('8');
+    expect(screen.getByLabelText('From')).toHaveValue('2026-11-16');
+  });
+
+  it('leaves stored data untouched while the sample report is shown', () => {
+    const { log, store } = open([], '#/sample-report');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Report for Pretend student' }),
+    ).toBeInTheDocument();
+    expect(store.raw(STORAGE_KEY)).toBe(record([]));
+    let students: readonly Student[] | undefined;
+    log.subscribe((next) => (students = next.students))();
+    expect(students).toEqual([]);
+  });
 });
 
 describe('App skills route', () => {

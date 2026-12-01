@@ -112,8 +112,9 @@
       Safe Hands Log keeps a simple record of a student's hitting and their use of replacement
       skills, so you can share a clear picture with their family.
     </p>
-    <div>
+    <div class="flex flex-wrap gap-3">
       <Button variant="primary" onclick={openAddStudent}>Add your first student</Button>
+      <Button href={hrefFor({ name: 'sample-report' })}>See a sample report</Button>
     </div>
   {:else}
     <ResponsiveList
