@@ -27,6 +27,9 @@ const radio = (page: Page, name: string) => page.getByRole('radio', { name, exac
 const hit = (page: Page) => page.getByRole('checkbox', { name: 'Hit' });
 const guard = (page: Page) => page.getByRole('dialog', { name: 'Leave without saving?' });
 const backLink = (page: Page) => page.getByRole('link', { name: 'Back to Sam' });
+// The dialog's answer reaches the router on the dialog's close event, a task after it disappears.
+const guardAnswered = (page: Page) =>
+  page.evaluate(() => new Promise<void>((r) => setTimeout(() => setTimeout(r, 0), 0)));
 const hash = (page: Page) => page.evaluate(() => location.hash);
 
 async function storedEpisodeCount(page: Page): Promise<number> {
@@ -92,6 +95,60 @@ test.describe('leaving the Record screen with an unsaved episode on a phone', ()
     await page.getByRole('button', { name: 'Discard episode' }).click();
     await expect(page).toHaveURL(new RegExp(`${STUDENT}$`));
     expect(await storedEpisodeCount(page)).toBe(1);
+  });
+
+  test('one more Back press after Keep recording leaves the Record screen once Discard episode is chosen', async ({
+    page,
+  }) => {
+    await startUnsavedDraft(page);
+    await page.goBack();
+    await page.getByRole('button', { name: 'Keep recording' }).click();
+    await expect(guard(page)).toBeHidden();
+    await guardAnswered(page);
+
+    await page.goBack();
+    await expect(guard(page)).toBeVisible();
+    await page.getByRole('button', { name: 'Discard episode' }).click();
+    await expect(page).toHaveURL(new RegExp(`${STUDENT}$`));
+    expect(await storedEpisodeCount(page)).toBe(1);
+  });
+
+  test('Back still takes a single press to leave after refusing twice in a row', async ({
+    page,
+  }) => {
+    await startUnsavedDraft(page);
+    await page.goBack();
+    await page.getByRole('button', { name: 'Keep recording' }).click();
+    await expect(guard(page)).toBeHidden();
+    await guardAnswered(page);
+    await page.goBack();
+    await expect(guard(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(guard(page)).toBeHidden();
+    await guardAnswered(page);
+    expect(await hash(page)).toBe(RECORD);
+
+    await page.goBack();
+    await page.getByRole('button', { name: 'Discard episode' }).click();
+    await expect(page).toHaveURL(new RegExp(`${STUDENT}$`));
+  });
+
+  test('Forward and Back step through the entries one press at a time after leaving by Back', async ({
+    page,
+  }) => {
+    await startUnsavedDraft(page);
+    await page.goBack();
+    await page.getByRole('button', { name: 'Discard episode' }).click();
+    await expect(page).toHaveURL(new RegExp(`${STUDENT}$`));
+
+    await page.goForward();
+    await expect(page).toHaveURL(new RegExp(`${RECORD}$`));
+    await expect(guard(page)).toBeHidden();
+    await expect(radio(page, 'Recess')).not.toBeChecked();
+
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`${STUDENT}$`));
+    await expect(guard(page)).toBeHidden();
   });
 
   test('a typed hash asks first', async ({ page }) => {
