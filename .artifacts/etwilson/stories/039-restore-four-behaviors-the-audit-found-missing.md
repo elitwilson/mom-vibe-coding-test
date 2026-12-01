@@ -2,7 +2,7 @@
 id: STR-039
 title: Restore four behaviors the audit found missing
 epic: EPIC-009
-status: open
+status: specced
 priority: medium
 created: 2026-12-01
 ---
