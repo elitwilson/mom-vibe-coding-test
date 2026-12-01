@@ -2,7 +2,7 @@
 id: STR-022
 title: Report screen, route and entry points
 epic: EPIC-006
-status: open
+status: specced
 priority: high
 created: 2026-12-01
 ---
