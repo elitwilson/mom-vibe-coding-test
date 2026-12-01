@@ -121,8 +121,13 @@ describe('StudentsScreen', () => {
     const link = screen.getByRole('link', { name: 'Report for Ben' });
     expect(link).toHaveAttribute('href', '#/students/b/report');
     expect(link).toHaveTextContent(/^Report$/);
-    expect(screen.getByRole('link', { name: 'Record an episode for Ben' }).nextElementSibling).toBe(
-      link,
+    const record = screen.getByRole('link', { name: 'Record an episode for Ben' });
+    const row = link.closest('li, tr')!;
+    const rowLinks = within(row as HTMLElement)
+      .getAllByRole('link')
+      .map((a) => a.getAttribute('href'));
+    expect(rowLinks.indexOf(record.getAttribute('href')!) + 1).toBe(
+      rowLinks.indexOf(link.getAttribute('href')!),
     );
   });
 

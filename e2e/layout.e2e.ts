@@ -92,22 +92,34 @@ test.describe('layout at 1280px', () => {
 });
 
 test.describe('layout at 390px', () => {
-  test('a long student label wraps beside the More trigger without colliding', async ({
+  test('a long student label wraps above a full-width Record action, then Report and More on one line', async ({
     page,
     context,
   }) => {
     await openApp(page, context, { width: 390, students: [longStudent] });
     const link = await box(page.getByRole('link', { name: longLabel, exact: true }));
+    const record = await box(
+      page.getByRole('link', { name: `Record an episode for ${longLabel}` }),
+    );
+    const report = await box(page.getByRole('link', { name: `Report for ${longLabel}` }));
     const more = await box(page.getByRole('button', { name: `More actions for ${longLabel}` }));
     const card = await box(page.getByRole('listitem'));
-    expect(more.y).toBeGreaterThanOrEqual(link.y);
-    expect(more.y).toBeLessThanOrEqual(link.y + link.height);
-    const overlaps =
-      more.x < link.x + link.width &&
-      more.x + more.width > link.x &&
-      more.y < link.y + link.height &&
-      more.y + more.height > link.y;
-    expect(overlaps).toBe(false);
-    expect(more.x + more.width).toBeLessThanOrEqual(card.x + card.width);
+    const innerWidth = link.width;
+
+    expect(record.y, 'Record sits below the label').toBeGreaterThanOrEqual(link.y + link.height);
+    expect(record.width, 'Record spans the row').toBeGreaterThanOrEqual(innerWidth - 1);
+    expect(report.y, 'Report sits below Record').toBeGreaterThanOrEqual(record.y + record.height);
+    expect(Math.abs(more.y - report.y), 'Report and More share a line').toBeLessThanOrEqual(1);
+    expect(more.x, 'Report and More do not overlap').toBeGreaterThanOrEqual(
+      report.x + report.width,
+    );
+    for (const b of [link, record, report, more]) {
+      expect(b.x).toBeGreaterThanOrEqual(card.x);
+      expect(b.x + b.width).toBeLessThanOrEqual(card.x + card.width);
+    }
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 });
