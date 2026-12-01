@@ -11,11 +11,15 @@
     PRINT_BUTTON_LABEL,
     PRINT_HELP_BEFORE,
     PRINT_HELP_UNAVAILABLE,
+    SAVE_COPY_LABEL,
+    printableSavedHelp,
   } from './report-text';
 
   type Props = {
     /** True when the range has no entries: disables Print report. */
     disabled: boolean;
+    /** Downloads the printable copy and returns its filename. */
+    onsave: () => string;
     includeEntries?: boolean;
     includeComments?: boolean;
     comments?: string;
@@ -23,6 +27,7 @@
 
   let {
     disabled,
+    onsave,
     includeEntries = $bindable(false),
     includeComments = $bindable(false),
     comments = $bindable(''),
@@ -40,6 +45,11 @@
 
   let help = $state('');
 
+  function save() {
+    if (disabled) return;
+    help = printableSavedHelp(onsave());
+  }
+
   function print() {
     if (disabled) return;
     help = PRINT_HELP_BEFORE;
@@ -54,6 +64,7 @@
 <div class="flex flex-col gap-2">
   <div class="flex flex-wrap items-center gap-4">
     <Button variant="primary" {disabled} onclick={print}>{PRINT_BUTTON_LABEL}</Button>
+    <Button variant="secondary" {disabled} onclick={save}>{SAVE_COPY_LABEL}</Button>
     <Checkbox
       label={INCLUDE_COMMENTS_LABEL}
       bind:checked={includeComments}

@@ -1,0 +1,2 @@
+- Task 1 commit also contained the task 2 RED test files (git add -A src slip); reviewer approved task 2 RED before implementation, no production code for task 2 existed then. Task 2 commit holds the implementation.
+- printableSavedHelp/SAVE_COPY_LABEL deferred from task 1 to the controls task, where the component test drives them.

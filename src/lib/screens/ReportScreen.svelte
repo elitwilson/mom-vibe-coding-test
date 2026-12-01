@@ -11,6 +11,7 @@
   import ReportChartNote from './report/ReportChartNote.svelte';
   import ReportEntries from './report/ReportEntries.svelte';
   import ReportEntriesAppendix from './report/ReportEntriesAppendix.svelte';
+  import { downloadPrintableCopy } from '../browser/printable-copy';
   import ReportPaperControls from './report/ReportPaperControls.svelte';
   import { PRINT_TITLE } from './report/report-text';
   import ReportNextWeek from './report/ReportNextWeek.svelte';
@@ -42,6 +43,8 @@
   let includeEntries = $state(false);
   let includeComments = $state(false);
   let comments = $state('');
+  // Save is disabled exactly when the print root is not rendered, so the root exists on click.
+  let printRoot = $state<HTMLElement>();
 
   $effect.pre(() => {
     if (edited) return;
@@ -98,6 +101,7 @@
       </div>
       <ReportPaperControls
         disabled={view.kind !== 'report'}
+        onsave={() => downloadPrintableCopy(printRoot!, student.label)}
         bind:includeEntries
         bind:includeComments
         bind:comments
@@ -107,7 +111,12 @@
       <p class="text-base">{view.message}</p>
     {:else if view.kind === 'report'}
       {@const content = view.content}
-      <div data-print-root data-report-paper class="flex min-w-0 flex-col gap-6">
+      <div
+        bind:this={printRoot}
+        data-print-root
+        data-report-paper
+        class="flex min-w-0 flex-col gap-6"
+      >
         <h1 data-print-title data-paper-only>{PRINT_TITLE}</h1>
         <ReportSummary
           fullName={names.fullName}

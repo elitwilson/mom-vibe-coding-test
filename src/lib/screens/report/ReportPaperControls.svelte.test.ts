@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/svelte';
 import ReportPaperControls from './ReportPaperControls.svelte';
 
 const BEFORE = 'If the print window doesn’t open, click Save printable copy.';
+const onsave = vi.fn(() => 'x.html');
 const UNAVAILABLE = 'Printing is unavailable here. Click Save printable copy.';
 
 describe('ReportPaperControls', () => {
@@ -18,7 +19,7 @@ describe('ReportPaperControls', () => {
   });
 
   it('offers a Print report button, an unchecked entries checkbox and an empty help status', () => {
-    render(ReportPaperControls, { disabled: false });
+    render(ReportPaperControls, { disabled: false, onsave });
     expect(screen.getByRole('button', { name: 'Print report' })).toBeEnabled();
     expect(
       screen.getByRole('checkbox', { name: 'Include individual entries in print' }),
@@ -27,7 +28,7 @@ describe('ReportPaperControls', () => {
   });
 
   it('calls window.print once and tells the teacher what to do if the window does not open', async () => {
-    render(ReportPaperControls, { disabled: false });
+    render(ReportPaperControls, { disabled: false, onsave });
     await fireEvent.click(screen.getByRole('button', { name: 'Print report' }));
     expect(print).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('status')).toHaveTextContent(BEFORE);
@@ -38,13 +39,13 @@ describe('ReportPaperControls', () => {
     print.mockImplementation(() => {
       throw new Error('blocked');
     });
-    render(ReportPaperControls, { disabled: false });
+    render(ReportPaperControls, { disabled: false, onsave });
     await fireEvent.click(screen.getByRole('button', { name: 'Print report' }));
     expect(screen.getByRole('status').textContent).toBe(UNAVAILABLE);
   });
 
   it('disables Print report when there is nothing to print but leaves the checkbox usable', async () => {
-    render(ReportPaperControls, { disabled: true });
+    render(ReportPaperControls, { disabled: true, onsave });
     const button = screen.getByRole('button', { name: 'Print report' });
     expect(button).toBeDisabled();
     await fireEvent.click(button);
@@ -58,6 +59,7 @@ describe('ReportPaperControls', () => {
     let includeEntries = false;
     render(ReportPaperControls, {
       disabled: false,
+      onsave,
       get includeEntries() {
         return includeEntries;
       },
@@ -72,6 +74,38 @@ describe('ReportPaperControls', () => {
     expect(includeEntries).toBe(false);
   });
 
+  describe('save printable copy', () => {
+    it('places Save printable copy after Print report and before the comments checkbox', () => {
+      render(ReportPaperControls, { disabled: false, onsave });
+      const print = screen.getByRole('button', { name: 'Print report' });
+      const save = screen.getByRole('button', { name: 'Save printable copy' });
+      const comments = screen.getByRole('checkbox', { name: 'Include teacher comments' });
+      expect(print.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        save.compareDocumentPosition(comments) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it('saves once and tells the teacher where to find the file and how to print it', async () => {
+      const save = vi.fn(() => 'F.html');
+      render(ReportPaperControls, { disabled: false, onsave: save });
+      await fireEvent.click(screen.getByRole('button', { name: 'Save printable copy' }));
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('status').textContent).toBe(
+        'Look in Downloads for F.html. Open it in your browser and press Ctrl+P on Windows or Command+P on a Mac.',
+      );
+    });
+
+    it('disables Save printable copy when there is nothing to print', async () => {
+      const save = vi.fn(() => 'F.html');
+      render(ReportPaperControls, { disabled: true, onsave: save });
+      const button = screen.getByRole('button', { name: 'Save printable copy' });
+      expect(button).toBeDisabled();
+      await fireEvent.click(button);
+      expect(save).not.toHaveBeenCalled();
+    });
+  });
+
   describe('teacher comments', () => {
     const COMMENTS = 'Include teacher comments';
     const ENTRIES = 'Include individual entries in print';
@@ -80,6 +114,7 @@ describe('ReportPaperControls', () => {
       const state = $state({ includeComments: false, comments: '' });
       render(ReportPaperControls, {
         disabled,
+        onsave,
         get includeComments() {
           return state.includeComments;
         },
@@ -97,7 +132,7 @@ describe('ReportPaperControls', () => {
     }
 
     it('offers an unchecked comments checkbox before the entries checkbox and no comments field', () => {
-      render(ReportPaperControls, { disabled: false });
+      render(ReportPaperControls, { disabled: false, onsave });
       const comments = screen.getByRole('checkbox', { name: COMMENTS });
       const entries = screen.getByRole('checkbox', { name: ENTRIES });
       expect(comments).not.toBeChecked();
@@ -132,7 +167,7 @@ describe('ReportPaperControls', () => {
     });
 
     it('places the comments field after the controls row and before the help status', async () => {
-      render(ReportPaperControls, { disabled: false });
+      render(ReportPaperControls, { disabled: false, onsave });
       const checkbox = screen.getByRole('checkbox', { name: ENTRIES });
       await fireEvent.click(screen.getByRole('checkbox', { name: COMMENTS }));
       const field = await screen.findByRole('textbox', { name: 'Teacher comments' });
@@ -144,7 +179,7 @@ describe('ReportPaperControls', () => {
     });
 
     it('keeps the comments checkbox enabled when there is nothing to print', () => {
-      render(ReportPaperControls, { disabled: true });
+      render(ReportPaperControls, { disabled: true, onsave });
       expect(screen.getByRole('checkbox', { name: COMMENTS })).toBeEnabled();
     });
   });
