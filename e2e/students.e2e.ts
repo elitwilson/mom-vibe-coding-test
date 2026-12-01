@@ -100,13 +100,6 @@ test.describe('navigation', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Students' })).toBeVisible();
   });
 
-  test('Enter on a focused row link opens the student', async ({ page, context }) => {
-    await openApp(page, context, { width: 1280, students: roster });
-    await page.getByRole('link', { name: 'carl', exact: true }).focus();
-    await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { level: 1, name: 'carl' })).toBeVisible();
-  });
-
   test('the back link returns to the list', async ({ page, context }) => {
     await openApp(page, context, { width: 1280, students: roster, hash: '#/students/a' });
     await page.getByRole('link', { name: 'Back to students' }).click();

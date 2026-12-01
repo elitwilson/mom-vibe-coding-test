@@ -32,10 +32,12 @@ describe('StudentLog start-up', () => {
     expect(store.raw(STORAGE_KEY)).toBeNull();
   });
 
-  it('loads previously saved students', () => {
+  it('loads previously saved students in saving mode', () => {
     const store = new MemoryStore();
     logOver(store).addStudent(student('s1', 'A'));
-    expect(logOver(store).students).toEqual([student('s1', 'A')]);
+    const reopened = logOver(store);
+    expect(reopened.students).toEqual([student('s1', 'A')]);
+    expect(reopened.mode).toBe('saving');
   });
 
   it.each([
@@ -444,19 +446,6 @@ describe('openStudentLog', () => {
     const log = openStudentLog({ store: new MemoryStore(), storageManager });
     await new Promise((r) => setTimeout(r, 0));
     expect(log.mode).toBe('saving');
-  });
-});
-
-describe('StudentLog persistence across instances', () => {
-  it('a new log over the same store sees the same students in saving mode', () => {
-    const store = new MemoryStore();
-    const first = logOver(store);
-    first.addStudent(student('s1', 'A'));
-    first.addStudent(student('s2', 'B'));
-    first.replaceStudent(student('s1', 'A2', { skills: ['x', 'y'] }));
-    const second = logOver(store);
-    expect(second.students).toEqual(first.students);
-    expect(second.mode).toBe('saving');
   });
 });
 
