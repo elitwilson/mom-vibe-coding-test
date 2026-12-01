@@ -28,6 +28,12 @@ const from = () => screen.getByLabelText('From') as HTMLInputElement;
 const through = () => screen.getByLabelText('Through') as HTMLInputElement;
 const first = () => screen.getByLabelText('First name (optional)') as HTMLInputElement;
 const last = () => screen.getByLabelText('Last name (optional)') as HTMLInputElement;
+// The screen's own status line is the first status region; the print help line is the second.
+const screenStatus = () => screen.getAllByRole('status')[0];
+const printButton = () => screen.getByRole('button', { name: 'Print report' });
+const entriesBox = () =>
+  screen.getByRole('checkbox', { name: 'Include individual entries in print' }) as HTMLInputElement;
+const printRoot = () => document.querySelector('[data-print-root]') as HTMLElement;
 const type = (el: HTMLElement, value: string) => fireEvent.input(el, { target: { value } });
 const h2Names = () =>
   screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent?.trim() ?? '');
@@ -57,12 +63,12 @@ describe('ReportScreen header and status', () => {
 
   it('shows the status text in the status line', () => {
     render(ReportScreen, { student: student(), status: 'Showing a pretend log.' });
-    expect(screen.getByRole('status')).toHaveTextContent('Showing a pretend log.');
+    expect(screenStatus()).toHaveTextContent('Showing a pretend log.');
   });
 
   it('keeps an empty status line when no status is given', () => {
     render(ReportScreen, { student: student() });
-    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(screenStatus()).toBeEmptyDOMElement();
   });
 });
 
@@ -218,5 +224,130 @@ describe('ReportScreen live data', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Show all dates' }));
     await view.rerender({ student: student(later) });
     expect(through().value).toBe('2026-11-20');
+  });
+});
+
+describe('ReportScreen paper controls', () => {
+  it('shows Print report and an unchecked entries checkbox that is unchecked again on each mount', async () => {
+    const view = render(ReportScreen, { student: student() });
+    expect(printButton()).toBeEnabled();
+    expect(entriesBox().checked).toBe(false);
+    await fireEvent.click(entriesBox());
+    expect(entriesBox().checked).toBe(true);
+    view.unmount();
+    render(ReportScreen, { student: student() });
+    expect(entriesBox().checked).toBe(false);
+  });
+
+  it('shows no paper controls for a student with no episodes', () => {
+    render(ReportScreen, { student: student([]) });
+    expect(screen.queryByRole('button', { name: 'Print report' })).toBeNull();
+    expect(
+      screen.queryByRole('checkbox', { name: 'Include individual entries in print' }),
+    ).toBeNull();
+  });
+
+  it('disables Print report while the range has no entries and enables it after Show all dates', async () => {
+    render(ReportScreen, { student: student() });
+    await type(from(), '2026-12-01');
+    expect(printButton()).toBeDisabled();
+    expect(entriesBox()).toBeEnabled();
+    await fireEvent.click(screen.getByRole('button', { name: 'Show all dates' }));
+    expect(printButton()).toBeEnabled();
+  });
+
+  it('disables Print report when From is after Through', async () => {
+    render(ReportScreen, { student: student() });
+    await type(from(), '2026-11-18');
+    await type(through(), '2026-11-16');
+    expect(printButton()).toBeDisabled();
+  });
+
+  it('keeps the print help line outside the print root and after the screen status line', () => {
+    render(ReportScreen, { student: student() });
+    const [screenLine, helpLine] = screen.getAllByRole('status');
+    expect(
+      screenLine.compareDocumentPosition(helpLine) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(printRoot().contains(helpLine)).toBe(false);
+    expect(printRoot().contains(screenLine)).toBe(false);
+  });
+});
+
+describe('ReportScreen print root', () => {
+  it('marks the report area as the paper root with the print-only title first', () => {
+    render(ReportScreen, { student: student() });
+    const root = printRoot();
+    expect(root).toHaveAttribute('data-report-paper');
+    const title = root.firstElementChild!;
+    expect(title.tagName).toBe('H1');
+    expect(title).toHaveTextContent('Safe Hands Log · Student report');
+    expect(title).toHaveAttribute('data-print-title');
+    expect(title).toHaveAttribute('data-paper-only');
+  });
+
+  it('holds the summary and every teacher-only block, and keeps controls outside it', () => {
+    render(ReportScreen, { student: student() });
+    const root = printRoot();
+    expect(root).toContainElement(screen.getByRole('heading', { name: 'Student A · Summary' }));
+    const teacherOnly = document.querySelectorAll('[data-teacher-only]');
+    expect(teacherOnly.length).toBeGreaterThan(0);
+    teacherOnly.forEach((el) => expect(root).toContainElement(el as HTMLElement));
+    [first(), last(), from(), through(), printButton(), entriesBox()].forEach((el) =>
+      expect(root.contains(el)).toBe(false),
+    );
+    screen.getAllByRole('status').forEach((el) => expect(root.contains(el)).toBe(false));
+  });
+
+  it('keeps both disclosures inside screen-only wrappers within the root', () => {
+    render(ReportScreen, { student: student() });
+    const details = Array.from(printRoot().querySelectorAll('details'));
+    expect(details).toHaveLength(2);
+    details.forEach((d) => expect(d.closest('[data-screen-only]')).not.toBeNull());
+  });
+});
+
+describe('ReportScreen print appendix', () => {
+  const appendixHeadingEl = () =>
+    screen.queryByRole('heading', { level: 2, name: /^Episode details/ });
+
+  it('prints no appendix until the entries checkbox is checked', () => {
+    render(ReportScreen, { student: student() });
+    expect(appendixHeadingEl()).toBeNull();
+  });
+
+  it('adds a paper-only appendix after the charts with one row per in-range episode, leaving the on-screen entries closed', async () => {
+    render(ReportScreen, { student: student() });
+    await fireEvent.click(entriesBox());
+    const heading = screen.getByRole('heading', { level: 2, name: 'Episode details · Student A' });
+    expect(printRoot()).toContainElement(heading);
+    const beforeChart = screen.getByRole('heading', { name: 'What happened just before' });
+    expect(
+      beforeChart.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    const section = heading.closest('section')!;
+    expect(section).toHaveAttribute('data-paper-only');
+    expect(section.querySelectorAll('tbody tr')).toHaveLength(3);
+    const entries = Array.from(document.querySelectorAll('details')).find((d) =>
+      d.querySelector('summary')?.textContent?.includes('Individual entries'),
+    )!;
+    expect(entries.open).toBe(false);
+  });
+
+  it('names the appendix with the full typed name, or the last name alone', async () => {
+    render(ReportScreen, { student: student() });
+    await fireEvent.click(entriesBox());
+    await type(first(), 'Pat');
+    await type(last(), 'Lee');
+    expect(appendixHeadingEl()).toHaveTextContent('Episode details · Pat Lee');
+    await type(first(), '');
+    expect(appendixHeadingEl()).toHaveTextContent('Episode details · Lee');
+  });
+
+  it('lists only the entries in the chosen range', async () => {
+    render(ReportScreen, { student: student() });
+    await fireEvent.click(entriesBox());
+    await type(from(), '2026-11-17');
+    expect(appendixHeadingEl()!.closest('section')!.querySelectorAll('tbody tr')).toHaveLength(2);
   });
 });

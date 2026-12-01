@@ -12,3 +12,10 @@ Verdict: APPROVED
 Gate order: RED confirmed (both component imports unresolved; non-zero exit)
 Scope issues: none
 Coverage gaps: none
+
+## ReportScreen wiring
+
+Verdict: APPROVED
+Gate order: RED confirmed (10 failed, 21 passed; the no-controls-without-episodes and no-appendix-until-checked tests pass already as regression guards)
+Scope issues: none (App.svelte.test.ts change is the status-line query update the spec calls for)
+Coverage gaps: none
