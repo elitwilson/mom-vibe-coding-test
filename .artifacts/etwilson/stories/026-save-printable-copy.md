@@ -2,7 +2,7 @@
 id: STR-026
 title: Save printable copy
 epic: EPIC-007
-status: open
+status: specced
 priority: high
 created: 2026-12-01
 ---
