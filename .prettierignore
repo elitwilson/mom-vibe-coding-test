@@ -6,3 +6,5 @@ docs/
 *.md
 pnpm-lock.yaml
 .claude/
+/release/
+/guides/screenshots/

@@ -11,7 +11,8 @@
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
-    "strict": true
+    "strict": true,
+    "erasableSyntaxOnly": true
   },
   "include": [
     "vite.config.ts",

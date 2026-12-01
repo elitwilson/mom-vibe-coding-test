@@ -8,6 +8,8 @@ export default ts.config(
   {
     ignores: [
       'dist/',
+      '/release/',
+      '/guides/screenshots/',
       'reference/',
       '.artifacts/',
       '.serena/',
