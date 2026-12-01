@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/svelte';
 import StaffSheetScreen from './StaffSheetScreen.svelte';
 import { StudentLog } from '../domain/student-log';
@@ -32,6 +32,13 @@ const statusLine = () =>
 const saveButton = () => screen.getByRole('button', { name: 'Save episode description' });
 const type = (el: HTMLElement, value: string) => fireEvent.input(el, { target: { value } });
 const save = () => fireEvent.click(saveButton());
+const printButton = () => screen.getByRole('button', { name: 'Print staff sheet' });
+const toggle = () => screen.getByRole('button', { name: /^(Show|Hide) preview$/ });
+const previewRegion = () => screen.getByRole('region', { name: 'Staff sheet preview' });
+const sheetParagraph = (text: string) =>
+  screen.getByText((_, el) => el?.tagName === 'P' && el.textContent === text);
+
+afterEach(() => vi.restoreAllMocks());
 
 describe('StaffSheetScreen', () => {
   it('shows the heading, a back link to the student page and the storage statement', () => {
@@ -175,5 +182,59 @@ describe('StaffSheetScreen', () => {
       .getAllByRole('status')
       .filter((el) => !/stored in this browser|could not save/.test(el.textContent ?? ''));
     expect(own).toHaveLength(1);
+  });
+
+  it('updates the sheet preview as the description and setting are typed, without saving', async () => {
+    const { store } = show();
+    const before = store.getItem(STORAGE_KEY);
+    await type(editor(), 'Typed live');
+    await type(setting(), 'Recess');
+    expect(sheetParagraph('Typed live')).toBeInTheDocument();
+    expect(
+      screen.getByText('Student A  |  Date ____________  |  Setting or activity Recess', {
+        normalizer: (t) => t,
+      }),
+    ).toBeInTheDocument();
+    expect(store.getItem(STORAGE_KEY)).toBe(before);
+  });
+
+  it('calls window.print once when Print staff sheet is clicked and leaves the status line empty', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    show();
+    await fireEvent.click(printButton());
+    expect(print).toHaveBeenCalledTimes(1);
+    expect(statusLine()).toHaveTextContent('');
+  });
+
+  it('says printing is unavailable when window.print throws', async () => {
+    vi.spyOn(window, 'print').mockImplementation(() => {
+      throw new Error('no printing');
+    });
+    show();
+    await fireEvent.click(printButton());
+    expect(statusLine()).toHaveTextContent('Printing is unavailable in this browser.');
+  });
+
+  it('places Print staff sheet after the setting field and before the preview', () => {
+    show();
+    expect(
+      setting().compareDocumentPosition(printButton()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      printButton().compareDocumentPosition(previewRegion()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('starts with the preview collapsed behind a toggle that controls the preview region, with the sheet still in the DOM', async () => {
+    show();
+    expect(toggle()).toHaveTextContent('Show preview');
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle()).toHaveAttribute('aria-controls', previewRegion().id);
+    expect(previewRegion().id).not.toBe('');
+    expect(previewRegion().querySelector('[data-print-root]')).not.toBeNull();
+    await fireEvent.click(toggle());
+    expect(toggle()).toHaveTextContent('Hide preview');
+    expect(toggle()).toHaveAttribute('aria-expanded', 'true');
+    expect(previewRegion().querySelector('[data-print-root]')).not.toBeNull();
   });
 });

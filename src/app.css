@@ -65,3 +65,36 @@
     outline-offset: 2px;
   }
 }
+
+/* Named page so the staff sheet's margins do not become the default for other printouts. */
+@page staff-sheet {
+  size: letter portrait;
+  margin: 0.42in;
+}
+
+@media print {
+  /* Whatever carries [data-print-root] is the only thing printed; screens without one print normally. */
+  html:has([data-print-root]),
+  body:has([data-print-root]) {
+    background: white;
+    color: black;
+  }
+  body:has([data-print-root])
+    *:not([data-print-root], [data-print-root] *, :has([data-print-root])) {
+    display: none !important;
+  }
+  /* Ancestors are reset so a collapsed (max-md:hidden) region still prints and no layout box adds space. */
+  body:has([data-print-root]),
+  body :has([data-print-root]) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+}

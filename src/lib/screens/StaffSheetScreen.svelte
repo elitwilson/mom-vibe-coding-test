@@ -13,6 +13,7 @@
   import type { Router } from '../navigation/router';
   import { hrefFor } from '../navigation/routes';
   import type { Notices } from './notice.svelte';
+  import StaffSheet from './StaffSheet.svelte';
 
   // router is part of the shared screen props; this screen navigates only through links.
   let {
@@ -37,6 +38,16 @@
   // Typed for this sheet only; never saved.
   let setting = $state('');
   let status = $state('');
+  let previewOpen = $state(false);
+  const previewId = $props.id();
+
+  function print() {
+    try {
+      window.print();
+    } catch {
+      status = 'Printing is unavailable in this browser.';
+    }
+  }
 
   function save(e: SubmitEvent) {
     e.preventDefault();
@@ -79,10 +90,31 @@
         autocomplete="off"
         bind:value={setting}
       />
-      <!-- Print and the phone preview toggle go here. -->
+      <div class="flex flex-wrap gap-2">
+        <Button variant="primary" onclick={print}>Print staff sheet</Button>
+        <div class="md:hidden">
+          <Button
+            aria-expanded={previewOpen}
+            aria-controls={previewId}
+            onclick={() => (previewOpen = !previewOpen)}
+          >
+            {previewOpen ? 'Hide preview' : 'Show preview'}
+          </Button>
+        </div>
+      </div>
       <p role="status">{status}</p>
     </div>
-    <!-- The sheet preview goes here, reading student, description and setting. -->
+    <!-- Focusable so a keyboard user can pan the letter-wide page on a phone (scrollable-region-focusable). -->
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <div
+      id={previewId}
+      role="region"
+      aria-label="Staff sheet preview"
+      tabindex="0"
+      class="overflow-x-auto {previewOpen ? '' : 'max-md:hidden'}"
+    >
+      <StaffSheet {student} {description} {setting} />
+    </div>
   </div>
   <StorageStatus {log} />
 </div>
