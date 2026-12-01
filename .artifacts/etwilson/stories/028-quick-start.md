@@ -2,7 +2,7 @@
 id: STR-028
 title: Quick Start guide
 epic: EPIC-008
-status: open
+status: specced
 priority: high
 created: 2026-12-01
 ---
