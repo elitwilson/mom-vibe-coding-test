@@ -10,6 +10,8 @@ export interface GuideSource {
   pdf: string;
   title: string;
   exactPageCount?: number;
+  /** Running footer text expected at the bottom of every page, before the page number. */
+  footer?: string;
 }
 
 export const GUIDES: readonly GuideSource[] = [
@@ -23,6 +25,8 @@ export const GUIDES: readonly GuideSource[] = [
     source: 'guides/teacher-guide.html',
     pdf: 'Safe-Hands-Log-Teacher-Guide.pdf',
     title: 'Teacher Guide',
+    exactPageCount: 3,
+    footer: 'Safe Hands Log | Teacher Guide',
   },
   { source: 'guides/faq.html', pdf: 'Safe-Hands-Log-FAQ.pdf', title: 'Frequently asked questions' },
   {
@@ -58,6 +62,42 @@ export function pdfProblems(
     if (size.width !== LETTER_PT.width || size.height !== LETTER_PT.height) {
       problems.push(
         `${fileName} page ${i + 1} is ${size.width} x ${size.height} pt; it must be ${LETTER_PT.width} x ${LETTER_PT.height} pt (US letter)`,
+      );
+    }
+  });
+  return problems;
+}
+
+export interface PdfTextRun {
+  text: string;
+  x: number;
+  y: number;
+}
+
+/**
+ * Each page's bottom-margin runs (y from the top, below pageHeightPt - bottomMarginPt), joined by
+ * ascending x, must read exactly `${footer} ${pageNumber}`. Defaults match guide.css's 0.75in margin.
+ */
+export function footerProblems(
+  fileName: string,
+  pageText: readonly (readonly PdfTextRun[])[],
+  footer: string,
+  options?: { pageHeightPt?: number; bottomMarginPt?: number },
+): string[] {
+  const top = (options?.pageHeightPt ?? LETTER_PT.height) - (options?.bottomMarginPt ?? 54);
+  const problems: string[] = [];
+  pageText.forEach((runs, i) => {
+    const actual = runs
+      .filter((run) => run.y > top)
+      .sort((a, b) => a.x - b.x)
+      .map((run) => run.text)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const expected = `${footer} ${i + 1}`;
+    if (actual !== expected) {
+      problems.push(
+        `${fileName} page ${i + 1} footer reads "${actual}"; it must read "${expected}"`,
       );
     }
   });

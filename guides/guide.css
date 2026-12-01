@@ -276,3 +276,49 @@ ol > li::marker {
   margin: 0 0 0.4em;
   color: var(--color-ink-muted);
 }
+
+/* Teacher Guide: title block, forced section breaks, and the running footer. The footer is opt-in:
+   a guide asks for it with a body class naming a page below; other guides print no margin text. */
+.guide-subtitle {
+  margin: 0 0 0.4em;
+  color: var(--color-primary);
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.page-break {
+  break-before: page;
+}
+
+/* Running footer styling; generates nothing on pages whose named page sets no content. */
+@page {
+  @bottom-left {
+    font-family: var(--font-sans);
+    font-size: 9pt;
+    color: var(--color-ink-muted);
+  }
+
+  @bottom-right {
+    font-family: var(--font-sans);
+    font-size: 9pt;
+    color: var(--color-ink-muted);
+  }
+}
+
+/* The footer sits in a 0.75in bottom margin; footerProblems assumes that edge. */
+@page teacher-guide {
+  margin: 0.5in 0.5in 0.75in;
+
+  @bottom-left {
+    content: 'Safe Hands Log  |  Teacher Guide';
+  }
+
+  @bottom-right {
+    content: counter(page);
+  }
+}
+
+body.guide-teacher {
+  page: teacher-guide;
+}

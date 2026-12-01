@@ -5,6 +5,7 @@ import {
   RELEASE_FOLDER_NAME,
   buildReleaseZip,
   folderProblems,
+  footerProblems,
   pdfProblems,
   zipEntryNames,
   zipEntryProblems,
@@ -29,11 +30,19 @@ describe('release file list', () => {
     expect(RELEASE_FILE_NAMES.slice(1)).toEqual(GUIDES.map((g) => g.pdf));
   });
 
-  it('requires a single page of the Quick Start only', () => {
-    expect(GUIDES.filter((g) => g.exactPageCount !== undefined).map((g) => g.source)).toEqual([
-      'guides/quick-start.html',
+  it('requires an exact page count of the Quick Start (one) and the Teacher Guide (three) only', () => {
+    expect(
+      GUIDES.filter((g) => g.exactPageCount !== undefined).map((g) => [g.source, g.exactPageCount]),
+    ).toEqual([
+      ['guides/quick-start.html', 1],
+      ['guides/teacher-guide.html', 3],
     ]);
-    expect(GUIDES[0].exactPageCount).toBe(1);
+  });
+
+  it('expects a running footer on the Teacher Guide only', () => {
+    expect(GUIDES.filter((g) => g.footer !== undefined).map((g) => [g.source, g.footer])).toEqual([
+      ['guides/teacher-guide.html', 'Safe Hands Log | Teacher Guide'],
+    ]);
   });
 });
 
@@ -141,5 +150,67 @@ describe('buildReleaseZip', () => {
     const files = Object.fromEntries(RELEASE_FILE_NAMES.map((n) => [n, bytes]));
     const unzipped = unzipSync(buildReleaseZip(files));
     expect(unzipped[`${RELEASE_FOLDER_NAME}/Safe-Hands-Log.html`]).toEqual(bytes);
+  });
+});
+
+describe('footerProblems', () => {
+  const FOOTER = 'Safe Hands Log | Teacher Guide';
+  const body = { text: 'Body text', x: 54, y: 300 };
+  const footerRuns = (n: number) => [
+    { text: FOOTER, x: 54, y: 760 },
+    { text: String(n), x: 550, y: 760 },
+  ];
+
+  it('accepts pages whose bottom margin reads the footer then the page number', () => {
+    const pages = [1, 2, 3].map((n) => [body, ...footerRuns(n)]);
+    expect(footerProblems('t.pdf', pages, FOOTER)).toEqual([]);
+  });
+
+  it('joins footer runs by ascending x however they arrive', () => {
+    const pages = [
+      [
+        { text: '1', x: 550, y: 760 },
+        { text: 'Teacher Guide', x: 140, y: 760 },
+        { text: 'Safe Hands Log |', x: 54, y: 760 },
+      ],
+    ];
+    expect(footerProblems('t.pdf', pages, FOOTER)).toEqual([]);
+  });
+
+  it('names the file, page and both texts when the page number is wrong', () => {
+    const problems = footerProblems('t.pdf', [footerRuns(1), footerRuns(5)], FOOTER);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('t.pdf');
+    expect(problems[0]).toContain('page 2');
+    expect(problems[0]).toContain(`${FOOTER} 5`);
+    expect(problems[0]).toContain(`${FOOTER} 2`);
+  });
+
+  it('reports a page with no footer', () => {
+    const problems = footerProblems('t.pdf', [[body]], FOOTER);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('page 1');
+  });
+
+  it('reports extra text in the bottom margin', () => {
+    const pages = [[...footerRuns(1), { text: 'stray', x: 300, y: 770 }]];
+    expect(footerProblems('t.pdf', pages, FOOTER)).toHaveLength(1);
+  });
+
+  it('ignores runs above the margin, including one exactly on its edge', () => {
+    const pages = [[{ text: 'edge', x: 60, y: 738 }, body, ...footerRuns(1)]];
+    expect(footerProblems('t.pdf', pages, FOOTER)).toEqual([]);
+  });
+
+  it('honours a custom page height and bottom margin', () => {
+    const pages = [
+      [
+        { text: `${FOOTER} 1`, x: 10, y: 500 },
+        { text: 'high', x: 10, y: 100 },
+      ],
+    ];
+    expect(
+      footerProblems('t.pdf', pages, FOOTER, { pageHeightPt: 600, bottomMarginPt: 150 }),
+    ).toEqual([]);
   });
 });

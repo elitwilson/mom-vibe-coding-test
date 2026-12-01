@@ -6,6 +6,7 @@ import {
   GUIDES,
   RELEASE_DIR,
   RELEASE_FOLDER_NAME,
+  footerProblems,
   pdfProblems,
 } from '../../scripts/release-check.ts';
 import { ANCHORS_FILE, type CapturedScreens } from '../../scripts/illustration-layout.ts';
@@ -78,6 +79,10 @@ test('prints every guide to a letter PDF', async ({ browser }) => {
       }
       const problems = pdfProblems(guide.pdf, printed, { exactPageCount: guide.exactPageCount });
       expect(problems, problems.join('\n')).toEqual([]);
+      if (guide.footer !== undefined) {
+        const footerIssues = footerProblems(guide.pdf, printed.pageText, guide.footer);
+        expect(footerIssues, footerIssues.join('\n')).toEqual([]);
+      }
     } finally {
       await context.close();
     }

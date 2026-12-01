@@ -409,3 +409,25 @@ ${callouts
     }
   });
 });
+
+test.describe('Teacher Guide screens', () => {
+  test('report-comments opens offline with the teacher comments box showing', async ({
+    browser,
+  }) => {
+    expect(
+      Object.hasOwn(GUIDE_SCREENS, 'report-comments'),
+      'report-comments is in GUIDE_SCREENS',
+    ).toBe(true);
+    const { context, page, record } = await openGuideScreen(
+      browser,
+      GUIDE_SCREENS['report-comments' as keyof typeof GUIDE_SCREENS],
+    );
+    try {
+      await expect(page.getByRole('textbox', { name: 'Teacher comments' })).toBeVisible();
+      await expect(page.getByRole('checkbox', { name: 'Include teacher comments' })).toBeChecked();
+      expectNoNetwork(record);
+    } finally {
+      await context.close();
+    }
+  });
+});
