@@ -44,3 +44,23 @@ Update (coder message): the lead approved reusing the existing `student` and `st
 **Scope issues:** none
 **Coverage gaps:** none. Six titles in order, per-page kicker/intro/footnote/figure-with-callout, img src = screenshots/<figure screen>.png and no other images, callout anchor/side/parent, no script or coordinates, and all seven carried passages verbatim are covered. Label conformance, anchors and layout are covered by the e2e and release runs.
 **Note:** two tests pass vacuously on the empty guide (no-script, figure/img count), and the per-page it.each rows do not exist until sections exist. The titles test is the RED gate for the structure rows. The coder already disclosed this; once the guide is written, confirm the per-page rows appear (6 rows) in the GREEN run.
+
+## Task: Arrow crossing check (lead-requested follow-up)
+
+## Verdict: APPROVED
+
+**Gate order:** RED confirmed (1 failed: expected [] to have length 1; 2 accept-cases pass vacuously by design). Only change to production file is the declared type-only addition of `end` to FigureGeometry callouts; no logic.
+**Test command run:** `pnpm exec vitest run scripts/illustration-layout.test.ts -t "arrows that run across other elements"` (CI=true) - non-zero, scoped
+**Scope issues:** none (both files in scope_files; spec itself is already marked complete, so this is a post-spec follow-up requested by the lead)
+**Coverage gaps:** none. Crossing reported once naming page, screen, arrow anchor and crossed anchor; clear arrow accepted; containing/contained anchors not flagged.
+**Note:** the containment accept-case passes today and only guards against false positives. The geometry keeps the crossed anchor level with the arrow, so a segment that grazes a corner is not exercised; fine given the spec.
+
+## Task: Re-lay the figures whose arrows crossed controls (lead-requested follow-up)
+
+## Verdict: APPROVED
+
+**Gate order:** RED confirmed (2 failed / 10 passed: `student` anchors and the missing `student-actions` entry). The coder also reports the release run failing with 4 arrow-crossing problems, which is the real RED for the layout; I did not re-run the release. No production files touched (only e2e/guide-screens.e2e.ts).
+**Test command run:** `pnpm exec playwright test e2e/guide-screens.e2e.ts -g "Illustrated Instructions screens"` (CI=true) - non-zero, scoped
+**Scope issues:** none
+**Coverage gaps:** none for the e2e change. It only pins config; behavior is proven by the generic anchor loop and the release layout check.
+**Notes:** (1) The new `student-actions` entry and the dropped `report`/`skills` anchors depart from the spec's page 2 table; record in decisions.md. (2) The page 2 text still names Report and Skills as on-screen labels, so those marks must keep resolving to a screen that shows them, since label conformance must still pass. (3) Page 6's callout moving to `below` and page 3's `setting-step` anchor change are only checked by the release run.

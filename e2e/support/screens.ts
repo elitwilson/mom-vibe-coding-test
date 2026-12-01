@@ -86,11 +86,8 @@ export const GUIDE_SCREENS = {
         .filter({ hasText: 'Outcome' })
         .or(page.getByRole('group', { name: 'What happened just before?' })),
     anchors: {
-      'setting-step': (page) =>
-        page
-          .getByRole('list')
-          .filter({ hasText: 'Outcome' })
-          .getByRole('button', { name: /^Setting/ }),
+      // The whole steps indicator: an arrow to the Setting cell would run across the other two.
+      'setting-step': (page) => page.getByRole('list').filter({ hasText: 'Outcome' }),
       'just-before': (page) => page.getByRole('group', { name: 'What happened just before?' }),
     },
   },
@@ -173,13 +170,30 @@ export const GUIDE_SCREENS = {
     hash: '#/students/student-a',
     width: 1280,
     students: [STUDENT_A],
-    crop: (page) => page.locator('main'),
+    crop: (page) => page.getByRole('table', { name: 'Episodes' }),
+    anchors: {
+      episodes: (page) => page.getByRole('table', { name: 'Episodes' }),
+      // The last row, so an arrow from below does not run up through the other rows' Edit buttons.
+      edit: (page) => page.getByRole('link', { name: /^Edit episode from / }).last(),
+    },
+  },
+  'student-actions': {
+    hash: '#/students/student-a',
+    width: 1280,
+    students: [STUDENT_A],
+    crop: (page) =>
+      page
+        .getByRole('link', { name: 'Record an episode' })
+        .or(page.getByRole('link', { name: 'Report', exact: true }))
+        .or(page.getByRole('link', { name: 'Staff recording sheet' }))
+        .or(page.getByRole('link', { name: 'Skills' }))
+        .or(page.getByRole('button', { name: 'Download log for Excel (.csv)' }))
+        .or(page.getByRole('button', { name: 'Delete student' })),
+    // The rightmost control in each row, so callouts on the right point across free space.
     anchors: {
       record: (page) => page.getByRole('link', { name: 'Record an episode' }),
-      report: (page) => page.getByRole('link', { name: 'Report', exact: true }),
-      skills: (page) => page.getByRole('link', { name: 'Skills' }),
-      episodes: (page) => page.getByRole('table', { name: 'Episodes' }),
-      edit: (page) => page.getByRole('link', { name: /^Edit episode from / }).first(),
+      'staff-sheet': (page) => page.getByRole('link', { name: 'Staff recording sheet' }),
+      delete: (page) => page.getByRole('button', { name: 'Delete student' }),
     },
   },
   record: { hash: '#/students/student-a/record', width: 390, height: 664, students: [STUDENT_A] },

@@ -89,7 +89,12 @@ test.describe('Illustrated Instructions screens', () => {
     student: {
       hash: '#/students/student-a',
       width: 1280,
-      anchors: ['record', 'report', 'skills', 'episodes', 'edit'],
+      anchors: ['episodes', 'edit'],
+    },
+    'student-actions': {
+      hash: '#/students/student-a',
+      width: 1280,
+      anchors: ['record', 'staff-sheet', 'delete'],
     },
     'record-just-before': {
       hash: '#/students/student-a/record',
