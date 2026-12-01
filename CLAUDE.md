@@ -25,6 +25,7 @@ The Node version in `.nvmrc` must be active first (`nvm use`).
 - Build: `pnpm build` — writes the single file `dist/Safe-Hands-Log.html`
 - Test: `pnpm test` — runs unit and component tests once from source; no build needed. `*.test.ts` runs in Node, `*.svelte.test.ts` runs in jsdom for component tests.
 - End-to-end test: `pnpm test:e2e` — builds first, then opens `dist/Safe-Hands-Log.html` over `file://` in headless Chromium and fails on any network request or CSP violation. It also runs the accessibility check (axe-core default rules, no horizontal scroll, 44px targets) on each screen at 390px and 1280px and saves full-page screenshots to `e2e-output/screenshots/` (git-ignored). Needs the Chromium install from the Install entry. `pnpm build` itself also fails if `dist/` holds anything but the one file or the file references an external resource.
+- Release: `pnpm release` — builds, captures every screen in `e2e/support/screens.ts` from the built file, prints the four guides in `guides/` to letter PDFs, then writes `release/Safe Hands Log/` (the app plus the four PDFs) and `release/Safe-Hands-Log.zip` (both git-ignored). Stops with `Release failed: <reason>` and a non-zero exit on any failed check. `pnpm exec playwright test -c playwright.release.config.ts` runs only the capture and print step against an existing `dist/`, which is useful while writing a guide.
 
 ## Layering rule
 
