@@ -57,6 +57,13 @@
       Record an episode
     </Button>
   {/snippet}
+  {#snippet links()}
+    <div class="flex flex-wrap items-center gap-2">
+      <Button href={hrefFor({ name: 'staff-sheet', studentId: student.id })}>
+        Staff recording sheet
+      </Button>
+    </div>
+  {/snippet}
   {#snippet management()}
     <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
       <div class="flex flex-wrap items-center gap-2">
