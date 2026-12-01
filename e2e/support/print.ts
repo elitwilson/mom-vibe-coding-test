@@ -10,8 +10,17 @@ export interface PrintedPdf {
  * Chromium's PDF writer leaves page dictionaries uncompressed, so they can be read as text.
  * Pass `savePath` to keep the PDF for a human to look at.
  */
-export async function printToPdf(page: Page, savePath?: string): Promise<PrintedPdf> {
-  const buffer = await page.pdf({ format: 'Letter', preferCSSPageSize: true, path: savePath });
+export async function printToPdf(
+  page: Page,
+  savePath?: string,
+  options?: { printBackground?: boolean },
+): Promise<PrintedPdf> {
+  const buffer = await page.pdf({
+    format: 'Letter',
+    preferCSSPageSize: true,
+    printBackground: options?.printBackground ?? false,
+    path: savePath,
+  });
   const text = buffer.toString('latin1');
   const marker = /\/Type\s*\/Page(?![a-zA-Z])/g;
   const starts = [...text.matchAll(marker)].map((m) => m.index);
