@@ -2,7 +2,7 @@
 id: STR-017
 title: Printable staff sheet
 epic: EPIC-005
-status: open
+status: specced
 priority: high
 created: 2026-11-30
 ---
