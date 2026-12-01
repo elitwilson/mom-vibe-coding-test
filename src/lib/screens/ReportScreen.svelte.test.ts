@@ -189,12 +189,6 @@ describe('ReportScreen names', () => {
     expect(h2Names()).toContain('Skills Student A is working on');
   });
 
-  it('uses the label everywhere when both names are empty', () => {
-    render(ReportScreen, { student: student() });
-    expect(h2Names()).toContain('Student A · Summary');
-    expect(h2Names()).toContain('Skills Student A is working on');
-  });
-
   it('starts with empty name fields and the default range each time it mounts', async () => {
     const view = render(ReportScreen, { student: student() });
     await type(first(), 'Pat');

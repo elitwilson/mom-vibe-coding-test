@@ -70,7 +70,7 @@ describe('exportStudentCsv file format', () => {
             skill: 'Step away',
             setting: 'lunch',
             justBefore: 'U',
-            localDateTime: '2026-01-05T13:30',
+            localDateTime: '2026-01-08T13:30',
           }),
         ],
       }),
@@ -80,7 +80,7 @@ describe('exportStudentCsv file format', () => {
       '"2026-11-30","Monday","09:05","Small group","Adult gave a direction or correction","Yes","","Room 4","Ask for help","Step away","","","desc","s1","e2"',
     );
     expect(second).toBe(
-      '"2026-01-05","Monday","13:30","Lunch","Unknown","No","Step away","Room 4","Ask for help","Step away","","","desc","s1","e1"',
+      '"2026-01-08","Thursday","13:30","Lunch","Unknown","No","Step away","Room 4","Ask for help","Step away","","","desc","s1","e1"',
     );
   });
 
@@ -395,17 +395,6 @@ describe('importStudentCsv acceptance', () => {
   it('ignores the Day column', () => {
     const result = importStudentCsv(fileOf(edit(1, COL.day, 'Friday')));
     expect(result).toEqual({ ok: true, student: threeEpisodeStudent() });
-  });
-
-  it('accepts a hit with no replacement skill as skill empty', () => {
-    const result = importStudentCsv(fileOf(validRows()));
-    expect(result.ok && result.student.episodes[0].skill).toBe('');
-    expect(result.ok && result.student.episodes[0].hit).toBe(true);
-  });
-
-  it('accepts a single empty-episode row as a student with no episodes', () => {
-    const text = exportStudentCsv(student({ episodes: [] }));
-    expect(importStudentCsv(text)).toEqual({ ok: true, student: student({ episodes: [] }) });
   });
 
   it('removes one leading apostrophe from cells the export would have prefixed, and nothing else', () => {

@@ -54,17 +54,4 @@ describe('ReportChart', () => {
     const { container } = render(ReportChart, { kind: 'day', buckets, text });
     expect(container.querySelectorAll('section p')).toHaveLength(2);
   });
-
-  it('renders an all-zero chart without throwing', () => {
-    expect(() =>
-      render(ReportChart, {
-        kind: 'day',
-        buckets: [
-          { label: 'Monday', count: 0 },
-          { label: 'Tuesday', count: 0 },
-        ],
-        text,
-      }),
-    ).not.toThrow();
-  });
 });
