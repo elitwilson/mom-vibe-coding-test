@@ -36,7 +36,7 @@ Every text/background pair in use is checked for WCAG AA in `tests/theme-contras
 | `Icon` | A decorative glyph inside a control. Add a name to `IconName` and a path to the map to extend. |
 | `Checkbox` | A single yes/no choice. `label` and `bind:checked`; other props reach the `<input>`. Same 44px overlaid-input pattern as the choice tiles, with a `check` icon when checked. |
 | `TextField` | Any text, number, date or multiline input. Handles label, hint, error and ARIA wiring. `placeholder` applies to both the single-line and the multiline variant. |
-| `ResponsiveList` | A collection of records: a table from 48rem up, a list of rows below. The screen owns the empty state. |
+| `ResponsiveList` | A collection of records: a table from 48rem up, a list of cards below, each reading label, then the column details, then the actions. The screen owns the empty state. |
 | `Dialog` | Confirmations and short forms that must be answered. Modal, traps Tab, Escape closes, focus returns to the opener. No backdrop click, so typed input is not lost. |
 | `PageHeader` | The `<h1>`, optional back link and page-level actions of every screen. |
 | `Banner` | A notice (`info`, `success`, `error`). Add `ondismiss` and `dismissLabel` for a dismiss button; the screen removes it. |

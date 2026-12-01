@@ -88,16 +88,14 @@ describe('ResponsiveList on a narrow viewport', () => {
     expect(within(first).getByTestId('action')).toBeInTheDocument();
   });
 
-  it("puts a phone row's actions in the label's block, before the details", () => {
+  it("orders a phone card's label, then its details, then its actions", () => {
     setViewportWide(false);
     render(ResponsiveList<Row>, props());
     const first = screen.getAllByRole('listitem')[0];
     const label = within(first).getByRole('link', { name: 'Sam' });
-    const action = within(first).getByTestId('action');
-    const topRow = label.closest('li > div')!;
     const details = first.querySelector('dl')!;
-    expect(topRow.contains(action)).toBe(true);
-    expect(topRow.contains(details)).toBe(false);
-    expect(action.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const action = within(first).getByTestId('action');
+    expect(label.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(details.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

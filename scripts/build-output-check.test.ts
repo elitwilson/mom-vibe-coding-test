@@ -6,9 +6,17 @@ import type { ResolvedConfig } from 'vite';
 import {
   BUILT_FILE_NAME,
   buildOutputCheck,
+  checkContentSecurityPolicy,
   checkOutputFiles,
   findExternalReferences,
 } from './build-output-check.ts';
+import { CONTENT_SECURITY_POLICY } from '../build/single-file.ts';
+
+const CSP_META = `<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}" />`;
+
+function pageWithCsp(body: string): string {
+  return `<head><meta charset="utf-8">${CSP_META}</head><body>${body}</body>`;
+}
 
 describe('checkOutputFiles', () => {
   it('accepts an output folder holding only the built file', () => {
@@ -38,6 +46,48 @@ describe('checkOutputFiles', () => {
     const errors = checkOutputFiles(['index.html']).join('\n');
     expect(errors).toContain('index.html');
     expect(errors).toMatch(/missing/i);
+  });
+});
+
+describe('checkContentSecurityPolicy', () => {
+  it('accepts a head holding the build policy before the first script', () => {
+    const html = `${pageWithCsp('<p>hi</p>')}<script>var a = 1;</script>`;
+    expect(checkContentSecurityPolicy(html)).toEqual([]);
+  });
+
+  it('reports a missing policy when the page has no Content-Security-Policy meta', () => {
+    const problems = checkContentSecurityPolicy('<head><meta charset="utf-8"></head><p>hi</p>');
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/Missing Content-Security-Policy meta/);
+    expect(problems[0]).toContain(BUILT_FILE_NAME);
+  });
+
+  it('reports a missing policy when the only policy meta appears after the first script', () => {
+    const template = `<script>const t = \`${CSP_META}\`;</script>`;
+    const problems = checkContentSecurityPolicy(`<head><meta charset="utf-8"></head>${template}`);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/Missing Content-Security-Policy meta/);
+  });
+
+  it('reports a differing policy and quotes the value found', () => {
+    const html = `<head><meta http-equiv="Content-Security-Policy" content="default-src *"></head>`;
+    const problems = checkContentSecurityPolicy(html);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/differs from the policy the build injects/);
+    expect(problems[0]).toContain('default-src *');
+  });
+
+  it('reports a differing policy when the meta has no content attribute', () => {
+    const problems = checkContentSecurityPolicy(
+      `<head><meta http-equiv="Content-Security-Policy"></head>`,
+    );
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/differs from the policy the build injects/);
+  });
+
+  it('recognises the meta with a single-quoted http-equiv and any attribute casing', () => {
+    const html = `<head><META HTTP-EQUIV='content-security-policy' CONTENT="${CONTENT_SECURITY_POLICY}"></head>`;
+    expect(checkContentSecurityPolicy(html)).toEqual([]);
   });
 });
 
@@ -116,12 +166,12 @@ describe('buildOutputCheck plugin', () => {
   });
 
   it('passes a clean output folder', () => {
-    writeFileSync(join(root, 'dist', BUILT_FILE_NAME), '<p>Safe Hands Log</p>');
+    writeFileSync(join(root, 'dist', BUILT_FILE_NAME), pageWithCsp('<p>Safe Hands Log</p>'));
     expect(runCheck()).not.toThrow();
   });
 
   it('fails naming an extra file in a subfolder of the output folder', () => {
-    writeFileSync(join(root, 'dist', BUILT_FILE_NAME), '<p>ok</p>');
+    writeFileSync(join(root, 'dist', BUILT_FILE_NAME), pageWithCsp('<p>ok</p>'));
     mkdirSync(join(root, 'dist', 'assets'));
     writeFileSync(join(root, 'dist', 'assets', 'index.js'), '');
     expect(runCheck()).toThrow(/^Build output check failed:[\s\S]*assets\/index\.js/);
@@ -130,6 +180,11 @@ describe('buildOutputCheck plugin', () => {
   it('fails quoting an external load found in the built file', () => {
     writeFileSync(join(root, 'dist', BUILT_FILE_NAME), '<img src="https://example.com/x.png">');
     expect(runCheck()).toThrow(/^Build output check failed:[\s\S]*https:\/\/example\.com\/x\.png/);
+  });
+
+  it('fails naming the policy when the built file has no Content-Security-Policy meta', () => {
+    writeFileSync(join(root, 'dist', BUILT_FILE_NAME), '<p>Safe Hands Log</p>');
+    expect(runCheck()).toThrow(/^Build output check failed:[\s\S]*Content-Security-Policy/);
   });
 
   it('fails when the built file is missing', () => {
