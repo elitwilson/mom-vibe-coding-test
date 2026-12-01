@@ -2,7 +2,7 @@
 id: STR-021
 title: Report sections
 epic: EPIC-006
-status: open
+status: specced
 priority: high
 created: 2026-12-01
 ---
