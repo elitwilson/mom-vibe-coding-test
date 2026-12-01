@@ -29,3 +29,12 @@
 **Notes:**
 1. Three tests pass at RED (forbidden phrases and no-script vacuously on the skeleton; Quick Start margin as a regression guard over existing behavior). Disclosed by the coder; I did not ask for a rollback. Confirm all 7 pass at GREEN.
 2. Deviation from spec, logged in decisions.md: the spec assumes a 0.75in page margin and a y > 738 Quick Start check, but guide.css uses 0.5in, so the check uses y > 756 and the Teacher Guide's named page sets its own 0.75in bottom margin. Accepted, since the Quick Start check still proves the footer is opt-in. Make sure the Teacher Guide page's 0.75in margin does not push body past three pages.
+
+## Task: Release assertion
+
+## Verdict: APPROVED
+
+**Gate order:** N/A - behavior pre-existing. The tests pass on arrival (`pnpm release` ran 2 passed, exit 0) and no production file is modified; the coder disclosed up front that the preceding tasks already deliver the footer, so this is a guard over existing behavior. I did not ask for a rollback. The assertion is not vacuous: GUIDES sets `footer` on the Teacher Guide only, and `footerProblems` is unit-tested and also asserted in e2e/teacher-guide.e2e.ts.
+**Test command run:** `pnpm release` (CI=true) - build ok, 2 passed
+**Scope issues:** none (e2e/release/guides.release.ts is in scope_files)
+**Coverage gaps:** none. The release spec asserts footerProblems for any guide with `footer`, matching the spec.
