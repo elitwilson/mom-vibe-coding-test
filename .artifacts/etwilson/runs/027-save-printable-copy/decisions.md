@@ -1,2 +1,6 @@
 - Task 1 commit also contained the task 2 RED test files (git add -A src slip); reviewer approved task 2 RED before implementation, no production code for task 2 existed then. Task 2 commit holds the implementation.
 - printableSavedHelp/SAVE_COPY_LABEL deferred from task 1 to the controls task, where the component test drives them.
+- E2E: expectReportPaperProofs takes the Page as well as the PDF (chart-block proof reads DOM paragraphs) and a name option.
+- printableCopyProblems checks data-teacher-only/data-screen-only in the body only, since the inlined app CSS holds those attribute selectors.
+- Reviewer-flagged missing expectNoNetwork in the sample equality test was added.
+- Proofs: the equality/hint-hidden e2e passed before the app.css rules; existing print rules already hide the hint. The explicit hint rule was still added per spec.
