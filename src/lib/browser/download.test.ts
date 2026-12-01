@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { downloadStudentLog, savedAsMessage } from './download';
+import { downloadFile, downloadStudentLog, savedAsMessage } from './download';
 import { exportStudentCsv } from '../domain/csv';
 import type { Student } from '../domain/model';
 
@@ -67,6 +67,32 @@ describe('downloadStudentLog', () => {
     expect(revokeObjectURL).not.toHaveBeenCalled();
     vi.advanceTimersByTime(30_000);
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:fake');
+  });
+});
+
+describe('downloadFile', () => {
+  beforeEach(() => {
+    URL.createObjectURL = vi.fn(() => 'blob:fake') as unknown as typeof URL.createObjectURL;
+    URL.revokeObjectURL = vi.fn() as unknown as typeof URL.revokeObjectURL;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('downloads the given text with the given media type under the given filename', async () => {
+    const clicked: HTMLAnchorElement[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      clicked.push(this);
+    });
+    downloadFile('<p>hi</p>', 'text/html;charset=utf-8', 'x.html');
+    expect(clicked).toHaveLength(1);
+    expect(clicked[0].download).toBe('x.html');
+    const blob = vi.mocked(URL.createObjectURL).mock.calls[0][0] as Blob;
+    expect(blob.type).toBe('text/html;charset=utf-8');
+    expect(await blob.text()).toBe('<p>hi</p>');
   });
 });
 

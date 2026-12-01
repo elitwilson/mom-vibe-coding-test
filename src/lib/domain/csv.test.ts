@@ -4,7 +4,9 @@ import {
   IMPORT_MESSAGES,
   checkRowMessage,
   exportStudentCsv,
+  filenameLabel,
   importStudentCsv,
+  localDateStamp,
   studentCsvFilename,
 } from './csv';
 import type { Episode, Student } from './model';
@@ -138,6 +140,20 @@ describe('studentCsvFilename', () => {
 
   it('uses the current date when no time is supplied', () => {
     expect(studentCsvFilename('x')).toMatch(/^Safe-Hands-Log-x-\d{4}-\d{2}-\d{2}\.csv$/);
+  });
+});
+
+describe('filenameLabel', () => {
+  it('turns each run of characters outside letters, digits, underscore and hyphen into one hyphen', () => {
+    expect(filenameLabel('P.L. / Room 4')).toBe('P-L-Room-4');
+    expect(filenameLabel('ok_name-1')).toBe('ok_name-1');
+  });
+});
+
+describe('localDateStamp', () => {
+  it('formats the local date as zero-padded YYYY-MM-DD regardless of the time of day', () => {
+    expect(localDateStamp(new Date(2026, 0, 5, 23, 30))).toBe('2026-01-05');
+    expect(localDateStamp(new Date(2026, 10, 30, 0, 1))).toBe('2026-11-30');
   });
 });
 
