@@ -7,6 +7,7 @@
   import { reportNames, reportView } from '../domain/report-view';
   import { hrefFor } from '../navigation/routes';
   import ReportChart from './report/ReportChart.svelte';
+  import ReportComments from './report/ReportComments.svelte';
   import ReportChartNote from './report/ReportChartNote.svelte';
   import ReportEntries from './report/ReportEntries.svelte';
   import ReportEntriesAppendix from './report/ReportEntriesAppendix.svelte';
@@ -39,6 +40,8 @@
   let edited = $state(false);
   // Resets on every mount and is never stored.
   let includeEntries = $state(false);
+  let includeComments = $state(false);
+  let comments = $state('');
 
   $effect.pre(() => {
     if (edited) return;
@@ -93,7 +96,12 @@
         </div>
         <Button onclick={() => (edited = false)}>Show all dates</Button>
       </div>
-      <ReportPaperControls disabled={view.kind !== 'report'} bind:includeEntries />
+      <ReportPaperControls
+        disabled={view.kind !== 'report'}
+        bind:includeEntries
+        bind:includeComments
+        bind:comments
+      />
     </div>
     {#if view.kind === 'empty-range'}
       <p class="text-base">{view.message}</p>
@@ -119,6 +127,9 @@
             </div>
           {/each}
         </div>
+        {#if includeComments}
+          <ReportComments {comments} />
+        {/if}
         <div data-screen-only><ReportSettingJustBefore rows={content.settingJustBefore} /></div>
         <div data-screen-only><ReportEntries rows={content.entries} /></div>
         {#if includeEntries}

@@ -140,9 +140,7 @@ describe('ReportPaperControls', () => {
       expect(
         checkbox.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
-      expect(
-        field.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
+      expect(field.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     it('keeps the comments checkbox enabled when there is nothing to print', () => {
