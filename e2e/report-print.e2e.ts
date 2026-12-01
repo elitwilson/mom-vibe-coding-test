@@ -5,12 +5,17 @@ import type { Episode, Student } from '../src/lib/domain/model.ts';
 import { JUST_BEFORE_CODES, SETTING_CODES } from '../src/lib/domain/model.ts';
 import { CHART_NOTE, CHART_TITLES, PRINT_TITLE } from '../src/lib/screens/report/report-text.ts';
 import { SCREEN_WIDTHS, checkScreen, expectNoNetwork, openApp } from './support/app.ts';
-import { pageString, printToPdf, type PrintedPdf } from './support/print.ts';
+import { pageString, printToPdf } from './support/print.ts';
+import {
+  expectLetterPages,
+  expectReportPaperProofs,
+  firstPageWith,
+  letters,
+  readingString,
+} from './support/report-paper.ts';
 
 const OUTPUT_DIR = resolve(import.meta.dirname, '../e2e-output');
 const SAMPLE = '#/sample-report';
-const LETTER = { width: 612, height: 792 };
-const MARGIN_PT = 0.52 * 72;
 const HELP_BEFORE = 'If the print window doesn’t open, click Save printable copy.';
 const HELP_UNAVAILABLE = 'Printing is unavailable here. Click Save printable copy.';
 const CHART_TITLE_LIST = Object.values(CHART_TITLES);
@@ -46,85 +51,6 @@ const entriesBox = (page: Page) =>
   page.getByRole('checkbox', { name: 'Include individual entries in print' });
 const entriesDetails = (page: Page) => page.locator('details', { hasText: 'Individual entries' });
 const helpLine = (page: Page) => page.getByRole('status').nth(1);
-
-/** Items of a page in reading order: top to bottom, then left to right within a line. */
-function reading(pdf: PrintedPdf, index: number) {
-  return [...pdf.pageText[index]].sort((a, b) => (Math.abs(a.y - b.y) > 2 ? a.y - b.y : a.x - b.x));
-}
-const readingString = (pdf: PrintedPdf, index: number) =>
-  reading(pdf, index)
-    .map((i) => i.text)
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-function lastLine(pdf: PrintedPdf, index: number): string {
-  const items = reading(pdf, index);
-  const bottom = items[items.length - 1].y;
-  return items
-    .filter((i) => Math.abs(i.y - bottom) <= 2)
-    .map((i) => i.text)
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-// Glyph runs around punctuation (the typographic apostrophe) arrive split and respaced from the PDF,
-// so snippets are compared as letters and digits only.
-const letters = (text: string) => text.replace(/[\s\p{P}\p{Lm}\p{Sk}]+/gu, '');
-const firstPageWith = (pdf: PrintedPdf, text: string) =>
-  Array.from({ length: pdf.pageCount }, (_, i) => i).find((i) =>
-    letters(pageString(pdf, i)).includes(letters(text)),
-  ) ?? -1;
-
-function expectLetterPages(pdf: PrintedPdf) {
-  expect(pdf.pageSizesPt).toHaveLength(pdf.pageCount);
-  for (const size of pdf.pageSizesPt) expect(size).toEqual(LETTER);
-}
-
-function expectMargins(pdf: PrintedPdf) {
-  for (let i = 0; i < pdf.pageCount; i++) {
-    const items = pdf.pageText[i];
-    expect(Math.min(...items.map((t) => t.x)), `page ${i + 1} left margin`).toBeGreaterThanOrEqual(
-      MARGIN_PT - 0.5,
-    );
-    expect(Math.min(...items.map((t) => t.y)), `page ${i + 1} top margin`).toBeGreaterThanOrEqual(
-      MARGIN_PT - 0.5,
-    );
-  }
-  const left = Math.min(...pdf.pageText[0].map((t) => t.x));
-  expect(Math.abs(left - MARGIN_PT)).toBeLessThanOrEqual(3);
-}
-
-async function chartBlocks(page: Page) {
-  return page.$$eval('[data-report-charts] section', (sections) =>
-    sections.map((s) => ({
-      title: s.querySelector('h2')!.textContent!.trim(),
-      paragraphs: Array.from(s.querySelectorAll('p')).map((p) =>
-        p.textContent!.replace(/\s+/g, ' ').trim(),
-      ),
-    })),
-  );
-}
-
-async function expectBreaksHold(page: Page, pdf: PrintedPdf, headings: string[]) {
-  for (const block of await chartBlocks(page)) {
-    const titlePage = firstPageWith(pdf, block.title);
-    expect(titlePage, `${block.title} printed`).toBeGreaterThanOrEqual(0);
-    for (const p of block.paragraphs) {
-      expect(
-        firstPageWith(pdf, p.slice(0, 40)),
-        `${block.title}: start of "${p.slice(0, 20)}"`,
-      ).toBe(titlePage);
-      expect(firstPageWith(pdf, p.slice(-30)), `${block.title}: end of "${p.slice(-20)}"`).toBe(
-        titlePage,
-      );
-    }
-  }
-  for (let i = 0; i < pdf.pageCount - 1; i++) {
-    const line = lastLine(pdf, i);
-    const heading = headings.find((h) => h === line || (line.length > 3 && h.endsWith(line)));
-    expect(heading, `page ${i + 1} ends with a heading`).toBeUndefined();
-  }
-}
 
 test.describe('report paper controls', () => {
   for (const width of SCREEN_WIDTHS) {
@@ -380,25 +306,8 @@ test.describe('report PDF', () => {
     }
 
     const all = Array.from({ length: pdf.pageCount }, (_, i) => pageString(pdf, i)).join(' ');
-    for (const absent of [
-      'What to try next week',
-      'Only you see this',
-      'Recess · Waiting for a turn appeared in',
-      'Setting and what happened just before',
-      'Individual entries',
-      'Episode details',
-      'Print report',
-      'Show all dates',
-    ]) {
-      expect(all, `"${absent}" is not printed`).not.toContain(absent);
-    }
-
-    await expectBreaksHold(page, pdf, [
-      'Pretend student · Summary',
-      'Skills Pretend student is working on',
-      ...CHART_TITLE_LIST,
-    ]);
-    expectMargins(pdf);
+    expect(all).not.toContain('Recess · Waiting for a turn appeared in');
+    await expectReportPaperProofs(pdf, page, { appendix: false, name: 'Pretend student' });
     expectNoNetwork(record);
   });
 
@@ -456,28 +365,9 @@ test.describe('report PDF', () => {
     const pdf = await printToPdf(page, resolve(OUTPUT_DIR, 'report-long.pdf'));
     expectLetterPages(pdf);
 
-    const heading = 'Episode details · Jordan';
-    const headingPage = firstPageWith(pdf, heading);
-    expect(headingPage).toBeGreaterThanOrEqual(0);
-    const appendixPages = pdf.pageCount - headingPage;
-    expect(appendixPages).toBeGreaterThanOrEqual(2);
-    for (let i = headingPage; i < pdf.pageCount; i++) {
-      expect(pageString(pdf, i), `page ${i + 1} header`).toContain('Replacement skill');
-      const dates = pdf.pageText[i].filter((t) => /^[A-Z][a-z]{2} \d{1,2},/.test(t.text));
-      const header = pdf.pageText[i].find((t) => t.text.startsWith('Replacement'))!;
-      expect(dates.length, `page ${i + 1} has rows`).toBeGreaterThan(0);
-      expect(header.y, `page ${i + 1} header above its first row`).toBeLessThan(
-        Math.min(...dates.map((t) => t.y)),
-      );
-    }
-
-    await expectBreaksHold(page, pdf, [
-      'Jordan · Summary',
-      'Skills Jordan is working on',
-      ...CHART_TITLE_LIST,
-      heading,
-    ]);
-    expectMargins(pdf);
+    const headingPage = firstPageWith(pdf, 'Episode details · Jordan');
+    expect(pdf.pageCount - headingPage).toBeGreaterThanOrEqual(2);
+    await expectReportPaperProofs(pdf, page, { appendix: true, name: 'Jordan' });
     expectNoNetwork(record);
   });
 });
