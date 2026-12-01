@@ -83,7 +83,7 @@ A new route needs a `Route` variant, cases in `parseHash` and `hrefFor`, and a b
   | `data-paper-only` | the entries appendix `<section>` (also `data-report-appendix`: new page, may split) | hidden | shown |
   | `data-screen-only` | wrappers around the setting-by-before table and the entries disclosure | shown | hidden |
   | `data-teacher-only` | `TeacherOnly` | shown | hidden |
-  | `data-report-charts` | the charts grid | grid | two columns; setting and before span both |
+  | `data-report-charts` | the charts grid | grid | a two-by-two grid of equal-width chart blocks |
   | `data-chart-track`, `data-chart-bar` | `BarChart` rects | unchanged | track white with black outline; bar accent |
 
   Table rows and chart blocks never split across pages, table headers repeat, and headings stay with their content. The appendix is a separate paper-only copy of the entries table (both use `entryTableRows`), so it prints whether or not the on-screen disclosure is open and never changes that state.

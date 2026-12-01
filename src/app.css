@@ -168,13 +168,10 @@
   [data-report-paper] section > ul {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  /* Day and time side by side; setting and what-happened-before across the full width. */
+  /* A consistent two-by-two grid: day and time, then setting and what happened just before. */
   [data-report-paper] [data-report-charts] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12pt;
-  }
-  [data-report-paper] [data-report-charts] > :nth-child(n + 3) {
-    grid-column: 1 / -1;
+    gap: 8pt;
   }
   [data-report-paper] svg {
     print-color-adjust: exact;

@@ -326,6 +326,34 @@ test.describe('report on paper', () => {
 });
 
 test.describe('report PDF', () => {
+  test('sample report prints on two pages with the four charts in an equal two-by-two grid on the second', async ({
+    page,
+    context,
+  }) => {
+    const record = await openApp(page, context, { width: 1280, hash: SAMPLE });
+    const pdf = await printToPdf(page);
+    expectLetterPages(pdf);
+    expect(pdf.pageCount).toBe(2);
+    expect(letters(pageString(pdf, 0))).toContain(letters('Pretend student · Summary'));
+    for (const title of CHART_TITLE_LIST) {
+      expect(firstPageWith(pdf, title), `${title} is on page 2`).toBe(1);
+    }
+    // Titles of the left column share an x position, as do the right column's.
+    const titleX = (title: string) => pdf.pageText[1].find((t) => t.text === title)!.x;
+    expect(titleX(CHART_TITLES.setting)).toBeCloseTo(titleX(CHART_TITLES.day), 0);
+    expect(titleX(CHART_TITLES.before)).toBeCloseTo(titleX(CHART_TITLES.time), 0);
+    expect(titleX(CHART_TITLES.time)).toBeGreaterThan(titleX(CHART_TITLES.day) + 100);
+
+    await page.setViewportSize({ width: PRINT_VIEWPORT_WIDTH, height: 900 });
+    await page.emulateMedia({ media: 'print' });
+    const widths = await page.$$eval('[data-report-charts] section', (sections) =>
+      sections.map((s) => Math.round(s.getBoundingClientRect().width)),
+    );
+    expect(widths).toHaveLength(4);
+    expect(new Set(widths).size, `chart widths ${widths.join(', ')}`).toBe(1);
+    expectNoNetwork(record);
+  });
+
   test('sample prints the family report without teacher material or the appendix', async ({
     page,
     context,

@@ -34,3 +34,10 @@ Gate order: RED confirmed (playwright non-zero: 9 failed, 5 passed; the passing 
 Scope issues: none
 Coverage gaps: none
 Finding: the spec requires expectNoNetwork in each e2e test. Four tests omit it: "prints black on white with the accent only on chart bars", "saves a greyscale render of the print layout", "does not clip, scale or transform anything in the print root" and "keeps table rows and chart blocks whole under print media". The first three do not capture the openApp record at all.
+
+## Sample prints on two pages with an equal 2x2 chart grid
+
+Verdict: APPROVED
+Gate order: RED confirmed (playwright non-zero: expected 2 pages, received 3; only e2e/report-print.e2e.ts is modified)
+Scope issues: none. This replaces the spec's day/time side by side, setting/before full width arrangement, on the lead's instruction as the coder reports.
+Coverage gaps: none
