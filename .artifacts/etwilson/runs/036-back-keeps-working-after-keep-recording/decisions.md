@@ -1,0 +1,2 @@
+- jsdom reports the hashchange for a typed hash twice (once before and once after the router's index stamp), so the guarded flow ignores a repeat report of a move it is already undoing (`undone` set, cleared when the return trip lands). Real browsers may not do this; the guard is harmless there.
+- `popstate` was not needed: guarded trips only traverse between entries with different routes, hence different hashes.
