@@ -85,8 +85,8 @@ describe('checkContentSecurityPolicy', () => {
     expect(problems[0]).toMatch(/differs from the policy the build injects/);
   });
 
-  it('recognises the meta with single quotes and any attribute casing', () => {
-    const html = `<head><META HTTP-EQUIV='content-security-policy' CONTENT='${CONTENT_SECURITY_POLICY}'></head>`;
+  it('recognises the meta with a single-quoted http-equiv and any attribute casing', () => {
+    const html = `<head><META HTTP-EQUIV='content-security-policy' CONTENT="${CONTENT_SECURITY_POLICY}"></head>`;
     expect(checkContentSecurityPolicy(html)).toEqual([]);
   });
 });
