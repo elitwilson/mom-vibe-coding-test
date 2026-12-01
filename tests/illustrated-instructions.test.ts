@@ -12,7 +12,7 @@ const collapse = (value: string) => value.replace(/\s+/g, ' ').trim();
 const sections = [...doc.querySelectorAll('.illus-page')];
 
 describe('Illustrated Instructions', () => {
-  it('has the six pages in order', () => {
+  it('has the eight pages in order', () => {
     expect(
       sections.map((s) => collapse(s.querySelector('.illus-title')?.textContent ?? '')),
     ).toEqual([
@@ -22,6 +22,8 @@ describe('Illustrated Instructions', () => {
       'Skills',
       'Print a staff recording sheet',
       'Download and restore',
+      "Open a student's report",
+      'Print or save the report',
     ]);
   });
 
@@ -80,8 +82,84 @@ describe('Illustrated Instructions', () => {
       'Choose Hit, Used a skill, or both. Record skill use even when there was no hitting.',
       'Keep the wording in the box or select it and type your own. Choose Save episode description to reuse it.',
       'When you tap Used a skill, choose the main skill the student used during the episode.',
+      "For a formal report, use the student's actual name. The full name appears at the top. Leave both fields blank to use the label you gave the student.",
+      'Use From and Through, or select Show all dates for the whole log.',
+      'Print report opens Print Preview. Save printable copy saves a web page you can reopen in your browser and print later.',
+      'Check the box to type a note. Leave it blank for three lines you can write on after printing.',
+      'In Print Preview, choose your printer for paper, or choose Save to PDF or Print to PDF to save a PDF.',
+      'Want paper or a PDF?',
     ])('includes "%s"', (passage) => {
       expect(text).toContain(passage);
+    });
+  });
+
+  describe('report pages', () => {
+    const open = sections[6];
+    const paper = sections[7];
+    const marksIn = (root: Element | undefined, screen: string) =>
+      [...(root?.querySelectorAll('[data-ui]') ?? [])]
+        .filter((el) => el.closest('[data-screen]')?.getAttribute('data-screen') === screen)
+        .map(
+          (el) =>
+            `${el.getAttribute('data-ui') === 'contains' ? '~' : '='}${collapse(el.textContent ?? '')}`,
+        );
+    const anchorsOf = (section: Element | undefined) =>
+      [...(section?.querySelectorAll('figure.illus .callout') ?? [])].map((c) =>
+        c.getAttribute('data-anchor'),
+      );
+
+    it.each([
+      ['report-open', open, ['title', 'names', 'dates']],
+      ['report-paper', paper, ['save-copy', 'comments', 'entries', 'comments-field', 'help']],
+    ] as const)(
+      'pictures %s with its capture and its callout anchors',
+      (screen, section, anchors) => {
+        const figures = section?.querySelectorAll('figure.illus') ?? [];
+        expect(figures).toHaveLength(1);
+        expect(figures[0].getAttribute('data-screen')).toBe(screen);
+        expect(figures[0].querySelector('img')?.getAttribute('src')).toBe(
+          `screenshots/${screen}.png`,
+        );
+        expect(anchorsOf(section)).toEqual(anchors);
+      },
+    );
+
+    it('marks the labels named in the report-open page on the screens they appear on', () => {
+      expect(marksIn(open, 'report-open')).toEqual(
+        expect.arrayContaining([
+          '~Report for',
+          '~Back to Student A',
+          '=From',
+          '=Through',
+          '=Show all dates',
+        ]),
+      );
+      expect(marksIn(open, 'students-list')).toEqual(
+        expect.arrayContaining(['=Report', '=Restore from a downloaded file']),
+      );
+      expect(marksIn(open, 'student')).toEqual(expect.arrayContaining(['=Report']));
+    });
+
+    it('marks the labels named in the report-paper page on the report screen', () => {
+      expect(marksIn(paper, 'report-paper')).toEqual(
+        expect.arrayContaining([
+          '=Print report',
+          '=Save printable copy',
+          '=Include teacher comments',
+          '=Teacher comments',
+          '=Include individual entries in print',
+          '~Look in Downloads for',
+        ]),
+      );
+    });
+
+    it('never tells the reader to choose a CSV or data file in the report', () => {
+      expect(open).toBeDefined();
+      expect(paper).toBeDefined();
+      const text = collapse(`${open?.textContent} ${paper?.textContent}`);
+      for (const word of ['csv', 'Choose File', 'data file', 'No-Hitting', 'incident']) {
+        expect(text.toLowerCase()).not.toContain(word.toLowerCase());
+      }
     });
   });
 });

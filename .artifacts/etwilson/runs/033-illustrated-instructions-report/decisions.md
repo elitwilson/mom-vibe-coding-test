@@ -1,0 +1,7 @@
+# Decisions: 033-illustrated-instructions-report
+
+- Spec's mark screen `student-page` maps to the built screen `student` (as pages 3-5 use); the Report mark on the student's page is `data-screen="student"`.
+- Extended the `pictured` table in `e2e/guide-screens.e2e.ts` (not in scope_files) with `report-open` and `report-paper`, following the part 1 precedent: it is where the smoke test's expectations live.
+- Assumptions from the spec adopted as written: page titles, added last sentences, "Recorded on another device?" help box, "Episode details table", typed comment text, new callouts.
+- `report-paper` is captured at width 390 (phone figure, right callouts), not 1280 wide. At 1280 the textbox sits directly below the Save printable copy and Include teacher comments controls and above the full-width help line, so every above or below arrow crossed another anchor (release check failed for `comments-field` below and above); four above callouts also did not fit across 7 in. Stacked at 390, horizontal arrows from the right cross nothing. Updated the `pictured` table width to match. Anchors, wording and crop elements unchanged.
+- `report-open` anchors `names` and `dates` point at the Last name field and the Show all dates button (rightmost of each row) instead of First name and Through, so arrows do not cross Last name or Show all dates. The release check only tests anchors, so this was found by eye.

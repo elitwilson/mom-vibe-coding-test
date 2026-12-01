@@ -275,6 +275,58 @@ export const GUIDE_SCREENS = {
       'saved-as': (page) => page.getByRole('status').filter({ hasText: 'Saved as' }),
     },
   },
+  'report-open': {
+    hash: '#/students/student-a/report',
+    width: 1280,
+    students: [STUDENT_A],
+    crop: (page) =>
+      page
+        .getByRole('link', { name: /^Back to/ })
+        .or(page.getByRole('heading', { name: 'Report for Student A' }))
+        .or(page.getByLabel('Last name (optional)'))
+        .or(page.getByRole('button', { name: 'Show all dates' })),
+    anchors: {
+      title: (page) => page.getByRole('heading', { name: 'Report for Student A' }),
+      // The rightmost control in each row, so a callout on the right points across free space.
+      names: (page) => page.getByLabel('Last name (optional)'),
+      dates: (page) => page.getByRole('button', { name: 'Show all dates' }),
+    },
+  },
+  'report-paper': {
+    hash: '#/students/student-a/report',
+    width: 390,
+    students: [STUDENT_A],
+    setup: async (page) => {
+      await page.getByRole('checkbox', { name: 'Include teacher comments' }).check();
+      await page
+        .getByRole('textbox', { name: 'Teacher comments' })
+        .fill('Used words to ask for help at recess twice this week.');
+      await page.getByRole('checkbox', { name: 'Include individual entries in print' }).check();
+      await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: 'Save printable copy' }).click(),
+      ]);
+      await page
+        .getByRole('status')
+        .filter({ hasText: 'Look in Downloads for' })
+        .waitFor({ state: 'visible' });
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    },
+    crop: (page) =>
+      page
+        .getByRole('button', { name: 'Print report' })
+        .or(page.getByRole('textbox', { name: 'Teacher comments' }))
+        .or(page.getByRole('status').filter({ hasText: 'Look in Downloads for' }))
+        .or(page.getByRole('checkbox', { name: 'Include individual entries in print' })),
+    anchors: {
+      'save-copy': (page) => page.getByRole('button', { name: 'Save printable copy' }),
+      comments: (page) => page.getByRole('checkbox', { name: 'Include teacher comments' }),
+      entries: (page) =>
+        page.getByRole('checkbox', { name: 'Include individual entries in print' }),
+      'comments-field': (page) => page.getByRole('textbox', { name: 'Teacher comments' }),
+      help: (page) => page.getByRole('status').filter({ hasText: 'Look in Downloads for' }),
+    },
+  },
 } satisfies Record<string, GuideScreen>;
 
 export type GuideScreenName = keyof typeof GUIDE_SCREENS;

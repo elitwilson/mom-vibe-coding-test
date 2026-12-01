@@ -140,6 +140,16 @@ test.describe('Illustrated Instructions screens', () => {
       width: 1280,
       anchors: ['download', 'delete'],
     },
+    'report-open': {
+      hash: '#/students/student-a/report',
+      width: 1280,
+      anchors: ['title', 'names', 'dates'],
+    },
+    'report-paper': {
+      hash: '#/students/student-a/report',
+      width: 390,
+      anchors: ['save-copy', 'comments', 'entries', 'comments-field', 'help'],
+    },
   };
 
   for (const [name, expected] of Object.entries(pictured)) {
