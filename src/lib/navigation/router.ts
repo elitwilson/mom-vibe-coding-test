@@ -21,6 +21,12 @@ export interface Router {
 
 const HOME: Route = { name: 'home' };
 
+// History entries the router has seen carry { idx } so a refused Back/Forward can be undone by traversal.
+function readIdx(state: unknown): number | null {
+  if (typeof state !== 'object' || state === null || !('idx' in state)) return null;
+  return typeof state.idx === 'number' && Number.isFinite(state.idx) ? state.idx : null;
+}
+
 function sameRoute(a: Route, b: Route): boolean {
   return hrefFor(a) === hrefFor(b);
 }
@@ -30,12 +36,15 @@ export function createRouter(win: RouterWindow = globalThis.window): Router {
   const listeners = new Set<(route: Route) => void>();
   let current: Route = parseHash(win.location.hash) ?? HOME;
   let deciding = false;
+  // A reload keeps the stamped index; any other first sight of the page is entry 0.
+  let currentIdx = readIdx(win.history.state) ?? 0;
 
-  const rewrite = (route: Route) => win.history.replaceState(null, '', hrefFor(route));
+  const rewrite = (route: Route) =>
+    win.history.replaceState({ idx: currentIdx }, '', hrefFor(route));
   const notify = () => listeners.forEach((listener) => listener(current));
 
   // Starting hash: '' and unknown hashes become '#/' without a history entry.
-  if (win.location.hash !== hrefFor(current)) rewrite(current);
+  rewrite(current);
 
   // Marks a decision as pending so overlapping navigation is refused until guards answer.
   async function allowed(to: Route): Promise<boolean> {
@@ -50,13 +59,23 @@ export function createRouter(win: RouterWindow = globalThis.window): Router {
 
   async function onHashChange() {
     const target = parseHash(win.location.hash);
-    if (target && sameRoute(target, current)) return;
+    // An entry the router did not push (link click, typed hash) is stamped as the next one.
+    let arrivalIdx = readIdx(win.history.state);
+    if (arrivalIdx === null) {
+      arrivalIdx = currentIdx + 1;
+      win.history.replaceState({ idx: arrivalIdx }, '', win.location.hash);
+    }
+    if (target && sameRoute(target, current)) {
+      currentIdx = arrivalIdx;
+      return;
+    }
     if (deciding) {
       rewrite(current);
       return;
     }
     const to = target ?? HOME;
     if (guards.size === 0) {
+      currentIdx = arrivalIdx;
       if (!target) rewrite(to);
       current = to;
       notify();
@@ -65,6 +84,7 @@ export function createRouter(win: RouterWindow = globalThis.window): Router {
     // Show where the user still is while guards decide; replaceState fires no hashchange.
     rewrite(current);
     if (await allowed(to)) {
+      currentIdx = arrivalIdx;
       rewrite(to);
       current = to;
       notify();
@@ -90,8 +110,9 @@ export function createRouter(win: RouterWindow = globalThis.window): Router {
         if (!(await allowed(to))) return false;
       }
       if (sameRoute(to, current)) return true;
+      currentIdx += 1;
+      win.history.pushState({ idx: currentIdx }, '', hrefFor(to));
       current = to;
-      win.location.hash = hrefFor(to);
       notify();
       return true;
     },

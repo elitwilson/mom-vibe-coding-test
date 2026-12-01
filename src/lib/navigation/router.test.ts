@@ -165,3 +165,76 @@ describe('leave guards', () => {
     expect(r.current).toEqual(student('abc'));
   });
 });
+
+// -1 means the current entry carries no index, so a missing stamp can never equal a real one.
+const historyIdx = (): number => (window.history.state as { idx: number } | null)?.idx ?? -1;
+
+function traverse(delta: number): Promise<void> {
+  const changed = hashchange();
+  window.history.go(delta);
+  return changed.then(() => new Promise((r) => setTimeout(r, 0)));
+}
+
+describe('history index tracking', () => {
+  it('adopts the index already stamped on the starting entry, as after a reload', () => {
+    window.history.replaceState({ idx: 7 }, '', '#/students/abc');
+    router = createRouter(window);
+    expect(historyIdx()).toBe(7);
+  });
+
+  it('stamps an unstamped starting entry with an index', () => {
+    window.history.replaceState(null, '', '#/students/abc');
+    router = createRouter(window);
+    expect(historyIdx()).toBe(0);
+  });
+
+  it('navigate stamps the new entry with the previous index plus one', async () => {
+    const r = start('#/');
+    const before = historyIdx();
+    expect(before).toBeGreaterThanOrEqual(0);
+    await r.navigate(student('abc'));
+    expect(historyIdx()).toBe(before + 1);
+    expect(window.location.hash).toBe('#/students/abc');
+  });
+
+  it('replace keeps the index of the entry it rewrites', () => {
+    const r = start('#/students/abc');
+    const before = historyIdx();
+    expect(before).toBeGreaterThanOrEqual(0);
+    r.replace({ name: 'home' });
+    expect(historyIdx()).toBe(before);
+  });
+
+  it('a refused navigate changes neither the history length nor its state', async () => {
+    const r = start('#/students/abc');
+    r.registerLeaveGuard(() => false);
+    const length = window.history.length;
+    const state = window.history.state;
+    expect(historyIdx()).toBeGreaterThanOrEqual(0);
+    await r.navigate({ name: 'home' });
+    expect(window.history.length).toBe(length);
+    expect(window.history.state).toEqual(state);
+  });
+
+  it('stamps an entry reached by a typed hash with the next index', async () => {
+    start('#/');
+    const before = historyIdx();
+    expect(before).toBeGreaterThanOrEqual(0);
+    await userGoesTo('#/students/abc');
+    expect(historyIdx()).toBe(before + 1);
+  });
+
+  it('Back after navigate returns to the previous route and notifies once', async () => {
+    const r = start('#/');
+    await r.navigate(student('abc'));
+    const listener = vi.fn();
+    r.subscribe(listener);
+    listener.mockClear();
+
+    await traverse(-1);
+
+    expect(r.current).toEqual({ name: 'home' });
+    expect(window.location.hash).toBe('#/');
+    expect(listener).toHaveBeenCalledExactlyOnceWith({ name: 'home' });
+  });
+});
