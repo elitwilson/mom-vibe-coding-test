@@ -21,3 +21,6 @@ Gate order: N/A — behavior pre-existing (guard committed in previous task)
 Test command run: pnpm test:e2e e2e/unsaved-episode-guard.e2e.ts -> 9 passed, 1 failed; the failing "browser Back button asks first..." test failed 3/3 on rerun (guard dialog not visible after the two consecutive goBack calls, line 90). Contradicts the request's claim that tests pass.
 Scope issues: none
 Coverage gaps: first test checks Hit still checked after Keep recording but not that the phone is still on the outcome step (criterion requires the outcome step showing).
+
+### E2E re-check of fix
+Both findings resolved: Back test split into two single-Back tests, outcome-step assertion present. 33/33 passed with --repeat-each=3.
