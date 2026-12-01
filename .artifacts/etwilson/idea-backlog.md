@@ -9,3 +9,4 @@
 - 2026-12-01 (qa-review, EPIC-006) — One duplicate (ReportScreen 'uses the label everywhere…') and one pointless test (ReportChart all-zero no-throw). See .artifacts/etwilson/runs/019-report-figures-and-chart-text/qa-review.md.
 - 2026-12-01 (qa-review, EPIC-007) — One duplicate filename test, an assertion-free greyscale e2e (it only saves an artifact), a doubled expectNoNetwork call, a doubled status assertion. See .artifacts/etwilson/runs/025-print-the-report/qa-review.md.
 - 2026-12-01 (qa-review, EPIC-008) — One duplicate in scripts/illustration-layout.test.ts (nested-anchor case repeats valid-geometry); Teacher Guide footer e2e overlaps the release-run footer check (kept deliberately: the e2e suite runs without the release). See .artifacts/etwilson/runs/028-guide-pipeline/qa-review.md.
+- 2026-12-01 (lead, PDF review) — Illustrated Instructions page 3: the "What was happening?" arrow tip lands beside "Outcome" on the step indicator rather than on "Setting".

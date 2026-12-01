@@ -32,13 +32,4 @@ What gets favored when choices conflict.
 ## Now
 Committed. Work has started, or it is the next thing to start.
 
-### Nothing missing
-- **Problem:** A rebuild that reorganizes the app can silently drop a behavior, a rule, or a piece of wording, and nobody has checked the result against the original.
-- **Outcome:** Every behavior of the original is accounted for in the rebuilt app — present where the design brief puts it, or changed for a recorded reason — and the vision's success measures can each be observed.
-- **Objective:** O1
-- **Notes:** Comes last; depends on all other themes.
-- **Links:** EPIC-009
-
-## Next
-Intended. Understood well enough to shape; no work yet.
-
+_Nothing remains. Every theme in this period shipped; see lead-report.md._
