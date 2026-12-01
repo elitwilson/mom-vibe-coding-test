@@ -47,7 +47,7 @@ Make sure the inventory and the success measures describe the app that actually 
 
 ## Dependencies
 
-- **Depends on:** STR-033, STR-034, STR-035, STR-036, STR-037, any fix stories drafted from STR-033's Missing section, and EPIC-008, because the release build includes the guides
+- **Depends on:** STR-033, STR-034, STR-035, STR-036, STR-037, STR-039 (fixes from STR-033's Missing section), any further fix stories drafted from STR-033's Missing section, and EPIC-008, because the release build includes the guides
 - **Blocks:** none
 
 ---
