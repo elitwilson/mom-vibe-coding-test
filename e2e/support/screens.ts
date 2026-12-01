@@ -244,6 +244,16 @@ export const GUIDE_SCREENS = {
       await page.getByRole('link', { name: 'Done recording' }).waitFor({ state: 'visible' });
     },
   },
+  // Teacher Guide: the report with the teacher comments box showing.
+  'report-comments': {
+    hash: '#/students/student-a/report',
+    width: 1280,
+    students: [STUDENT_A],
+    setup: async (page) => {
+      await page.getByRole('checkbox', { name: 'Include teacher comments' }).check();
+      await page.getByRole('textbox', { name: 'Teacher comments' }).waitFor();
+    },
+  },
   'student-downloaded': {
     hash: '#/students/student-a',
     width: 1280,
