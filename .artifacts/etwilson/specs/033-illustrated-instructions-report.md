@@ -1,7 +1,8 @@
 ---
 number: 033
 story: STR-032
-status: ready
+status: complete
+completed: 2026-11-30
 created: 2026-11-30
 base_branch: main
 depends_on: [STR-031, STR-024, STR-025, STR-026]
