@@ -2,7 +2,7 @@
 id: STR-027
 title: Guide pipeline and release
 epic: EPIC-008
-status: open
+status: specced
 priority: high
 created: 2026-12-01
 ---
