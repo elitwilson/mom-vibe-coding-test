@@ -32,13 +32,6 @@ What gets favored when choices conflict.
 ## Now
 Committed. Work has started, or it is the next thing to start.
 
-### Recording in seconds
-- **Problem:** A teacher supervising students has seconds to capture an episode — for the right student, with the skills that student is working on — and an entry made later or made wrong has to be correctable.
-- **Outcome:** A teacher records an episode for a chosen student on a phone in a few taps without scrolling, sees that student's saved episodes, and can back-date, edit, or discard an entry without losing or mixing up anyone's records.
-- **Objective:** O1, O6
-- **Notes:** Depends on A place for everything.
-- **Links:** EPIC-004
-
 ### Recording without the app
 - **Problem:** The adult with the student at recess or lunch is often not the teacher and does not have the app, so what they see goes unrecorded.
 - **Outcome:** A teacher hands covering staff a one-page paper sheet for a specific student, carrying the same choices as the app and the team's own description of what counts as one episode, and enters what comes back.
