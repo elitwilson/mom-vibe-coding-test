@@ -1,5 +1,7 @@
 # What the original apps did, and where it is now
 
+**Verified against the release build** of commit `06545f0a9a4743585db2a7180255717c1aa440e6` on 2026-11-30: `pnpm release`, `pnpm type-check`, `pnpm lint`, `pnpm test` and `pnpm test:e2e` all passed, and the end-to-end tests ran against the same `Safe-Hands-Log.html` that is in the release folder.
+
 This document checks the rebuilt Safe Hands Log against the two original apps, `No-Hitting-Log.html` (the recording app) and `No-Hitting-Report.html` (the report). Every behavior, wording group, rule, and control in the originals gets one row and one verdict.
 
 **What the verdicts mean**
