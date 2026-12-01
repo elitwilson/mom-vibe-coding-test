@@ -4,6 +4,7 @@ import {
   MAX_EPISODE_DESCRIPTION_LENGTH,
   MAX_SHEET_SETTING_LENGTH,
   episodeDescriptionOrDefault,
+  staffSheetHeaderLine,
 } from './staff-sheet';
 
 describe('episodeDescriptionOrDefault', () => {
@@ -28,5 +29,21 @@ describe('staff sheet field limits', () => {
   it('allows 650 characters of description and 60 of setting', () => {
     expect(MAX_EPISODE_DESCRIPTION_LENGTH).toBe(650);
     expect(MAX_SHEET_SETTING_LENGTH).toBe(60);
+  });
+});
+
+describe('staffSheetHeaderLine', () => {
+  it('shows the label and a date blank when the setting is empty', () => {
+    expect(staffSheetHeaderLine('Student A', '')).toBe('Student A  |  Date ____________');
+  });
+
+  it('omits the setting when it is only whitespace', () => {
+    expect(staffSheetHeaderLine('Student A', '   ')).toBe('Student A  |  Date ____________');
+  });
+
+  it('appends the trimmed setting after the date blank', () => {
+    expect(staffSheetHeaderLine('Student A', '  Recess ')).toBe(
+      'Student A  |  Date ____________  |  Setting or activity Recess',
+    );
   });
 });
