@@ -84,6 +84,22 @@ describe('exportStudentCsv file format', () => {
     );
   });
 
+  it('writes the weekday that each episode date falls on in the Day column', () => {
+    const text = exportStudentCsv(
+      student({
+        episodes: [
+          episode({ id: 'e1', localDateTime: '2026-11-29T09:05' }),
+          episode({ id: 'e2', localDateTime: '2026-12-02T09:05' }),
+          episode({ id: 'e3', localDateTime: '2026-12-05T09:05' }),
+        ],
+      }),
+    );
+    const [, sunday, wednesday, saturday] = lines(text);
+    expect(sunday).toContain('"2026-11-29","Sunday","09:05"');
+    expect(wednesday).toContain('"2026-12-02","Wednesday","09:05"');
+    expect(saturday).toContain('"2026-12-05","Saturday","09:05"');
+  });
+
   it('writes a student with no episodes as one row with every episode column empty', () => {
     const text = exportStudentCsv(student({ episodes: [] }));
     const rows = lines(text);
