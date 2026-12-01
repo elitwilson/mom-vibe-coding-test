@@ -2,7 +2,7 @@
 id: STR-034
 title: Recovery journey and family-report proxy
 epic: EPIC-009
-status: open
+status: specced
 priority: high
 created: 2026-12-01
 ---
