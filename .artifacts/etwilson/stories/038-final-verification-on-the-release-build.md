@@ -2,7 +2,7 @@
 id: STR-038
 title: Final verification on the release build
 epic: EPIC-009
-status: open
+status: specced
 priority: medium
 created: 2026-12-01
 ---
