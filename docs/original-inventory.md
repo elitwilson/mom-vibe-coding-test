@@ -39,9 +39,9 @@ Rows are grouped by topic. Where a row describes a wording group, it lists the s
 | Skill dialog: "Which skill did the student use?" listing this student's skills, with Cancel | present | `src/lib/screens/SkillDialog.svelte` | |
 | Clear skill in the dialog, shown only while a skill is chosen | present | `src/lib/screens/SkillDialog.svelte` | |
 | Time fills in on the first tap of a setting or a just-before choice (not on Hit or a skill); until then the line says "Time fills in on your first tap" | present | `src/lib/domain/episode-draft.ts` (`chooseSetting`, `chooseJustBefore`), `src/lib/screens/RecordTimeLine.svelte` | |
-| The stamped time is shown as, for example, "Fri, Nov 20, 10:41 AM" | changed-for-a-recorded-reason | `src/lib/domain/student-summary.ts` (`formatLocalDateTime`) | lead decisions: `2026-12-01 — epic drafting, "A report a family can act on"` (dates and times are shown with the app's own localized formatter, which prints the date and time without the weekday). |
+| The stamped time is shown as, for example, "Fri, Nov 20, 10:41 AM" | present | `src/lib/domain/student-summary.ts` (`formatLocalDateTime`: short weekday, short month, day, year, time) | The year is also shown. |
 | Change time opens a date and time field and becomes Done; Done closes it | present | `src/lib/screens/RecordTimeLine.svelte` | |
-| The time can be set to the second (the field and the stored time carry seconds) | missing | | The rebuild keeps and shows time to the minute only; seconds cannot be entered or stored. |
+| The time can be set to the second (the field and the stored time carry seconds) | changed-for-a-recorded-reason | `src/lib/screens/RecordTimeLine.svelte` | lead decisions: `2026-12-01 — inventory findings (EPIC-009 audit)`. Time is kept and shown to the minute only. |
 | Save stays disabled until a setting, a just-before choice, a time, and Hit or a skill are all given | present | `src/lib/domain/episode-draft.ts` (`isDraftComplete`), `src/lib/screens/RecordScreen.svelte` | |
 | Saving shows "Saved for X · setting · just before · outcome · date", clears the form, and stays on the page | present | `src/lib/domain/episode-text.ts` (`episodeResultMessage`), `src/lib/screens/RecordScreen.svelte` | |
 | When the browser cannot save: "Added for this session. Download the log before closing. · …" | present | `src/lib/domain/episode-text.ts` (`episodeResultMessage`) | |
@@ -54,9 +54,9 @@ Rows are grouped by topic. Where a row describes a wording group, it lists the s
 | Behavior | Verdict | In the rebuild | Reason |
 | --- | --- | --- | --- |
 | The "Student log" section: a summary "X log (n)" over a list of entries, each "setting · just before · outcome" with its date, newest entry first by the order entered | changed-for-a-recorded-reason | `src/lib/screens/StudentScreen.svelte` (episodes table), `src/lib/domain/episode-order.ts` | lead decisions: `2026-11-30 — epic drafting, "Recording in seconds"` (sorted by episode time, newest first) and design brief: `Student — one student's page` |
-| The entry list's dates show the weekday, for example "Fri, Nov 20, 10:41 AM" | changed-for-a-recorded-reason | `src/lib/screens/StudentScreen.svelte` | lead decisions: `2026-12-01 — epic drafting, "A report a family can act on"` (localized dates; see the time row above) |
+| The entry list's dates show the weekday, for example "Fri, Nov 20, 10:41 AM" | present | `src/lib/domain/student-summary.ts` (`formatLocalDateTime`), `src/lib/screens/StudentScreen.svelte` | The same formatter dates the Record screen's time line, the Students list, the delete-episode dialog and the saved message. |
 | An Edit button on every entry fills the form with that entry's answers, skill, and time | present | `src/lib/screens/StudentScreen.svelte` (Edit link), `src/lib/screens/RecordScreen.svelte` (`episode`), `src/lib/domain/episode-draft.ts` (`draftFromEpisode`) | |
-| Edit opens the time field straight away with the cursor in it | missing | | The edit screen opens with the time field closed; the teacher must press Change time first. |
+| Edit opens the time field straight away with the cursor in it | present | `src/lib/screens/RecordScreen.svelte` (`timeEditing`), `src/lib/screens/RecordTimeLine.svelte` | One deliberate difference: the field opens, but focus stays on the page heading (the app's navigation focus rule) instead of the original's `timeInput.focus()`. Change time still moves focus into the field. |
 | Saving an edit replaces that entry in its place and keeps the same entry | present | `src/lib/domain/student-log.ts` (`updateEpisode`) | |
 | After saving an edit the page stays put with "Changes saved for X · …" | changed-for-a-recorded-reason | `src/lib/screens/RecordScreen.svelte` (`save`, `leave`) | lead decisions: `2026-11-30 — epic drafting, "Recording in seconds"` (after an edit, return to the Student page with a notice) |
 | Saving an edit when the browser cannot save: "Changes kept for this session. Download the log before closing. · …" | present | `src/lib/domain/episode-text.ts` (`episodeResultMessage`) | |
@@ -119,13 +119,13 @@ Rows are grouped by topic. Where a row describes a wording group, it lists the s
 | If a save fails the entry is kept for this session and the next save tries again | present | `src/lib/domain/student-log.ts` (`commit`) | |
 | Where entries are stored, and in what format | changed-for-a-recorded-reason | `src/lib/domain/storage.ts` | The vision requires no compatibility with the original's stored data. lead decisions: `2026-11-30 — epic drafting, "Records that survive"`. |
 | "Download <code> log for Excel (.csv)" button, switched off while the student has no entries | changed-for-a-recorded-reason | `src/lib/screens/StudentScreen.svelte`, `src/lib/screens/StudentsScreen.svelte`, `src/lib/domain/csv.ts` (`exportStudentCsv`) | lead decisions: `2026-11-30 — epic drafting, "Records that survive"` (a student with no episodes is still downloadable). The button's label drops the student's name because the page already names them (design brief: `Words`). |
-| The note under the button: "The download includes recorded episodes and any teaching skills you've saved for this student." | missing | | The rebuild shows no note saying what the download contains. After a download it only says where the file went. |
+| The note under the button: "The download includes recorded episodes and any teaching skills you've saved for this student." | present | `src/lib/browser/download.ts` (`DOWNLOAD_CONTENTS_NOTE`), `src/lib/screens/StudentScreen.svelte`, `src/lib/screens/DeleteStudentDialog.svelte`, `src/lib/screens/StudentsScreen.svelte` | The wording also names the episode description from the staff recording sheet, which the rebuild's download includes. On the Students list the note follows the "Saved as ..." message. |
 | File is UTF-8 with a byte-order mark, rows end with CRLF, every cell is quoted, quotes inside a cell are doubled | present | `src/lib/domain/csv.ts` (`exportStudentCsv`, `csvCell`) | |
 | A cell that starts with optional spaces and then =, +, @ or - gets an apostrophe in front so a spreadsheet does not run it | present | `src/lib/domain/csv.ts` (`csvCell`) | |
 | The apostrophe guard also covers cells that start with apostrophes, so reading the file back gives the exact original text | changed-for-a-recorded-reason | `src/lib/domain/csv.ts` (`csvCell`, `undoFormulaGuard`) | lead decisions: `2026-11-30 — epic drafting, "Records that survive"` (fix the original's formula-prefix round-trip loss) |
 | Columns: Date, Day, Time, Setting, What happened just before, Hit, Replacement skill, Student code, Teaching skills (a list of skills in one cell) | changed-for-a-recorded-reason | `src/lib/domain/csv.ts` (`CSV_COLUMNS`) | lead decisions: `2026-11-30 — epic drafting, "Records that survive"` ("Student code" becomes "Student label", then Skill 1 to 4, the episode description, and machine ids; the original left out the description and sometimes the skills) |
 | Day is the full weekday name; Hit is Yes or No; Setting and just-before use the app's wording | present | `src/lib/domain/csv.ts` (`weekdayName`, `exportStudentCsv`) | |
-| Time column written as hours, minutes, and seconds | missing | | Time is written to the minute only (see the time row under Recording an episode). |
+| Time column written as hours, minutes, and seconds | changed-for-a-recorded-reason | `src/lib/domain/csv.ts` (`exportStudentCsv`) | lead decisions: `2026-12-01 — inventory findings (EPIC-009 audit)`. Time is written to the minute only. |
 | File name "No-Hitting-Log-<code>-<date>.csv" | changed-for-a-recorded-reason | `src/lib/domain/csv.ts` (`studentCsvFilename`) | design brief: `Words` ("Safe Hands Log" in filenames; the "No-Hitting" names are retired) and lead decisions: `2026-11-30 — epic drafting, "The one file"` |
 | The download is a temporary link, nothing is sent anywhere | present | `src/lib/browser/download.ts` (`downloadFile`) | |
 
@@ -232,7 +232,7 @@ Rows are grouped by topic. Where a row describes a wording group, it lists the s
 | Behavior | Verdict | In the rebuild | Reason |
 | --- | --- | --- | --- |
 | Print report button, with the help "If the print window doesn't open, click Save printable copy." and, if printing fails, "Printing is unavailable here. Click Save printable copy." | present | `src/lib/screens/report/ReportPaperControls.svelte`, `src/lib/screens/report/report-text.ts` | |
-| The print help line disappears when the report is redrawn (a date or name changes) | missing | | The rebuild leaves the last print or save help showing after the teacher changes the dates or names. |
+| The print help line disappears when the report is redrawn (a date or name changes) | present | `src/lib/screens/ReportScreen.svelte` (`printHelp`), `src/lib/screens/report/ReportPaperControls.svelte` (`help`) | Cleared by typing in a name, changing a date, or Show all dates; the print checkboxes and comments field leave it. |
 | Printed report: title "Safe Hands Log · Student report", letter paper, without the controls, the finding, or "What to try next week" | present | `src/lib/screens/ReportScreen.svelte`, `src/app.css` (`@page report`) | |
 | "Include teacher comments" checkbox opens a "Teacher comments" box with the placeholder "Type comments to share with the family" and moves the cursor into it | present | `src/lib/screens/report/ReportPaperControls.svelte` | |
 | Teacher comments section: heading, three ruled lines when blank, the typed text (line breaks kept) in place of the lines; shown on paper only | changed-for-a-recorded-reason | `src/lib/screens/report/ReportComments.svelte` | lead decisions: `2026-12-01 — epic drafting, "The report on paper"` (comments preview in place on screen) |
@@ -248,7 +248,7 @@ Rows are grouped by topic. Where a row describes a wording group, it lists the s
 
 The vision lists six measures of success. Four can be checked by a program; two need a person. Where a program cannot judge, the nearest automatic stand-in is named.
 
-1. **Everything a teacher could do in the original is still possible.** Needs a human. Nearest stand-in: this inventory. The tables above are the evidence; it cannot be marked observed while rows are missing.
+1. **Everything a teacher could do in the original is still possible.** Observed: the tables above account for every behavior of the original, and none is missing (the two seconds items are changed for a recorded reason).
 2. **A teacher can record on a phone in a few taps without scrolling.** Observed, by `e2e/record-episode.e2e.ts`.
 3. **A first-time teacher can save a first episode from the Quick Start alone.** Observed, by `e2e/quick-start-walkthrough.e2e.ts`.
 4. **A teacher can recover students from downloaded CSV files after losing browser data.** Observed by the lost-data recovery journey end-to-end test (being added; filename confirmed in final verification).
@@ -261,10 +261,4 @@ The idea-backlog entry about the page header not lining up with the content colu
 
 ## Missing
 
-Five things the original did are not in the rebuild, and no reason was recorded:
-
-1. The recording time cannot be set to the second; the rebuild keeps minutes only.
-2. The time written in the download's Time column has no seconds, for the same reason.
-3. Pressing Edit on an entry does not open the time field with the cursor in it.
-4. The line under the download button that says what the download contains is not shown.
-5. The report's print and save help line stays on screen after the dates or names change.
+Nothing is missing. The original's recorded-time seconds and the download's Time-column seconds are the two differences that were dropped on purpose; both are marked changed-for-a-recorded-reason above, and the reason is in lead decisions: `2026-12-01 — inventory findings (EPIC-009 audit)`.
