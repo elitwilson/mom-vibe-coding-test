@@ -92,7 +92,7 @@ test.describe('layout at 1280px', () => {
 });
 
 test.describe('layout at 390px', () => {
-  test('a long student label wraps above a full-width Record action, then Report and More on one line', async ({
+  test('a long student label wraps above its episode facts, then a full-width Record action, then Report and More on one line', async ({
     page,
     context,
   }) => {
@@ -104,9 +104,17 @@ test.describe('layout at 390px', () => {
     const report = await box(page.getByRole('link', { name: `Report for ${longLabel}` }));
     const more = await box(page.getByRole('button', { name: `More actions for ${longLabel}` }));
     const card = await box(page.getByRole('listitem'));
+    const count = await box(page.getByText('0 episodes'));
+    const last = await box(page.getByText('No episodes yet'));
     const innerWidth = link.width;
 
-    expect(record.y, 'Record sits below the label').toBeGreaterThanOrEqual(link.y + link.height);
+    for (const [name, fact] of [
+      ['episode count', count],
+      ['last episode', last],
+    ] as const) {
+      expect(fact.y, `${name} sits below the label`).toBeGreaterThanOrEqual(link.y + link.height);
+      expect(fact.y + fact.height, `${name} sits above Record`).toBeLessThanOrEqual(record.y + 1);
+    }
     expect(record.width, 'Record spans the row').toBeGreaterThanOrEqual(innerWidth - 1);
     expect(report.y, 'Report sits below Record').toBeGreaterThanOrEqual(record.y + record.height);
     expect(Math.abs(more.y - report.y), 'Report and More share a line').toBeLessThanOrEqual(1);

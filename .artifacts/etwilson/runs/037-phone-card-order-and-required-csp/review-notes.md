@@ -4,3 +4,6 @@ Verdict: APPROVED. Gate order: RED confirmed (7 failed / 33 passed, non-zero). O
 
 ## Loud cspPlugin anchor
 Verdict: APPROVED. Gate order: RED confirmed (1 failed, 1 passed as regression guard; exit 1). Touched build/single-file.test.ts (new) and vitest.config.ts (declared include change, spec-mandated). No production edits. Coverage complete.
+
+## Phone card order
+Verdict: APPROVED. Gate order: RED confirmed (component: 1 failed/5 passed; e2e layout: 1 failed "episode count sits above Record"). Only the two declared test files touched; no production edits. Coverage complete.

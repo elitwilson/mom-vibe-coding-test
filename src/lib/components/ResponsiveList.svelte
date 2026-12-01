@@ -57,12 +57,9 @@
   {:else}
     <ul aria-label={caption} class="flex flex-col gap-3">
       {#each items as item (key(item))}
-        <li class="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4">
-          <div class="flex min-w-0 flex-col gap-3">
-            <div class="min-w-0 break-words text-lg font-semibold">
-              {@render primary(item)}
-            </div>
-            <div class="flex flex-wrap gap-2">{@render actions(item)}</div>
+        <li class="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
+          <div class="min-w-0 break-words text-lg font-semibold">
+            {@render primary(item)}
           </div>
           <dl class="flex flex-col gap-1 text-base">
             {#each columns as column (column.header)}
@@ -72,6 +69,7 @@
               </div>
             {/each}
           </dl>
+          <div class="flex flex-wrap gap-2">{@render actions(item)}</div>
         </li>
       {/each}
     </ul>
