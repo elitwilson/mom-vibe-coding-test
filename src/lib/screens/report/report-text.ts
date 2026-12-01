@@ -47,3 +47,7 @@ export const PRINT_HELP_UNAVAILABLE = 'Printing is unavailable here. Click Save 
 export function appendixHeading(name: string): string {
   return `Episode details · ${name}`;
 }
+
+export const INCLUDE_COMMENTS_LABEL = 'Include teacher comments';
+export const COMMENTS_TITLE = 'Teacher comments';
+export const COMMENTS_PLACEHOLDER = 'Type comments to share with the family';

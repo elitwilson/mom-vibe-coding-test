@@ -14,6 +14,7 @@
     maxlength,
     autocomplete,
     inputmode,
+    placeholder,
     id: idProp,
     ...rest
   }: {
@@ -29,6 +30,7 @@
     maxlength?: number;
     autocomplete?: HTMLInputAttributes['autocomplete'];
     inputmode?: HTMLInputAttributes['inputmode'];
+    placeholder?: string;
     id?: string;
   } & Omit<HTMLInputAttributes, 'value' | 'type' | 'id' | 'name'> = $props();
 
@@ -53,6 +55,7 @@
       {rows}
       {autocomplete}
       {inputmode}
+      {placeholder}
       class={inputClasses}
       aria-describedby={describedBy}
       aria-invalid={error ? 'true' : undefined}
@@ -66,6 +69,7 @@
       {maxlength}
       {autocomplete}
       {inputmode}
+      {placeholder}
       class={inputClasses}
       aria-describedby={describedBy}
       aria-invalid={error ? 'true' : undefined}
