@@ -21,7 +21,7 @@ function episode(
     localDateTime,
   };
 }
-const plain = (s: string) => s.replace(/[  ]/g, ' ');
+const plain = (s: string) => s.replace(/[\u202f\u00a0]/g, ' ');
 
 describe('summaryCounts', () => {
   it('counts logged episodes and each outcome in label order', () => {

@@ -19,7 +19,7 @@ function episode(localDateTime: string): Episode {
     localDateTime,
   };
 }
-const plain = (s: string) => s.replace(/[  ]/g, ' ');
+const plain = (s: string) => s.replace(/[\u202f\u00a0]/g, ' ');
 const dates = (list: Episode[]) => list.map((e) => e.localDateTime.slice(0, 10));
 
 describe('episodesInRange', () => {
