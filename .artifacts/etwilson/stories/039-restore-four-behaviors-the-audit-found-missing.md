@@ -22,7 +22,7 @@ The behavior inventory (`docs/original-inventory.md`) found things the original 
   - Delete-student dialog: a fixed line by its Download log for Excel button, shown only when that button shows (the student has episodes).
   - Students list row More menu: the note is added to the status message after a download, following the "Saved as …" text. A menu item cannot carry a help line.
 - **The report's print/save help line clears when the report is redrawn.** It clears when First name or Last name changes, when From or Through changes, or when Show all dates is pressed. This matches the original's `render()` triggers.
-- **Episode dates show the weekday again**, in the original's order: short weekday, short month, day, then hour:minute. The year is kept, because the current formatter shows it. Example: "Mon, Nov 28, 2026, 10:15 AM". At minimum this covers the Student page episode table and the Record screen's time line.
+- **Episode dates show the weekday again**, in the original's order: short weekday, short month, day, then hour:minute. The year is kept, because the current formatter shows it. Example: "Mon, Nov 28, 2026, 10:15 AM". It is made in the shared formatter, so every episode date outside the report shows it: the Student page episode table, the Record screen's time line, the Students list last-episode line, the delete-episode dialog, and the save message.
 - The inventory's rows for these four behaviors are updated to "present", each with its source location. The weekday rows are currently marked "changed-for-a-recorded-reason". The Missing section is updated to match.
 
 ### Out
@@ -44,7 +44,7 @@ The behavior inventory (`docs/original-inventory.md`) found things the original 
 - [ ] After downloading from a Students list row's More menu, the status message contains the "Saved as …" text followed by the download note.
 - [ ] After Print or Save printable copy shows a help line, changing First name, Last name, From or Through, or pressing Show all dates, clears it.
 - [ ] Toggling either print checkbox leaves the help line showing.
-- [ ] Episode dates on the Student page table, including each row's Edit button accessible name, and on the Record screen's time line read with the short weekday first, e.g. "Mon, Nov 28, 2026, 10:15 AM" in en-US.
+- [ ] Episode dates on the Student page table, including each row's Edit button accessible name, and on the Record screen's time line, the Students list last-episode line, the delete-episode dialog summary, and the save message read with the short weekday first, e.g. "Mon, Nov 28, 2026, 10:15 AM" in en-US.
 - [ ] No report date or time changes.
 - [ ] Each of the four behaviors is checked by a component or e2e test.
 - [ ] `docs/original-inventory.md` marks all four behaviors "present" with source locations, and its Missing section lists only the seconds items. Those two stay as changed-for-a-recorded-reason with the lead-decisions pointer, or are listed as such.
@@ -60,7 +60,7 @@ The behavior inventory (`docs/original-inventory.md`) found things the original 
 - **More-menu placement:** adding the note to the post-download status was the lead's choice over a fixed line on the Students list.
 - **Help-line triggers match the original exactly.** In `reference/No-Hitting-Report.html`, `render()` hides `#print-help`. It runs on name `input`, From/Through `change`, and Show all dates. The print checkboxes don't call it.
 - **Weekday:** the inventory marked these rows "changed" on a stretched reading of the report's localized-date decision. The lead ruled that the behavior closest to the original wins outside the report. The original's format was `{weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}`. The rebuild keeps the year and stays locale-driven and time-zone-safe. Keep the UTC construction in `formatLocalDateTime`.
-- **Recommended implementation for the weekday: change the shared formatter.** `formatLocalDateTime` (`src/lib/domain/student-summary.ts`) also feeds the Students list last-episode line, the delete-episode dialog's summary, and the Record screen's save message, through `episodeSummary` and `episodeResultMessage`. The original used one date format for every episode date. Changing the shared formatter keeps the app to one format and is the expected route. The report does not use this formatter.
+- **Decided (lead): the weekday goes in the shared formatter, giving one date format app-wide outside the report.** `formatLocalDateTime` (`src/lib/domain/student-summary.ts`) also feeds the Students list last-episode line, the delete-episode dialog's summary, and the Record screen's save message, through `episodeSummary` and `episodeResultMessage`. The original used one date format for every episode date. The report does not use this formatter.
 
 ---
 
