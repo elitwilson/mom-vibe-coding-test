@@ -5,7 +5,7 @@
   import ResponsiveList from '../components/ResponsiveList.svelte';
   import StorageStatus from '../components/StorageStatus.svelte';
   import type { MenuItem } from '../components/types';
-  import { downloadStudentLog, savedAsMessage } from '../browser/download';
+  import { DOWNLOAD_CONTENTS_NOTE, downloadStudentLog, savedAsMessage } from '../browser/download';
   import { studentDeletedMessage } from '../domain/delete-student-messages';
   import type { Student } from '../domain/model';
   import {
@@ -58,7 +58,7 @@
       {
         label: 'Download log for Excel (.csv)',
         onselect: () => {
-          status = savedAsMessage(downloadStudentLog(student));
+          status = `${savedAsMessage(downloadStudentLog(student))} ${DOWNLOAD_CONTENTS_NOTE}`;
         },
       },
       {

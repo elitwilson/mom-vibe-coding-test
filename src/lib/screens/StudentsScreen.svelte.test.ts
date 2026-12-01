@@ -11,6 +11,9 @@ import { setViewportWide } from '../components/testing/match-media';
 import type { Episode, Student } from '../domain/model';
 import { downloadStudentLog, savedAsMessage } from '../browser/download';
 
+const DOWNLOAD_NOTE =
+  "The download includes recorded episodes, the teaching skills you've saved for this student, and the episode description from their staff recording sheet.";
+
 vi.mock('../browser/download', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../browser/download')>()),
   downloadStudentLog: vi.fn(() => 'Safe-Hands-Log-Ben-2026-11-30.csv'),
@@ -225,7 +228,9 @@ describe('StudentsScreen', () => {
     ]);
     await fireEvent.click(screen.getByRole('menuitem', { name: 'Download log for Excel (.csv)' }));
     expect(downloadStudentLog).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }));
-    expect(statusTexts()).toContain(savedAsMessage('Safe-Hands-Log-Ben-2026-11-30.csv'));
+    expect(statusTexts()).toContain(
+      `${savedAsMessage('Safe-Hands-Log-Ben-2026-11-30.csv')} ${DOWNLOAD_NOTE}`,
+    );
   });
 
   it('offers the download for a student with no episodes', async () => {

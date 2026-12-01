@@ -22,6 +22,9 @@ export function downloadStudentLog(student: Student, now: Date = new Date()): st
   return filename;
 }
 
+export const DOWNLOAD_CONTENTS_NOTE =
+  "The download includes recorded episodes, the teaching skills you've saved for this student, and the episode description from their staff recording sheet.";
+
 export function savedAsMessage(filename: string): string {
   return `Saved as ${filename}. Your browser usually puts downloads in your Downloads folder.`;
 }

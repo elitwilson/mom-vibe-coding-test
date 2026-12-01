@@ -24,6 +24,9 @@ const sam: Student = {
 };
 const empty: Student = { ...sam, id: 'zed', label: 'Zed Z', episodes: [] };
 
+const NOTE =
+  "The download includes recorded episodes, the teaching skills you've saved for this student, and the episode description from their staff recording sheet.";
+
 const SAVED = (name: string) =>
   `Saved as ${name}. Your browser usually puts downloads in your Downloads folder.`;
 
@@ -49,6 +52,7 @@ test.describe('downloading a log', () => {
     expect(got.name).toBe(studentCsvFilename('Sam'));
     expect(got.text).toBe(exportStudentCsv(sam));
     await expect(page.getByText(SAVED(got.name))).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: SAVED(got.name) })).toContainText(NOTE);
     expectNoNetwork(record);
   });
 

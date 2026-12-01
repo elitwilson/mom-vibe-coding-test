@@ -9,7 +9,7 @@
   import { JUST_BEFORE_LABELS, SETTING_LABELS, type Episode, type Student } from '../domain/model';
   import { hrefFor } from '../navigation/routes';
   import type { Router } from '../navigation/router';
-  import { downloadStudentLog, savedAsMessage } from '../browser/download';
+  import { DOWNLOAD_CONTENTS_NOTE, downloadStudentLog, savedAsMessage } from '../browser/download';
   import { studentDeletedMessage } from '../domain/delete-student-messages';
   import type { Notices } from './notice.svelte';
   import DeleteStudentDialog from './DeleteStudentDialog.svelte';
@@ -82,6 +82,7 @@
         Delete student
       </Button>
     </div>
+    <p class="text-sm text-ink-muted">{DOWNLOAD_CONTENTS_NOTE}</p>
     <p role="status">{status}</p>
     <DeleteStudentDialog bind:open={deleteOpen} {log} {student} ondeleted={onStudentDeleted} />
   {/snippet}

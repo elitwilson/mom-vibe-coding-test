@@ -1,12 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { tick } from 'svelte';
-import { render, screen, fireEvent } from '@testing-library/svelte';
+import { render, screen, fireEvent, cleanup } from '@testing-library/svelte';
 import DeleteStudentDialog from './DeleteStudentDialog.svelte';
 import { StudentLog } from '../domain/student-log';
 import { createLogStorage } from '../domain/storage';
 import { MemoryStore } from '../domain/testing/memory-store';
 import type { Episode, Student } from '../domain/model';
 import { downloadStudentLog, savedAsMessage } from '../browser/download';
+
+const DOWNLOAD_NOTE =
+  "The download includes recorded episodes, the teaching skills you've saved for this student, and the episode description from their staff recording sheet.";
 
 vi.mock('../browser/download', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../browser/download')>()),
@@ -85,6 +88,16 @@ describe('DeleteStudentDialog', () => {
         'This permanently removes Student A and 0 saved entries from Safe Hands Log. Any copies you already downloaded will stay on your device.',
       ),
     ).toBeInTheDocument();
+  });
+
+  it('says what the CSV download contains only when the download is offered', async () => {
+    const withEntries = setup(2);
+    await openDialog(withEntries.log, withEntries.student);
+    expect(screen.getByText(DOWNLOAD_NOTE)).toBeInTheDocument();
+    cleanup();
+    const none = setup(0);
+    await openDialog(none.log, none.student);
+    expect(screen.queryByText(DOWNLOAD_NOTE)).toBeNull();
   });
 
   it('closes with nothing changed when Cancel is clicked', async () => {
