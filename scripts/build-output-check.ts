@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
+import { CONTENT_SECURITY_POLICY } from '../build/single-file.ts';
 
 export const BUILT_FILE_NAME = 'Safe-Hands-Log.html';
 
@@ -48,6 +49,27 @@ export function checkOutputFiles(relativePaths: string[]): string[] {
   return errors;
 }
 
+// A policy meta only governs what follows it, so only one before the first script counts. That
+// also excludes the printable copy's HTML template, which is inlined into the bundle's script.
+export function checkContentSecurityPolicy(html: string): string[] {
+  const firstScript = html.search(/<script/i);
+  const head = firstScript === -1 ? html : html.slice(0, firstScript);
+  const tag = [...head.matchAll(/<meta\b[^>]*>/gi)]
+    .map((m) => m[0])
+    .find((t) => /\bhttp-equiv\s*=\s*(["']?)content-security-policy\1/i.test(t));
+  if (tag === undefined) {
+    return [
+      `Missing Content-Security-Policy meta in ${BUILT_FILE_NAME} (it must appear in the head before any script)`,
+    ];
+  }
+  const found = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tag);
+  const value = found ? (found[1] ?? found[2]) : undefined;
+  if (value === CONTENT_SECURITY_POLICY) return [];
+  return [
+    `Content-Security-Policy in ${BUILT_FILE_NAME} differs from the policy the build injects. Found: ${(value ?? '(no content attribute)').trim().slice(0, MAX_MATCH_LENGTH)}`,
+  ];
+}
+
 function listFiles(dir: string, prefix = ''): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory()
@@ -72,6 +94,7 @@ export function buildOutputCheck(): Plugin {
       const problems = checkOutputFiles(files);
       if (files.includes(BUILT_FILE_NAME)) {
         const html = readFileSync(join(outDir, BUILT_FILE_NAME), 'utf8');
+        problems.push(...checkContentSecurityPolicy(html));
         for (const ref of findExternalReferences(html)) {
           problems.push(`External load (${ref.kind}) in ${BUILT_FILE_NAME}: ${ref.match}`);
         }
