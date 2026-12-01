@@ -1,5 +1,7 @@
 # What the original apps did, and where it is now
 
+**Verified against the release build** of commit `06545f0a9a4743585db2a7180255717c1aa440e6` on 2026-11-30: `pnpm release`, `pnpm type-check`, `pnpm lint`, `pnpm test` and `pnpm test:e2e` all passed, and the end-to-end tests ran against the same `Safe-Hands-Log.html` that is in the release folder.
+
 This document checks the rebuilt Safe Hands Log against the two original apps, `No-Hitting-Log.html` (the recording app) and `No-Hitting-Report.html` (the report). Every behavior, wording group, rule, and control in the originals gets one row and one verdict.
 
 **What the verdicts mean**
@@ -248,11 +250,11 @@ Rows are grouped by topic. Where a row describes a wording group, it lists the s
 
 The vision lists six measures of success. Four can be checked by a program; two need a person. Where a program cannot judge, the nearest automatic stand-in is named.
 
-1. **Everything a teacher could do in the original is still possible.** Observed: the tables above account for every behavior of the original, and none is missing (the two seconds items are changed for a recorded reason).
-2. **A teacher can record on a phone in a few taps without scrolling.** Observed, by `e2e/record-episode.e2e.ts`.
-3. **A first-time teacher can save a first episode from the Quick Start alone.** Observed, by `e2e/quick-start-walkthrough.e2e.ts`.
-4. **A teacher can recover students from downloaded CSV files after losing browser data.** Observed by the lost-data recovery journey end-to-end test (being added; filename confirmed in final verification).
-5. **A family member can say what skill the student is working on and where it has been used.** Needs a human. Nearest stand-in: the family-report PDF text check (being added; filename confirmed in final verification).
+1. **Everything a teacher could do in the original is still possible.** Observed, by `scripts/inventory-check.test.ts` ("the shipped inventory resolves against the repository"): the tables above account for every behavior of the original, every location they cite exists, and none is missing (the two seconds items are changed for a recorded reason).
+2. **A teacher can record on a phone in a few taps without scrolling.** Observed, by `e2e/record-episode.e2e.ts` ("each step fits the viewport without scrolling", "a hit takes four taps", "a skill takes five taps").
+3. **A first-time teacher can save a first episode from the Quick Start alone.** Observed, by `e2e/quick-start-walkthrough.e2e.ts` ("following the guide marks from an empty browser reaches Student A report").
+4. **A teacher can recover students from downloaded CSV files after losing browser data.** Observed, by `e2e/recovery-journey.e2e.ts` ("restores every student from their downloaded logs after browser data is lost").
+5. **A family member can say what skill the student is working on and where it has been used.** Needs a human. Nearest stand-in: `e2e/report-print.e2e.ts` ("family report PDF names each skill and where and when it was recorded").
 6. **The original's author finds nothing missing.** Needs a human. Nearest stand-in: this inventory.
 
 ## Already done
