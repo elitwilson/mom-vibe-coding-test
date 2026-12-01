@@ -26,6 +26,10 @@ describe('parseHash', () => {
     });
   });
 
+  it('decodes a URI-encoded student id on the report route', () => {
+    expect(parseHash('#/students/a%2Fb/report')).toEqual({ name: 'report', studentId: 'a/b' });
+  });
+
   it('decodes URI-encoded student and episode ids on the episode route', () => {
     expect(parseHash('#/students/a%2Fb/episodes/e%2F1')).toEqual({
       name: 'episode',
@@ -71,6 +75,10 @@ describe('hrefFor', () => {
 
   it('writes the staff sheet address with an encoded id', () => {
     expect(hrefFor({ name: 'staff-sheet', studentId: 'a/b' })).toBe('#/students/a%2Fb/staff-sheet');
+  });
+
+  it('writes the report address with an encoded id', () => {
+    expect(hrefFor({ name: 'report', studentId: 'a/b' })).toBe('#/students/a%2Fb/report');
   });
 
   it('writes the episode address with both ids encoded', () => {
