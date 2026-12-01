@@ -34,6 +34,52 @@ export const GUIDE_SCREENS = {
   student: { hash: '#/students/student-a', width: 1280, students: [STUDENT_A] },
   record: { hash: '#/students/student-a/record', width: 390, height: 664, students: [STUDENT_A] },
   report: { hash: '#/students/student-a/report', width: 1280, students: [STUDENT_A] },
+  skills: { hash: '#/students/student-a/skills', width: 1280, students: [STUDENT_A] },
+  'record-computer': {
+    hash: '#/students/student-a/record',
+    width: 1280,
+    students: [STUDENT_A],
+    setup: async (page) => {
+      await page
+        .getByRole('group', { name: 'What was happening?' })
+        .getByRole('radio')
+        .first()
+        .check();
+      await page.getByRole('button', { name: 'Change time' }).waitFor({ state: 'visible' });
+    },
+  },
+  'record-saved': {
+    hash: '#/students/student-a/record',
+    width: 1280,
+    students: [STUDENT_A],
+    setup: async (page) => {
+      await page
+        .getByRole('group', { name: 'What was happening?' })
+        .getByRole('radio')
+        .first()
+        .check();
+      await page
+        .getByRole('group', { name: 'What happened just before?' })
+        .getByRole('radio')
+        .first()
+        .check();
+      await page.getByRole('checkbox', { name: 'Hit' }).check();
+      await page.getByRole('button', { name: 'Save episode' }).click();
+      await page.getByRole('link', { name: 'Done recording' }).waitFor({ state: 'visible' });
+    },
+  },
+  'student-downloaded': {
+    hash: '#/students/student-a',
+    width: 1280,
+    students: [STUDENT_A],
+    setup: async (page) => {
+      await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: 'Download log for Excel (.csv)' }).click(),
+      ]);
+      await page.getByRole('status').filter({ hasText: 'Saved as' }).waitFor({ state: 'visible' });
+    },
+  },
 } satisfies Record<string, GuideScreen>;
 
 export type GuideScreenName = keyof typeof GUIDE_SCREENS;
