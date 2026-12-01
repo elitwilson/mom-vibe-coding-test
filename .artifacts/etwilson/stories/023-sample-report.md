@@ -2,7 +2,7 @@
 id: STR-023
 title: Sample report
 epic: EPIC-006
-status: open
+status: specced
 priority: medium
 created: 2026-12-01
 ---
