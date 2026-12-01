@@ -6,7 +6,15 @@ import ts from 'typescript-eslint';
 
 export default ts.config(
   {
-    ignores: ['dist/', 'reference/', '.artifacts/', '.serena/', 'docs/', 'node_modules/'],
+    ignores: [
+      'dist/',
+      'reference/',
+      '.artifacts/',
+      '.serena/',
+      'docs/',
+      'node_modules/',
+      '.claude/',
+    ],
   },
   js.configs.recommended,
   ...ts.configs.recommended,

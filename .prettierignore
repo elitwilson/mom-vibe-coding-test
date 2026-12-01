@@ -5,3 +5,4 @@ docs/
 .serena/
 *.md
 pnpm-lock.yaml
+.claude/
