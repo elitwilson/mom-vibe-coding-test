@@ -243,3 +243,28 @@ Rows are grouped by topic. Where a row describes a wording group, it lists the s
 | The copy is called "No-Hitting-Printable-Report.html" | changed-for-a-recorded-reason | `src/lib/domain/printable-report.ts` (`printableReportFilename`) | lead decisions: `2026-12-01 — epic drafting, "The report on paper"` (the filename includes the label and the date) |
 | The copy leaves out the finding, "What to try next week", the setting table, the comments section unless comments were included, and the entries unless included | present | `src/lib/browser/printable-copy.ts` (`printableReportHtml`) | |
 | The copy opens with the line "To print, press Ctrl+P on Windows or Command+P on a Mac." and the title "Safe Hands Log · Printable report" | present | `src/lib/domain/printable-report.ts` (`PRINTABLE_HINT`, `PRINTABLE_TITLE`) | |
+
+## Success measures
+
+The vision lists six measures of success. Four can be checked by a program; two need a person. Where a program cannot judge, the nearest automatic stand-in is named.
+
+1. **Everything a teacher could do in the original is still possible.** Needs a human. Nearest stand-in: this inventory. The tables above are the evidence; it cannot be marked observed while rows are missing.
+2. **A teacher can record on a phone in a few taps without scrolling.** Observed, by `e2e/record-episode.e2e.ts`.
+3. **A first-time teacher can save a first episode from the Quick Start alone.** Observed, by `e2e/quick-start-walkthrough.e2e.ts`.
+4. **A teacher can recover students from downloaded CSV files after losing browser data.** Observed by the lost-data recovery journey end-to-end test (being added; filename confirmed in final verification).
+5. **A family member can say what skill the student is working on and where it has been used.** Needs a human. Nearest stand-in: the family-report PDF text check (being added; filename confirmed in final verification).
+6. **The original's author finds nothing missing.** Needs a human. Nearest stand-in: this inventory.
+
+## Already done
+
+The idea-backlog entry about the page header not lining up with the content column and the storage statement sitting above the first message was fixed by commit `aebd8ee` ("align header with content column and place storage statement after primary content").
+
+## Missing
+
+Five things the original did are not in the rebuild, and no reason was recorded:
+
+1. The recording time cannot be set to the second; the rebuild keeps minutes only.
+2. The time written in the download's Time column has no seconds, for the same reason.
+3. Pressing Edit on an entry does not open the time field with the cursor in it.
+4. The line under the download button that says what the download contains is not shown.
+5. The report's print and save help line stays on screen after the dates or names change.
