@@ -81,7 +81,9 @@ export function findingAndSuggestion(episodes: readonly Episode[]): FindingAndSu
   );
   if (first.justBefore !== 'U' && attempted.length) {
     const top = attempted[0][1].length;
-    const names = attempted.filter(([, uses]) => uses.length === top).map(([skill]) => quoted(skill));
+    const names = attempted
+      .filter(([, uses]) => uses.length === top)
+      .map(([skill]) => quoted(skill));
     return {
       finding: `${summary} The student also tried ${names.length === 1 ? names[0] : formatEnglishList(names)} during episodes that included hitting.`,
       suggestion: `Practice ${names.length === 1 ? names[0] : 'one of the skills listed above'} briefly ${practiceTime}. Give a short reminder when that situation comes up, and tell the student what you noticed when they try the skill. Keep recording skill attempts and any hitting.`,

@@ -3,7 +3,14 @@ import type { Episode, SettingCode } from './model';
 import { SKILLS_TABLE_HEADERS, skillsSection } from './report-skills';
 
 function episode(localDateTime: string, setting: SettingCode, hit: boolean, skill = ''): Episode {
-  return { id: `${localDateTime}-${setting}-${skill}`, setting, justBefore: 'U', hit, skill, localDateTime };
+  return {
+    id: `${localDateTime}-${setting}-${skill}`,
+    setting,
+    justBefore: 'U',
+    hit,
+    skill,
+    localDateTime,
+  };
 }
 
 const PRACTICE =
@@ -44,14 +51,26 @@ describe('skillsSection observed skill use', () => {
       'Sam',
     );
     expect(result.rows).toEqual([
-      { skill: 'Ask for help', whereAndWhen: 'Recess, 9–10 a.m.', usedWithoutHitting: 2, hitAndAlsoTried: 1 },
-      { skill: 'Walk away', whereAndWhen: 'Lunch, Noon–1 p.m.', usedWithoutHitting: 1, hitAndAlsoTried: 0 },
+      {
+        skill: 'Ask for help',
+        whereAndWhen: 'Recess, 9–10 a.m.',
+        usedWithoutHitting: 2,
+        hitAndAlsoTried: 1,
+      },
+      {
+        skill: 'Walk away',
+        whereAndWhen: 'Lunch, Noon–1 p.m.',
+        usedWithoutHitting: 1,
+        hitAndAlsoTried: 0,
+      },
     ]);
     expect(result.effort).toBe(
       'Sam used a skill without hitting in 3 episodes. Sam also tried a skill in 1 episode where hitting occurred.',
     );
     expect(result.practice).toBe(PRACTICE);
-    expect(result.noAttempts).toBe('No attempts to use “Ask for a break” were recorded during the dates shown.');
+    expect(result.noAttempts).toBe(
+      'No attempts to use “Ask for a break” were recorded during the dates shown.',
+    );
   });
 
   it('drops "also" from the effort when skills were only tried during hitting', () => {
@@ -67,7 +86,11 @@ describe('skillsSection observed skill use', () => {
   });
 
   it('uses the singular episode count when one episode had a skill without hitting', () => {
-    const result = skillsSection([episode('2026-11-16T09:05', 'recess', false, 'Ask for help')], THREE, 'Sam');
+    const result = skillsSection(
+      [episode('2026-11-16T09:05', 'recess', false, 'Ask for help')],
+      THREE,
+      'Sam',
+    );
     expect(result.effort).toBe('Sam used a skill without hitting in 1 episode.');
   });
 });
@@ -90,7 +113,11 @@ describe('skillsSection with no observed skill use', () => {
 
 describe('skillsSection no-attempts text', () => {
   it('lists two unobserved skills without a serial comma', () => {
-    const result = skillsSection([episode('2026-11-16T09:05', 'recess', false, 'Ask for help')], THREE, 'Sam');
+    const result = skillsSection(
+      [episode('2026-11-16T09:05', 'recess', false, 'Ask for help')],
+      THREE,
+      'Sam',
+    );
     expect(result.noAttempts).toBe(
       'No attempts to use “Walk away” and “Ask for a break” were recorded during the dates shown.',
     );
@@ -127,7 +154,12 @@ describe('skillsSection no-attempts text', () => {
     expect(result.heading).toBe('Skill Sam is working on');
     expect(result.teaching).toBe('Ask an adult for help');
     expect(result.rows).toEqual([
-      { skill: 'Ask for help', whereAndWhen: 'Recess, 9–10 a.m.', usedWithoutHitting: 1, hitAndAlsoTried: 0 },
+      {
+        skill: 'Ask for help',
+        whereAndWhen: 'Recess, 9–10 a.m.',
+        usedWithoutHitting: 1,
+        hitAndAlsoTried: 0,
+      },
     ]);
     expect(result.noAttempts).toBe(
       'No attempts to use “Ask an adult for help” were recorded during the dates shown.',

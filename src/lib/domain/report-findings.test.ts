@@ -9,7 +9,14 @@ function episode(
   hit: boolean,
   skill = '',
 ): Episode {
-  return { id: `${localDateTime}-${setting}-${justBefore}-${skill}`, setting, justBefore, hit, skill, localDateTime };
+  return {
+    id: `${localDateTime}-${setting}-${justBefore}-${skill}`,
+    setting,
+    justBefore,
+    hit,
+    skill,
+    localDateTime,
+  };
 }
 
 const NO_HIT_SUGGESTION =
@@ -84,9 +91,11 @@ describe('findingAndSuggestion for a recurring situation with successes', () => 
       episode('2026-11-18T09:40', 'recess', 'W', false, 'Ask for help'),
       episode('2026-11-19T09:40', 'recess', 'W', false, 'Ask for help'),
     ]);
-    expect(result.finding.endsWith(
-      '“Ask for help” was recorded without hitting in 2 episode(s) in that same situation.',
-    )).toBe(true);
+    expect(
+      result.finding.endsWith(
+        '“Ask for help” was recorded without hitting in 2 episode(s) in that same situation.',
+      ),
+    ).toBe(true);
   });
 
   it('lists tied success skills in appearance order with a short follow-up', () => {
@@ -158,9 +167,11 @@ describe('findingAndSuggestion for skills attempted during hitting', () => {
       episode('2026-11-17T09:05', 'recess', 'O', true, 'Ask for help'),
       episode('2026-11-18T09:05', 'recess', 'O', true),
     ]);
-    expect(result.finding.endsWith(
-      'The student also tried “Walk away” and “Ask for help” during episodes that included hitting.',
-    )).toBe(true);
+    expect(
+      result.finding.endsWith(
+        'The student also tried “Walk away” and “Ask for help” during episodes that included hitting.',
+      ),
+    ).toBe(true);
     expect(result.suggestion).toBe(
       'Practice one of the skills listed above briefly before the next recess. Give a short reminder when that situation comes up, and tell the student what you noticed when they try the skill. Keep recording skill attempts and any hitting.',
     );

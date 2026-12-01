@@ -1,5 +1,8 @@
 /** Groups in first-appearance order of key; each group keeps input order. */
-export function groupInOrder<T>(items: readonly T[], key: (item: T) => string): Array<[string, T[]]> {
+export function groupInOrder<T>(
+  items: readonly T[],
+  key: (item: T) => string,
+): Array<[string, T[]]> {
   const groups = new Map<string, T[]>();
   for (const item of items) {
     const k = key(item);
