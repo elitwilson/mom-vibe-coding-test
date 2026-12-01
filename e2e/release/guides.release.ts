@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
@@ -10,7 +10,7 @@ import {
 } from '../../scripts/release-check.ts';
 import { ANCHORS_FILE, type CapturedScreens } from '../../scripts/illustration-layout.ts';
 import { expectNoNetwork } from '../support/app.ts';
-import { captureScreen } from '../support/illustrations.ts';
+import { captureScreen, layOutIllustrations } from '../support/illustrations.ts';
 import { printToPdf } from '../support/print.ts';
 import { GUIDE_SCREENS, openGuideScreen, type GuideScreen } from '../support/screens.ts';
 
@@ -58,9 +58,24 @@ test('prints every guide to a letter PDF', async ({ browser }) => {
         [],
       );
 
+      const illustrated = (await page.locator('figure.illus').count()) > 0;
+      if (illustrated) {
+        const anchors = JSON.parse(
+          readFileSync(join(ROOT, ANCHORS_FILE), 'utf8'),
+        ) as CapturedScreens;
+        const layoutProblems = await layOutIllustrations(page, anchors);
+        expect(layoutProblems, `${guide.source}: ${layoutProblems.join('\n')}`).toEqual([]);
+      }
+
       const printed = await printToPdf(page, join(RELEASE_FOLDER, guide.pdf), {
         printBackground: true,
       });
+      const sections = await page.locator('.illus-page').count();
+      if (sections > 0) {
+        expect(printed.pageCount, `${guide.source} has ${sections} illustrated pages`).toBe(
+          sections,
+        );
+      }
       const problems = pdfProblems(guide.pdf, printed, { exactPageCount: guide.exactPageCount });
       expect(problems, problems.join('\n')).toEqual([]);
     } finally {

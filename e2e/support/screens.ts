@@ -77,19 +77,6 @@ export const GUIDE_SCREENS = {
       'more-menu': (page) => page.getByRole('menu'),
     },
   },
-  'student-page': {
-    hash: '#/students/student-a',
-    width: 1280,
-    students: [STUDENT_A],
-    crop: (page) => page.locator('main'),
-    anchors: {
-      record: (page) => page.getByRole('link', { name: 'Record an episode' }),
-      report: (page) => page.getByRole('link', { name: 'Report', exact: true }),
-      skills: (page) => page.getByRole('link', { name: 'Skills' }),
-      episodes: (page) => page.getByRole('table', { name: 'Episodes' }),
-      edit: (page) => page.getByRole('link', { name: /^Edit episode from / }).first(),
-    },
-  },
   'record-just-before': {
     ...RECORD_PHONE,
     setup: chooseSetting,
@@ -164,27 +151,6 @@ export const GUIDE_SCREENS = {
       print: (page) => page.getByRole('button', { name: 'Print staff sheet' }),
     },
   },
-  'student-download': {
-    hash: '#/students/student-a',
-    width: 1280,
-    students: [STUDENT_A],
-    setup: async (page) => {
-      await Promise.all([
-        page.waitForEvent('download'),
-        page.getByRole('button', { name: 'Download log for Excel (.csv)' }).click(),
-      ]);
-      await page.getByRole('status').filter({ hasText: 'Saved as' }).waitFor({ state: 'visible' });
-    },
-    crop: (page) =>
-      page
-        .getByRole('link', { name: 'Skills' })
-        .or(page.getByRole('button', { name: 'Delete student' }))
-        .or(page.getByRole('status').filter({ hasText: 'Saved as' })),
-    anchors: {
-      download: (page) => page.getByRole('button', { name: 'Download log for Excel (.csv)' }),
-      'saved-as': (page) => page.getByRole('status').filter({ hasText: 'Saved as' }),
-    },
-  },
   'delete-student-dialog': {
     hash: '#/students/student-a',
     width: 1280,
@@ -203,14 +169,28 @@ export const GUIDE_SCREENS = {
     },
   },
   students: { hash: '#/', width: 1280, students: [STUDENT_A] },
-  student: { hash: '#/students/student-a', width: 1280, students: [STUDENT_A] },
+  student: {
+    hash: '#/students/student-a',
+    width: 1280,
+    students: [STUDENT_A],
+    crop: (page) => page.locator('main'),
+    anchors: {
+      record: (page) => page.getByRole('link', { name: 'Record an episode' }),
+      report: (page) => page.getByRole('link', { name: 'Report', exact: true }),
+      skills: (page) => page.getByRole('link', { name: 'Skills' }),
+      episodes: (page) => page.getByRole('table', { name: 'Episodes' }),
+      edit: (page) => page.getByRole('link', { name: /^Edit episode from / }).first(),
+    },
+  },
   record: { hash: '#/students/student-a/record', width: 390, height: 664, students: [STUDENT_A] },
   report: { hash: '#/students/student-a/report', width: 1280, students: [STUDENT_A] },
   skills: {
     hash: '#/students/student-a/skills',
     width: 1280,
     students: [STUDENT_A],
-    crop: (page) => page.getByText(/^Enter one to four skills/).or(page.locator('main form')),
+    // The form alone: the paragraph above it spans the full page width, which would make the
+    // picture too wide to print readably beside callouts.
+    crop: (page) => page.locator('main form'),
     anchors: {
       'skill-1': (page) => page.getByLabel('Skill 1'),
       'skill-3': (page) => page.getByLabel('Skill 3'),
@@ -260,6 +240,15 @@ export const GUIDE_SCREENS = {
         page.getByRole('button', { name: 'Download log for Excel (.csv)' }).click(),
       ]);
       await page.getByRole('status').filter({ hasText: 'Saved as' }).waitFor({ state: 'visible' });
+    },
+    crop: (page) =>
+      page
+        .getByRole('link', { name: 'Skills' })
+        .or(page.getByRole('button', { name: 'Delete student' }))
+        .or(page.getByRole('status').filter({ hasText: 'Saved as' })),
+    anchors: {
+      download: (page) => page.getByRole('button', { name: 'Download log for Excel (.csv)' }),
+      'saved-as': (page) => page.getByRole('status').filter({ hasText: 'Saved as' }),
     },
   },
 } satisfies Record<string, GuideScreen>;

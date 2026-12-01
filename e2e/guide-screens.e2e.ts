@@ -1,8 +1,17 @@
-import { test, expect, type Locator, type Page } from '@playwright/test';
+import {
+  test,
+  expect,
+  type Browser,
+  type Locator,
+  type Page,
+  type TestInfo,
+} from '@playwright/test';
 import { expectNoNetwork } from './support/app.ts';
-import { readFileSync } from 'node:fs';
-import { boxWithin, type Box } from '../scripts/illustration-layout.ts';
-import { captureScreen, cropRect } from './support/illustrations.ts';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { boxWithin, type Box, type CapturedScreens } from '../scripts/illustration-layout.ts';
+import { captureScreen, cropRect, layOutIllustrations } from './support/illustrations.ts';
 import { GUIDE_SCREENS, openGuideScreen, type GuideScreen } from './support/screens.ts';
 
 async function pageBox(page: Page, locator: Locator): Promise<Box> {
@@ -77,7 +86,7 @@ test.describe('Illustrated Instructions screens', () => {
       width: 1280,
       anchors: ['add-student', 'restore', 'student-link', 'row-buttons', 'more-menu'],
     },
-    'student-page': {
+    student: {
       hash: '#/students/student-a',
       width: 1280,
       anchors: ['record', 'report', 'skills', 'episodes', 'edit'],
@@ -116,7 +125,7 @@ test.describe('Illustrated Instructions screens', () => {
       width: 1280,
       anchors: ['description', 'setting', 'print'],
     },
-    'student-download': {
+    'student-downloaded': {
       hash: '#/students/student-a',
       width: 1280,
       anchors: ['download', 'saved-as'],
@@ -162,7 +171,7 @@ test.describe('screen capture', () => {
   test('crops to the union of every element the crop locator matches, padded and kept on the page', async ({
     browser,
   }) => {
-    const screen: GuideScreen = GUIDE_SCREENS.skills;
+    const screen: GuideScreen = GUIDE_SCREENS['students-list'];
     const { context, page } = await openGuideScreen(browser, screen);
     try {
       const locator = screen.crop!(page);
@@ -221,6 +230,175 @@ test.describe('screen capture', () => {
       const captured = await captureScreen(page, screen, testInfo.outputPath('students.png'));
       expect(captured.anchors).toEqual({});
       expect(captured.width).toBeGreaterThan(0);
+    } finally {
+      await context.close();
+    }
+  });
+});
+
+test.describe('illustration layout', () => {
+  const TITLE = 'Skills';
+  const GUIDE_CSS = resolve(import.meta.dirname, '../guides/guide.css');
+
+  interface FixtureOptions {
+    figureAttrs?: string;
+    screen?: string;
+    imgSrc?: string;
+    callouts?: { anchor: string; side: string }[];
+    helpBoxes?: number;
+    captured?: 'skills' | 'none';
+  }
+
+  /** Writes a one-page guide next to a real capture of the skills screen, opens it and runs the layout. */
+  async function layOutFixture(browser: Browser, testInfo: TestInfo, options: FixtureOptions = {}) {
+    const dir = testInfo.outputPath('guide');
+    mkdirSync(join(dir, 'screenshots'), { recursive: true });
+    copyFileSync(GUIDE_CSS, join(dir, 'guide.css'));
+    const screen: GuideScreen = GUIDE_SCREENS.skills;
+    const shot = await openGuideScreen(browser, screen);
+    let captured: CapturedScreens = {};
+    try {
+      const record = await captureScreen(shot.page, screen, join(dir, 'screenshots/skills.png'));
+      if (options.captured !== 'none') captured = { skills: record };
+    } finally {
+      await shot.context.close();
+    }
+    const callouts = options.callouts ?? [
+      { anchor: 'skill-1', side: 'right' },
+      { anchor: 'save', side: 'right' },
+    ];
+    const help = Array.from(
+      { length: options.helpBoxes ?? 1 },
+      () => '<aside class="illus-help"><h3>Help</h3><p>Some help text for the family.</p></aside>',
+    ).join('');
+    writeFileSync(
+      join(dir, 'index.html'),
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="guide.css"></head><body>
+<h1 class="visually-hidden">Fixture</h1>
+<section class="illus-page" data-screen="skills">
+<p class="illus-kicker">Safe Hands Log</p><h2 class="illus-title">${TITLE}</h2><p class="illus-intro">An intro.</p>
+<figure class="illus ${options.figureAttrs ?? ''}" data-screen="${options.screen ?? 'skills'}">
+<img src="${options.imgSrc ?? 'screenshots/skills.png'}" alt="" />
+${callouts
+  .map(
+    (c) =>
+      `<div class="callout" data-anchor="${c.anchor}" data-side="${c.side}"><h3 class="callout-title">Title</h3><p>Words that explain the element.</p></div>`,
+  )
+  .join('\n')}
+</figure>${help}
+<p class="illus-footnote">Footnote.</p></section></body></html>`,
+    );
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(pathToFileURL(join(dir, 'index.html')).href, { waitUntil: 'load' });
+    const problems = await layOutIllustrations(page, captured);
+    return { context, page, problems, captured };
+  }
+
+  test('lays out a valid figure with an arrow ending inside each element it explains', async ({
+    browser,
+  }, testInfo) => {
+    const { context, page, problems, captured } = await layOutFixture(browser, testInfo);
+    try {
+      expect(problems).toEqual([]);
+      const measured = await page.evaluate(() => {
+        const rect = (el: Element) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, top: r.top, width: r.width, height: r.height };
+        };
+        const svgs = [...document.querySelectorAll('figure.illus svg.illus-connectors')];
+        const svg = svgs[0];
+        const origin = svg ? rect(svg) : { left: 0, top: 0, width: 0, height: 0 };
+        return {
+          svgCount: svgs.length,
+          ariaHidden: svg?.getAttribute('aria-hidden'),
+          image: rect(document.querySelector('figure.illus img')!),
+          figure: rect(document.querySelector('figure.illus')!),
+          callouts: [...document.querySelectorAll('.callout')].map(rect),
+          tips: [...(svg?.querySelectorAll('line') ?? [])].map((line) => ({
+            x: origin.left + Number(line.getAttribute('x1')),
+            y: origin.top + Number(line.getAttribute('y1')),
+          })),
+        };
+      });
+      expect(measured.svgCount).toBe(1);
+      expect(measured.ariaHidden).toBe('true');
+      expect(measured.tips).toHaveLength(2);
+      measured.callouts.forEach((callout, i) => {
+        expect(boxWithin(measured.figure, callout, 1), `callout ${i} is in its figure`).toBe(true);
+        expect(callout.left, `callout ${i} clears the image`).toBeGreaterThanOrEqual(
+          measured.image.left + measured.image.width - 1,
+        );
+      });
+      ['skill-1', 'save'].forEach((name, i) => {
+        const f = captured.skills.anchors[name];
+        const { image, tips } = measured;
+        const anchor = {
+          left: image.left + f.left * image.width,
+          top: image.top + f.top * image.height,
+          width: (f.right - f.left) * image.width,
+          height: (f.bottom - f.top) * image.height,
+        };
+        const tip = { left: tips[i].x, top: tips[i].y, width: 0, height: 0 };
+        expect(boxWithin(anchor, tip, 2), `arrow ${name} ends on its element`).toBe(true);
+      });
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('can be run again without duplicating the arrows', async ({ browser }, testInfo) => {
+    const { context, page, problems, captured } = await layOutFixture(browser, testInfo);
+    try {
+      expect(problems).toEqual([]);
+      expect(await layOutIllustrations(page, captured)).toEqual([]);
+      expect(await page.locator('svg.illus-connectors').count()).toBe(1);
+      expect(await page.locator('svg.illus-connectors line').count()).toBe(2);
+    } finally {
+      await context.close();
+    }
+  });
+
+  const failures: [string, FixtureOptions, string[]][] = [
+    [
+      'a callout that names an anchor the screen does not declare',
+      { callouts: [{ anchor: 'no-such-anchor', side: 'right' }] },
+      [TITLE, 'skills', 'no-such-anchor'],
+    ],
+    ['a figure whose screen has no capture', { captured: 'none' }, [TITLE, 'skills', 'capture']],
+    [
+      'an image that is not the figure screen capture',
+      { imgSrc: 'screenshots/other.png' },
+      [TITLE, 'skills', 'screenshots/skills.png'],
+    ],
+    [
+      'a callout side outside right, above and below',
+      { callouts: [{ anchor: 'save', side: 'left' }] },
+      [TITLE, 'save', 'data-side'],
+    ],
+    [
+      'a right callout inside a wide figure',
+      { figureAttrs: 'illus--wide', callouts: [{ anchor: 'save', side: 'right' }] },
+      [TITLE, 'save', 'wide'],
+    ],
+  ];
+  for (const [what, options, expected] of failures) {
+    test(`reports ${what}, naming the page, figure and anchor`, async ({ browser }, testInfo) => {
+      const { context, problems } = await layOutFixture(browser, testInfo, options);
+      try {
+        expect(problems).toHaveLength(1);
+        for (const text of expected) expect(problems[0]).toContain(text);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+
+  test('reports a page whose content does not fit inside it', async ({ browser }, testInfo) => {
+    const { context, problems } = await layOutFixture(browser, testInfo, { helpBoxes: 12 });
+    try {
+      expect(problems.length).toBeGreaterThan(0);
+      for (const problem of problems) expect(problem).toContain(TITLE);
     } finally {
       await context.close();
     }

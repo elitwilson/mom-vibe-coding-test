@@ -20,3 +20,17 @@
 **Other findings:**
 2. Entry naming deviates from the spec's contract without a key collision. The spec's page markup, marks and success criteria use `student-page` and `student-download` as screen names; the coder proposes `student` and `student-downloaded`. Only `skills` (state matches, reuse) and `record-saved` (state differs, rename) collide per the spec's sibling rule. Use the spec names (`student-page`, `student-download`), or get the lead to approve the rename in decisions.md, since the guide markup and later wording tests depend on these names. `record-saved-phone` rename is licensed by the collision rule.
 3. The per-entry "pictured" table test asserts config values (hash/width/keys) rather than behavior; acceptable as a contract pin, since the generic loop proves behavior. Not flagged further.
+
+## Task: Layout glue and styles
+
+## Verdict: FLAGGED
+
+**Gate order:** RED confirmed. layOutIllustrations is the earlier declared throwing stub (8/8 e2e fail), and guide.css has no illustrated rules (3/3 stylesheet tests fail). No glue or CSS implementation is present. screens.ts changes are test-support edits (see below).
+**Test command run:** `pnpm exec playwright test e2e/guide-screens.e2e.ts -g "illustration layout"` (8 failed) and `pnpm exec vitest run tests/guide-stylesheet.test.ts -t "illustrated pages"` (3 failed), CI=true, both scoped
+**Scope issues:** none (all three files are in scope_files)
+**Coverage gaps:** none. Valid figure with measured arrow tips inside anchors, rerun without duplicate svg, the five glue failures naming page/screen/anchor, overflowing page, and the CSS rules (page size/break, visually-hidden, primary borders/stroke) are covered. Contrast and page-count checks belong to the print wiring in the release spec, not this task's tests.
+**Other findings:**
+1. e2e/support/screens.ts renames the screen entries back to `student` and `student-downloaded` (removing `student-page` and `student-download`), and the pictured-table test follows. The previous review flagged exactly this: the spec's markup, marks and criteria use `student-page` and `student-download`, and no key collision licenses the rename. The request does not mention it. Either restore the spec names or record the lead's approval in decisions.md before the guide markup is written against these names.
+2. `skills` crop narrowed from paragraph + form to the form alone. The reasoning is sound (a 1008 px crop shown at 4.1 in is scale 0.39, under the 0.6 floor), but it departs from the spec table and the intro-paragraph is no longer in the picture. Record it in decisions.md and tell the lead; no test change needed.
+
+Update (coder message): the lead approved reusing the existing `student` and `student-downloaded` entries when the pictured state matches, so finding 1 above is resolved. The union-crop case is the `students-list` test in 'screen capture'. Guide figures must use `student` and `student-downloaded` as their `data-screen`.
