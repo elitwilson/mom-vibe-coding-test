@@ -14,7 +14,7 @@
 </script>
 
 <ul aria-label={label}>
-  {#each items as item}
+  {#each items as item, i (i)}
     <li class="flex items-center gap-2 text-sm text-ink">
       <span class="min-w-0 flex-1 break-words">{item.label}</span>
       <svg
