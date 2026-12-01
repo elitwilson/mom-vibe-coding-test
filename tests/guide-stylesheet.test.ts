@@ -51,4 +51,31 @@ describe('guide stylesheet', () => {
   it.each(GUIDE_SOURCES)('%s links the shared stylesheet', (source) => {
     expect(read(source)).toMatch(/<link rel="stylesheet" href="guide\.css"\s*\/?>/);
   });
+
+  describe('illustrated pages', () => {
+    const rule = (selector: string): string => {
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const found = new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{([^}]*)\\}`, 'm').exec(guideCss);
+      expect(found, `guide.css has a rule for ${selector}`).not.toBeNull();
+      return collapse(found![1]);
+    };
+
+    it('makes each page 7 in wide, fixed in height, and breaks after it except the last', () => {
+      expect(rule('.illus-page')).toMatch(/width: 7in/);
+      expect(rule('.illus-page')).toMatch(/height: [\d.]+in/);
+      expect(rule('.illus-page')).toMatch(/break-after: page/);
+      expect(rule('.illus-page:last-of-type')).toMatch(/break-after: auto/);
+    });
+
+    it('hides the guide title from view without removing it from the document', () => {
+      expect(rule('.visually-hidden')).toMatch(/position: absolute/);
+      expect(rule('.visually-hidden')).toMatch(/overflow: hidden/);
+    });
+
+    it('draws callout borders, help-box borders and arrows in the primary colour', () => {
+      expect(rule('.callout')).toMatch(/border: 1\.5px solid var\(--color-primary\)/);
+      expect(rule('.illus-help')).toMatch(/border: 1px solid var\(--color-primary\)/);
+      expect(rule('.illus-connectors line')).toMatch(/stroke: var\(--color-primary\)/);
+    });
+  });
 });

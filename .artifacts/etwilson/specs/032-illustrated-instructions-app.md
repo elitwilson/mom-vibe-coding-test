@@ -1,8 +1,9 @@
 ---
 number: 032
 story: STR-031
-status: ready
+status: complete
 created: 2026-11-30
+completed: 2026-11-30
 base_branch: main
 depends_on: [STR-027]
 scope_files:

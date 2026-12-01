@@ -45,7 +45,9 @@ export async function printToPdf(
   const marker = /\/Type\s*\/Page(?![a-zA-Z])/g;
   const starts = [...text.matchAll(marker)].map((m) => m.index);
   const pageSizesPt = starts.map((start, i) => {
-    const slice = text.slice(start, starts[i + 1] ?? start + 500);
+    // A page's dictionary ends at its own endobj; a fixed window misses MediaBox on pages with long font lists.
+    const end = text.indexOf('endobj', start);
+    const slice = text.slice(start, end === -1 ? (starts[i + 1] ?? text.length) : end);
     const box = /\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(slice);
     return { width: Number(box?.[1]), height: Number(box?.[2]) };
   });

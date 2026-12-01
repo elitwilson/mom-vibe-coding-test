@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
@@ -8,7 +8,9 @@ import {
   RELEASE_FOLDER_NAME,
   pdfProblems,
 } from '../../scripts/release-check.ts';
+import { ANCHORS_FILE, type CapturedScreens } from '../../scripts/illustration-layout.ts';
 import { expectNoNetwork } from '../support/app.ts';
+import { captureScreen, layOutIllustrations } from '../support/illustrations.ts';
 import { printToPdf } from '../support/print.ts';
 import { GUIDE_SCREENS, openGuideScreen, type GuideScreen } from '../support/screens.ts';
 
@@ -20,17 +22,17 @@ test.describe.configure({ mode: 'serial' });
 
 test('captures every screen in the screen list', async ({ browser }) => {
   mkdirSync(SCREENSHOT_DIR, { recursive: true });
+  const captured: CapturedScreens = {};
   for (const [name, screen] of Object.entries<GuideScreen>(GUIDE_SCREENS)) {
     const { context, page, record } = await openGuideScreen(browser, screen);
     try {
-      const path = join(SCREENSHOT_DIR, `${name}.png`);
-      if (screen.crop) await screen.crop(page).screenshot({ path });
-      else await page.screenshot({ path, fullPage: true });
+      captured[name] = await captureScreen(page, screen, join(SCREENSHOT_DIR, `${name}.png`));
       expectNoNetwork(record);
     } finally {
       await context.close();
     }
   }
+  writeFileSync(join(ROOT, ANCHORS_FILE), JSON.stringify(captured, null, 2));
 });
 
 test('prints every guide to a letter PDF', async ({ browser }) => {
@@ -56,9 +58,24 @@ test('prints every guide to a letter PDF', async ({ browser }) => {
         [],
       );
 
+      const illustrated = (await page.locator('figure.illus').count()) > 0;
+      if (illustrated) {
+        const anchors = JSON.parse(
+          readFileSync(join(ROOT, ANCHORS_FILE), 'utf8'),
+        ) as CapturedScreens;
+        const layoutProblems = await layOutIllustrations(page, anchors);
+        expect(layoutProblems, `${guide.source}: ${layoutProblems.join('\n')}`).toEqual([]);
+      }
+
       const printed = await printToPdf(page, join(RELEASE_FOLDER, guide.pdf), {
         printBackground: true,
       });
+      const sections = await page.locator('.illus-page').count();
+      if (sections > 0) {
+        expect(printed.pageCount, `${guide.source} has ${sections} illustrated pages`).toBe(
+          sections,
+        );
+      }
       const problems = pdfProblems(guide.pdf, printed, { exactPageCount: guide.exactPageCount });
       expect(problems, problems.join('\n')).toEqual([]);
     } finally {
