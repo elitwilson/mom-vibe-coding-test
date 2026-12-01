@@ -76,7 +76,8 @@
 
   /* svelte-ignore state_referenced_locally */
   let draft = $state<EpisodeDraft>(episode ? draftFromEpisode(episode) : newDraft());
-  let timeEditing = $state(false);
+  /* svelte-ignore state_referenced_locally */
+  let timeEditing = $state(episode !== undefined);
   let status = $state('');
   let showDone = $state(false);
   let deleteOpen = $state(false);

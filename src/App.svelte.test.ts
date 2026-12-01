@@ -199,8 +199,7 @@ describe('App editing an episode', () => {
         name: `Edit episode from ${formatLocalDateTime('2026-03-01T09:00')}`,
       }),
     );
-    await fireEvent.click(await screen.findByRole('button', { name: 'Change time' }));
-    await fireEvent.input(screen.getByLabelText('Episode date and time'), {
+    await fireEvent.input(await screen.findByLabelText('Episode date and time'), {
       target: { value: '2026-03-09T09:00' },
     });
     await fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));

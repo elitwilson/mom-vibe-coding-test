@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import Button from '../components/Button.svelte';
   import TextField from '../components/TextField.svelte';
   import { isLocalDateTime } from '../domain/model';
@@ -17,9 +18,14 @@
   const fieldId = $props.id();
   let wrapper: HTMLDivElement | undefined = $state();
 
-  $effect(() => {
-    if (editing) wrapper?.querySelector('input')?.focus();
-  });
+  // Focus moves only when the teacher opens the field; a field the parent opens on mount
+  // (editing a saved episode) must not steal focus from the page heading.
+  async function toggle() {
+    editing = !editing;
+    if (!editing) return;
+    await tick();
+    wrapper?.querySelector('input')?.focus();
+  }
 </script>
 
 <div class="flex flex-col gap-2">
@@ -30,7 +36,7 @@
         : 'Time fills in on your first tap'}
     </p>
     {#if localDateTime !== null}
-      <Button aria-expanded={editing} aria-controls={fieldId} onclick={() => (editing = !editing)}>
+      <Button aria-expanded={editing} aria-controls={fieldId} onclick={toggle}>
         {editing ? 'Done' : 'Change time'}
       </Button>
     {/if}

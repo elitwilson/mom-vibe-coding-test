@@ -514,7 +514,7 @@ describe('RecordScreen editing a saved episode', () => {
     );
   });
 
-  it('opens filled with the saved answers, skill and time, with the time field closed', () => {
+  it('opens filled with the saved answers, skill and time, with the time field showing', async () => {
     edit();
     expect(screen.getByRole('radio', { name: 'Recess' })).toBeChecked();
     expect(screen.getByRole('radio', { name: JUST_BEFORE_LABELS.P })).toBeChecked();
@@ -524,8 +524,18 @@ describe('RecordScreen editing a saved episode', () => {
       'true',
     );
     expect(screen.getByText(formatLocalDateTime('2026-03-01T14:30'))).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Change time' })).toBeInTheDocument();
+    expect((screen.getByLabelText('Episode date and time') as HTMLInputElement).value).toBe(
+      '2026-03-01T14:30',
+    );
+    expect(screen.getByRole('button', { name: 'Done' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.queryByRole('button', { name: 'Change time' })).toBeNull();
+    await click('button', 'Done');
     expect(screen.queryByLabelText('Episode date and time')).toBeNull();
+  });
+
+  it('opens an edit with the date and time field showing, without focusing it', () => {
+    edit();
+    expect(screen.getByLabelText('Episode date and time')).not.toHaveFocus();
   });
 
   it('offers Save changes and Cancel edit in place of the new-episode buttons', () => {
@@ -541,7 +551,6 @@ describe('RecordScreen editing a saved episode', () => {
   it('enables Save changes on open and disables it when the time is emptied', async () => {
     edit();
     expect(saveChanges()).toBeEnabled();
-    await click('button', 'Change time');
     await fireEvent.input(screen.getByLabelText('Episode date and time'), {
       target: { value: '' },
     });

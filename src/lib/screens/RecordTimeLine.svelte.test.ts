@@ -46,9 +46,11 @@ describe('RecordTimeLine', () => {
     expect(screen.getByRole('button', { name: 'Change time' })).toBeInTheDocument();
   });
 
-  it('shows the field when the parent opens it', () => {
+  it('shows the field without focusing it when the parent opens it', () => {
     show('2026-03-05T09:07', true);
-    expect(screen.getByLabelText('Episode date and time')).toBeInTheDocument();
+    const field = screen.getByLabelText('Episode date and time');
+    expect(field).toBeInTheDocument();
+    expect(field).not.toHaveFocus();
   });
 
   it('reports the typed value when the field changes', async () => {

@@ -77,6 +77,19 @@ for (const width of SCREEN_WIDTHS) {
       await checkScreen(page, 'student-no-episodes', width);
     });
 
+    test('opening an episode to edit shows its date and time field while the page heading keeps focus', async ({
+      page,
+      context,
+    }) => {
+      await openApp(page, context, { width, students: [sam], hash: STUDENT });
+      await openNewestFromTable(page);
+      const heading = page.getByRole('heading', { level: 1, name: 'Edit episode for Sam' });
+      await expect(heading).toBeFocused();
+      await expect(page.getByRole('textbox', { name: 'Episode date and time' })).toHaveValue(
+        '2026-03-05T10:00',
+      );
+    });
+
     test('changing Hit saves the change and shows it on the student page with a notice', async ({
       page,
       context,
