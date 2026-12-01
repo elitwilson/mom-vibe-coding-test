@@ -72,3 +72,21 @@ A new route needs a `Route` variant, cases in `parseHash` and `hrefFor`, and a b
 - **`data-print-root`.** Mark one element per screen with `data-print-root` and only it prints; `src/app.css` hides everything else in print media and resets the ancestors' layout, so it also prints when an ancestor is hidden at the narrow widths a printed page reports. Screens without the attribute print normally. Width media queries in print see the paper (about 735px for letter with 0.42in margins), not the window, so a printed element must not depend on `md:` utilities.
 - **Page size.** The staff sheet opts into the named `@page staff-sheet` (letter portrait, 0.42in margins) so its margins do not become the default for other printouts. Print styles are black on white with no theme colour tokens inside the sheet.
 - **Testing page counts.** `printToPdf(page, savePath?)` in `e2e/support/print.ts` prints the current page with Chromium and returns `pageCount` and each page's size in points. Use it to prove a printout fits its pages; never clip or scale content to make a count pass.
+
+## Report sections
+
+Presentational parts in `src/lib/screens/report/`, one per report section. They compute nothing: the screen passes domain output as props and owns the order and layout of the sections (the report screen composes them). Fixed wording from the original lives in `report-text.ts` so the paper epic can reuse it. Wide tables scroll inside their own `overflow-x-auto` region, so each section's grid or flex parent needs `min-w-0` or a wide table will still stretch the page.
+
+| File | Props |
+| --- | --- |
+| `TeacherOnly.svelte` | `children`. Dashed `info` box with the label "Only you see this. It is not part of the report families receive." |
+| `ReportTable.svelte` | `caption`, `headers`, `rows`. Table in a keyboard-focusable, named scroll region; the caption is visually hidden. |
+| `ReportSummary.svelte` | `fullName`, `range` (`YYYY-MM-DD` bounds), `finding`, `counts`, `locale?`. Contains the teacher-only finding. |
+| `ReportSkills.svelte` | `section` (`SkillsSection`). No table when `rows` is empty; null paragraphs are omitted. |
+| `ReportNextWeek.svelte` | `suggestion`. Wholly inside `TeacherOnly`, heading included. |
+| `ReportChartNote.svelte` | none. |
+| `ReportChart.svelte` | `kind`, `buckets`, `text`. A card with title, `BarChart`, caption, purpose and optional guidance. |
+| `ReportSettingJustBefore.svelte` | `rows`. Closed `<details>`. |
+| `ReportEntries.svelte` | `rows`. Closed `<details>`. |
+
+`[data-teacher-only]` marks both teacher-only blocks (the finding and "What to try next week") and nothing else. Removing every match removes all teacher-only content and leaves no empty wrapper.

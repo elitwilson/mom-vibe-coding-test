@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const componentsDir = fileURLToPath(new URL('../src/lib/components/', import.meta.url));
+const reportDir = fileURLToPath(new URL('../src/lib/screens/report/', import.meta.url));
 const css = readFileSync(fileURLToPath(new URL('../src/app.css', import.meta.url)), 'utf8');
 
 const styledFiles = [
@@ -17,14 +18,23 @@ const styledFiles = [
   }
 });
 
-describe('shared components use theme tokens only', () => {
-  it.each(styledFiles)('%s contains no hex colour', (file) => {
-    const source = readFileSync(componentsDir + file, 'utf8');
+const reportFiles = readdirSync(reportDir)
+  .filter((f) => f.endsWith('.svelte'))
+  .map((f) => reportDir + f);
+const allStyledPaths = [...styledFiles.map((f) => componentsDir + f), ...reportFiles];
+
+describe('shared components and report sections use theme tokens only', () => {
+  it('includes the report section components in the scan', () => {
+    expect(reportFiles.length).toBeGreaterThan(0);
+  });
+
+  it.each(allStyledPaths)('%s contains no hex colour', (path) => {
+    const source = readFileSync(path, 'utf8');
     expect(source.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
   });
 
-  it.each(styledFiles)('%s contains no arbitrary Tailwind value', (file) => {
-    const source = readFileSync(componentsDir + file, 'utf8');
+  it.each(allStyledPaths)('%s contains no arbitrary Tailwind value', (path) => {
+    const source = readFileSync(path, 'utf8');
     expect(source.match(/[a-z]-\[[^\]]*\]/g) ?? []).toEqual([]);
   });
 });
