@@ -38,3 +38,12 @@ export const ENTRIES_HEADERS: readonly string[] = [
   'Outcome',
   'Replacement skill',
 ];
+
+export const PRINT_TITLE = 'Safe Hands Log · Student report';
+export const PRINT_BUTTON_LABEL = 'Print report';
+export const INCLUDE_ENTRIES_LABEL = 'Include individual entries in print';
+export const PRINT_HELP_BEFORE = 'If the print window doesn’t open, click Save printable copy.';
+export const PRINT_HELP_UNAVAILABLE = 'Printing is unavailable here. Click Save printable copy.';
+export function appendixHeading(name: string): string {
+  return `Episode details · ${name}`;
+}

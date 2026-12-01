@@ -5,3 +5,10 @@ Verdict: APPROVED
 Gate order: RED confirmed (Checkbox import unresolved; BarChart track test fails with 0 markers found)
 Scope issues: none
 Coverage gaps: none (the check icon is exercised through Checkbox)
+
+## Paper controls and appendix
+
+Verdict: APPROVED
+Gate order: RED confirmed (both component imports unresolved; non-zero exit)
+Scope issues: none
+Coverage gaps: none
