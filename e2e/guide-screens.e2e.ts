@@ -147,7 +147,7 @@ test.describe('Illustrated Instructions screens', () => {
     },
     'report-paper': {
       hash: '#/students/student-a/report',
-      width: 1280,
+      width: 390,
       anchors: ['save-copy', 'comments', 'entries', 'comments-field', 'help'],
     },
   };

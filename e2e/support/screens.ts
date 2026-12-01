@@ -277,13 +277,14 @@ export const GUIDE_SCREENS = {
         .or(page.getByRole('button', { name: 'Show all dates' })),
     anchors: {
       title: (page) => page.getByRole('heading', { name: 'Report for Student A' }),
-      names: (page) => page.getByLabel('First name (optional)'),
-      dates: (page) => page.getByLabel('Through', { exact: true }),
+      // The rightmost control in each row, so a callout on the right points across free space.
+      names: (page) => page.getByLabel('Last name (optional)'),
+      dates: (page) => page.getByRole('button', { name: 'Show all dates' }),
     },
   },
   'report-paper': {
     hash: '#/students/student-a/report',
-    width: 1280,
+    width: 390,
     students: [STUDENT_A],
     setup: async (page) => {
       await page.getByRole('checkbox', { name: 'Include teacher comments' }).check();
