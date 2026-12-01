@@ -66,3 +66,21 @@ A new route needs a `Route` variant, cases in `parseHash` and `hrefFor`, and a b
 - **Storage statement placement.** The storage statement follows a screen's primary content (the list or empty state, or the form), never precedes it. Action-result status lines stay near the top under the page header.
 - **Shell header.** The header's background and border run full width, but its text sits in the same `mx-auto max-w-5xl px-4` column as `main`.
 - **Destructive confirmations.** Put `data-initial-focus` on Cancel so it takes focus when the dialog opens, and use the danger `Button` for the confirm action.
+
+## Report sections
+
+Presentational parts in `src/lib/screens/report/`, one per report section. They compute nothing: the screen passes domain output as props and owns the order and layout of the sections (the report screen composes them). Fixed wording from the original lives in `report-text.ts` so the paper epic can reuse it. Wide tables scroll inside their own `overflow-x-auto` region, so each section's grid or flex parent needs `min-w-0` or a wide table will still stretch the page.
+
+| File | Props |
+| --- | --- |
+| `TeacherOnly.svelte` | `children`. Dashed `info` box with the label "Only you see this. It is not part of the report families receive." |
+| `ReportTable.svelte` | `caption`, `headers`, `rows`. Table in a keyboard-focusable, named scroll region; the caption is visually hidden. |
+| `ReportSummary.svelte` | `fullName`, `range` (`YYYY-MM-DD` bounds), `finding`, `counts`, `locale?`. Contains the teacher-only finding. |
+| `ReportSkills.svelte` | `section` (`SkillsSection`). No table when `rows` is empty; null paragraphs are omitted. |
+| `ReportNextWeek.svelte` | `suggestion`. Wholly inside `TeacherOnly`, heading included. |
+| `ReportChartNote.svelte` | none. |
+| `ReportChart.svelte` | `kind`, `buckets`, `text`. A card with title, `BarChart`, caption, purpose and optional guidance. |
+| `ReportSettingJustBefore.svelte` | `rows`. Closed `<details>`. |
+| `ReportEntries.svelte` | `rows`. Closed `<details>`. |
+
+`[data-teacher-only]` marks both teacher-only blocks (the finding and "What to try next week") and nothing else. Removing every match removes all teacher-only content and leaves no empty wrapper.
