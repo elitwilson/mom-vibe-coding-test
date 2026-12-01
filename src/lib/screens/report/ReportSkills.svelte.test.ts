@@ -32,15 +32,19 @@ describe('ReportSkills', () => {
   it('names the section by its heading and shows the teaching paragraph', () => {
     render(ReportSkills, { section: full });
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Skills Pat is working on');
-    // The table's scroll region shares the heading's name, so look for the section itself.
-    const regions = screen.getAllByRole('region', { name: 'Skills Pat is working on' });
-    expect(regions.some((r) => r.tagName === 'SECTION')).toBe(true);
+    // Only the section carries the heading's name, so the page has no duplicate landmark names.
+    expect(screen.getByRole('region', { name: 'Skills Pat is working on' }).tagName).toBe(
+      'SECTION',
+    );
     expect(screen.getByText('Ask for a break and count to five')).toBeInTheDocument();
   });
 
   it('shows a table with the skills column headers and one row per item', () => {
     render(ReportSkills, { section: full });
-    const table = screen.getByRole('table');
+    const table = screen.getByRole('table', { name: 'Where and when each skill was recorded' });
+    expect(
+      screen.getByRole('region', { name: 'Where and when each skill was recorded' }),
+    ).toContainElement(table);
     expect(
       within(table)
         .getAllByRole('columnheader')
