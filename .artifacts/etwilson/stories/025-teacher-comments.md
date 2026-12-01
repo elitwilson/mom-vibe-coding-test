@@ -2,7 +2,7 @@
 id: STR-025
 title: Teacher comments
 epic: EPIC-007
-status: open
+status: specced
 priority: medium
 created: 2026-12-01
 ---
