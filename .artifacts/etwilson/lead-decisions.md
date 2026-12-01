@@ -83,3 +83,10 @@ Every place the lead developer's judgment stood in for the owner's, because the 
 - **Report teacher-only label** (EPIC-006): "Only you see this. It is not part of the report families receive." — the drafter's wording, accepted; the original marks these sections only by being screen-only.
 - **Report story calls accepted** (STR-018–023): tie order follows first appearance (it changes caption wording); the original's findings quirks are ported as-is; the "Skills used during these dates" fallback heading is not ported because every student has 1–4 saved skills (flag for the "Nothing missing" audit); report outcome wording is separate from the Record screen's.
 - **Sample report link wording** (spec 024): "See a sample report" instead of the original's "Try a pretend log" — the rebuild shows a report from pretend data rather than loading a log, and the brief describes it as seeing the sample report. `#/sample-report` also works when real students exist; only the link is limited to the empty screen.
+
+## 2026-12-01 — epic drafting, "The report on paper" (asked by: epic drafter)
+
+- **Teacher comments preview in place on screen** while "Include teacher comments" is checked (the original hides them on screen); same reasoning as the staff-sheet preview.
+- **Standalone copy filename includes label and date** (`Safe-Hands-Log-Printable-Report-<label>-<YYYY-MM-DD>.html`) instead of the original's fixed name, so two students' copies don't overwrite each other; never the typed name.
+- **Standalone copy is checked like the app:** no scripts, no remote references, opened over file:// under the network guard.
+- **No page cap for the printed report;** instead, structural print checks (no teacher-only text, appendix on a new page, rows and chart blocks never split, no orphaned headings, legible in black and white). Report length legitimately varies.

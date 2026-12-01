@@ -37,7 +37,7 @@ Committed. Work has started, or it is the next thing to start.
 - **Outcome:** For one student and a chosen date range, from data on the device or a CSV brought from another device, the teacher gets a strengths-first report with plain-language patterns, a teacher-only finding and suggestion that families never receive, and a printed or standalone copy to share.
 - **Objective:** O1
 - **Notes:** Depends on Records that survive and A place for everything. The printed report's content, order, and wording, and the rules behind each finding and suggestion, carry over from the original.
-- **Links:** EPIC-006
+- **Links:** EPIC-006, EPIC-007
 
 ## Next
 Intended. Understood well enough to shape; no work yet.
