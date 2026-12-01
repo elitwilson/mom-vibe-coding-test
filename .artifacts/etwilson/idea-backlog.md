@@ -7,3 +7,4 @@
 - 2026-12-01 (qa-review, EPIC-005) — Two tautological tests: staff-sheet constants test and the e2e worst-case fixture self-check. See .artifacts/etwilson/runs/017-staff-sheet-screen-and-episode-description/qa-review.md.
 - 2026-12-01 (lead, screenshot review) — Phone student cards: episode count and last-episode lines sit below the Record/Report/More buttons; move them under the label, above the actions.
 - 2026-12-01 (qa-review, EPIC-006) — One duplicate (ReportScreen 'uses the label everywhere…') and one pointless test (ReportChart all-zero no-throw). See .artifacts/etwilson/runs/019-report-figures-and-chart-text/qa-review.md.
+- 2026-12-01 (qa-review, EPIC-007) — One duplicate filename test, an assertion-free greyscale e2e (it only saves an artifact), a doubled expectNoNetwork call, a doubled status assertion. See .artifacts/etwilson/runs/025-print-the-report/qa-review.md.
