@@ -1,7 +1,12 @@
 <script lang="ts">
   import Button from '../../components/Button.svelte';
+  import { tick } from 'svelte';
   import Checkbox from '../../components/Checkbox.svelte';
+  import TextField from '../../components/TextField.svelte';
   import {
+    COMMENTS_PLACEHOLDER,
+    COMMENTS_TITLE,
+    INCLUDE_COMMENTS_LABEL,
     INCLUDE_ENTRIES_LABEL,
     PRINT_BUTTON_LABEL,
     PRINT_HELP_BEFORE,
@@ -12,9 +17,26 @@
     /** True when the range has no entries: disables Print report. */
     disabled: boolean;
     includeEntries?: boolean;
+    includeComments?: boolean;
+    comments?: string;
   };
 
-  let { disabled, includeEntries = $bindable(false) }: Props = $props();
+  let {
+    disabled,
+    includeEntries = $bindable(false),
+    includeComments = $bindable(false),
+    comments = $bindable(''),
+  }: Props = $props();
+
+  const fieldId = $props.id();
+
+  async function focusFieldWhenChecked(
+    e: Event & { currentTarget: EventTarget & HTMLInputElement },
+  ) {
+    if (!e.currentTarget.checked) return;
+    await tick();
+    document.getElementById(fieldId)?.focus();
+  }
 
   let help = $state('');
 
@@ -32,8 +54,26 @@
 <div class="flex flex-col gap-2">
   <div class="flex flex-wrap items-center gap-4">
     <Button variant="primary" {disabled} onclick={print}>{PRINT_BUTTON_LABEL}</Button>
+    <Checkbox
+      label={INCLUDE_COMMENTS_LABEL}
+      bind:checked={includeComments}
+      onchange={focusFieldWhenChecked}
+    />
     <Checkbox label={INCLUDE_ENTRIES_LABEL} bind:checked={includeEntries} />
   </div>
+  {#if includeComments}
+    <div class="max-w-xl">
+      <TextField
+        multiline
+        rows={3}
+        id={fieldId}
+        label={COMMENTS_TITLE}
+        placeholder={COMMENTS_PLACEHOLDER}
+        autocomplete="off"
+        bind:value={comments}
+      />
+    </div>
+  {/if}
   <p role="status" class="text-sm text-ink-muted">
     {#if help}{help}{/if}
   </p>

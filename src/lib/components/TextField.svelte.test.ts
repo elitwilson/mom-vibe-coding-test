@@ -13,6 +13,22 @@ describe('TextField', () => {
     expect(screen.getByLabelText('Notes')).toBeInstanceOf(HTMLTextAreaElement);
   });
 
+  it('shows the placeholder on a multi-line field', () => {
+    render(TextField, { label: 'Notes', multiline: true, placeholder: 'Type here' });
+    expect(screen.getByRole('textbox', { name: 'Notes' })).toHaveAttribute(
+      'placeholder',
+      'Type here',
+    );
+  });
+
+  it('shows the placeholder on a single-line field', () => {
+    render(TextField, { label: 'Notes', placeholder: 'Type here' });
+    expect(screen.getByRole('textbox', { name: 'Notes' })).toHaveAttribute(
+      'placeholder',
+      'Type here',
+    );
+  });
+
   it('references the hint then the error from aria-describedby and marks the input invalid', () => {
     render(TextField, { label: 'Name', hint: 'First name only', error: 'Name is required' });
     const input = screen.getByLabelText('Name');

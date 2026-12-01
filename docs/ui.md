@@ -35,7 +35,7 @@ Every text/background pair in use is checked for WCAG AA in `tests/theme-contras
 | `IconButton` | An icon-only action; `label` is required and becomes its accessible name. |
 | `Icon` | A decorative glyph inside a control. Add a name to `IconName` and a path to the map to extend. |
 | `Checkbox` | A single yes/no choice. `label` and `bind:checked`; other props reach the `<input>`. Same 44px overlaid-input pattern as the choice tiles, with a `check` icon when checked. |
-| `TextField` | Any text, number, date or multiline input. Handles label, hint, error and ARIA wiring. |
+| `TextField` | Any text, number, date or multiline input. Handles label, hint, error and ARIA wiring. `placeholder` applies to both the single-line and the multiline variant. |
 | `ResponsiveList` | A collection of records: a table from 48rem up, a list of rows below. The screen owns the empty state. |
 | `Dialog` | Confirmations and short forms that must be answered. Modal, traps Tab, Escape closes, focus returns to the opener. No backdrop click, so typed input is not lost. |
 | `PageHeader` | The `<h1>`, optional back link and page-level actions of every screen. |
@@ -83,6 +83,9 @@ A new route needs a `Route` variant, cases in `parseHash` and `hrefFor`, and a b
   | `data-paper-only` | the entries appendix `<section>` (also `data-report-appendix`: new page, may split) | hidden | shown |
   | `data-screen-only` | wrappers around the setting-by-before table and the entries disclosure | shown | hidden |
   | `data-teacher-only` | `TeacherOnly` | shown | hidden |
+  | `data-report-comments` | the comments `<section>`, rendered only while "Include teacher comments" is checked, after the charts | shown | shown; no border or padding |
+  | `data-comment-line` | each of the three write-on lines of a blank comment | `h-7` with a bottom rule | 1.45em tall, 1px black bottom rule |
+  | `data-comment-text` | the comment paragraph | pre-wrap | pre-wrap |
   | `data-report-charts` | the charts grid | grid | a two-by-two grid of equal-width chart blocks |
   | `data-chart-track`, `data-chart-bar` | `BarChart` rects | unchanged | track white with black outline; bar accent |
 
@@ -104,7 +107,8 @@ Presentational parts in `src/lib/screens/report/`, one per report section. They 
 | `ReportChart.svelte` | `kind`, `buckets`, `text`. A card with title, `BarChart`, caption, purpose and optional guidance. |
 | `ReportSettingJustBefore.svelte` | `rows`. Closed `<details>`. |
 | `ReportEntries.svelte` | `rows`. Closed `<details>`. Exports `entryTableRows(rows)`, shared with the appendix. |
-| `ReportPaperControls.svelte` | `disabled` (no entries in range), `includeEntries` (bindable). Print report button, the "Include individual entries in print" checkbox and the print help status line, which it owns. |
+| `ReportPaperControls.svelte` | `disabled` (no entries in range), `includeEntries`, `includeComments`, `comments` (all bindable). Print report button, the "Include teacher comments" checkbox (before the entries one; checking it shows a three-row "Teacher comments" field under the row and moves focus into it), the "Include individual entries in print" checkbox and the print help status line, which it owns. The comment is kept while the screen stays open and never stored. |
+| `ReportComments.svelte` | `comments` (raw field value). Section "Teacher comments": the trimmed text with its line breaks, or three `aria-hidden` write-on lines when blank. Rendered only while included, so it needs no screen-only or paper-only marker. |
 | `ReportEntriesAppendix.svelte` | `name`, `rows`. Paper-only section "Episode details · <name>" holding the full entries table. |
 
 `[data-teacher-only]` marks both teacher-only blocks (the finding and "What to try next week") and nothing else. Removing every match removes all teacher-only content and leaves no empty wrapper.

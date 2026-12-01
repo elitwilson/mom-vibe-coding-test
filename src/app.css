@@ -154,6 +154,16 @@
     break-before: page;
     break-inside: auto;
   }
+  /* The comments section is plain text on paper: no card, and ruled write-on lines when blank. */
+  [data-report-paper] [data-report-comments] {
+    border: 0 !important;
+    padding: 0;
+    border-radius: 0;
+  }
+  [data-report-paper] [data-comment-line] {
+    height: 1.45em;
+    border-bottom: 1px solid black;
+  }
   /* ReportTable's scroll container must not clip on paper. */
   [data-report-paper] [role='region'] {
     overflow: visible !important;

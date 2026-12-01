@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/svelte';
 import ReportScreen from './ReportScreen.svelte';
 import type { Episode, Student } from '../domain/model';
@@ -349,5 +349,95 @@ describe('ReportScreen print appendix', () => {
     await fireEvent.click(entriesBox());
     await type(from(), '2026-11-17');
     expect(appendixHeadingEl()!.closest('section')!.querySelectorAll('tbody tr')).toHaveLength(2);
+  });
+});
+
+describe('ReportScreen teacher comments', () => {
+  const commentsBox = () =>
+    screen.getByRole('checkbox', { name: 'Include teacher comments' }) as HTMLInputElement;
+  const commentsHeading = () =>
+    screen.queryByRole('heading', { level: 2, name: 'Teacher comments' });
+  const field = () =>
+    screen.getByRole('textbox', { name: 'Teacher comments' }) as HTMLTextAreaElement;
+  const follows = (a: Node, b: Node) =>
+    Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('starts unchecked with no comments section, and resets the option and the text on each mount', async () => {
+    const view = render(ReportScreen, { student: student() });
+    expect(commentsBox().checked).toBe(false);
+    expect(commentsHeading()).toBeNull();
+    await fireEvent.click(commentsBox());
+    await type(field(), 'Remember this');
+    view.unmount();
+    render(ReportScreen, { student: student() });
+    expect(commentsBox().checked).toBe(false);
+    expect(commentsHeading()).toBeNull();
+    await fireEvent.click(commentsBox());
+    expect(field().value).toBe('');
+  });
+
+  it('shows three blank write-on lines in the print root after the charts and before the first screen-only block', async () => {
+    render(ReportScreen, { student: student() });
+    await fireEvent.click(commentsBox());
+    const heading = commentsHeading()!;
+    expect(printRoot()).toContainElement(heading);
+    expect(
+      follows(screen.getByRole('heading', { name: 'What happened just before' }), heading),
+    ).toBe(true);
+    expect(follows(heading, printRoot().querySelector('[data-screen-only]')!)).toBe(true);
+    expect(heading.closest('section')!.querySelectorAll('[data-comment-line]')).toHaveLength(3);
+  });
+
+  it('shows the typed comment with its line breaks in place of the lines as the teacher types', async () => {
+    render(ReportScreen, { student: student() });
+    await fireEvent.click(commentsBox());
+    await type(field(), 'Great week\nUsed words at recess');
+    const section = commentsHeading()!.closest('section')!;
+    expect(section.querySelector('[data-comment-text]')!.textContent).toBe(
+      'Great week\nUsed words at recess',
+    );
+    expect(section.querySelectorAll('[data-comment-line]')).toHaveLength(0);
+  });
+
+  it('puts the comments section before the entries appendix when both are included', async () => {
+    render(ReportScreen, { student: student() });
+    await fireEvent.click(commentsBox());
+    await fireEvent.click(entriesBox());
+    const appendix = screen.getByRole('heading', { level: 2, name: /^Episode details/ });
+    expect(follows(commentsHeading()!, appendix)).toBe(true);
+  });
+
+  it('removes the section when the option is unchecked', async () => {
+    render(ReportScreen, { student: student() });
+    await fireEvent.click(commentsBox());
+    expect(commentsHeading()).not.toBeNull();
+    await fireEvent.click(commentsBox());
+    expect(commentsHeading()).toBeNull();
+  });
+
+  it('never writes the comment to storage, the URL or the console', async () => {
+    const secret = 'Private note 7Q';
+    const hash = location.hash;
+    const spies = [
+      vi.spyOn(Storage.prototype, 'setItem'),
+      vi.spyOn(history, 'pushState'),
+      vi.spyOn(history, 'replaceState'),
+      vi.spyOn(console, 'log').mockImplementation(() => {}),
+      vi.spyOn(console, 'info').mockImplementation(() => {}),
+      vi.spyOn(console, 'warn').mockImplementation(() => {}),
+      vi.spyOn(console, 'error').mockImplementation(() => {}),
+      vi.spyOn(console, 'debug').mockImplementation(() => {}),
+    ];
+    render(ReportScreen, { student: student() });
+    await fireEvent.click(commentsBox());
+    await type(field(), secret);
+    for (const spy of spies) {
+      for (const call of spy.mock.calls) expect(JSON.stringify(call)).not.toContain(secret);
+    }
+    expect(location.hash).toBe(hash);
   });
 });
