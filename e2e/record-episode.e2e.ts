@@ -121,7 +121,10 @@ test.describe('recording an episode on a phone', () => {
 });
 
 test.describe('recording an episode', () => {
-  test('Back after moving between steps leaves the screen', async ({ page, context }) => {
+  test('Back after moving between steps asks before leaving the screen', async ({
+    page,
+    context,
+  }) => {
     await openApp(page, context, {
       width: 390,
       height: PHONE_HEIGHT,
@@ -133,6 +136,7 @@ test.describe('recording an episode', () => {
     await radio(page, 'Recess').click();
     await expect(page.getByRole('group', { name: 'What happened just before?' })).toBeVisible();
     await page.goBack();
+    await page.getByRole('button', { name: 'Discard episode' }).click();
     await expect(page).toHaveURL(/#\/students\/sam$/);
   });
 

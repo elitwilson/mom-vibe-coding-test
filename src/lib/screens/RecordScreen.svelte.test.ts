@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { tick } from 'svelte';
 import { setViewportWide } from '../components/testing/match-media';
 import { cleanup, render, screen, fireEvent, within } from '@testing-library/svelte';
@@ -6,7 +6,7 @@ import RecordScreen from './RecordScreen.svelte';
 import { StudentLog } from '../domain/student-log';
 import { createLogStorage } from '../domain/storage';
 import { MemoryStore } from '../domain/testing/memory-store';
-import { createRouter } from '../navigation/router';
+import { createRouter, type Router } from '../navigation/router';
 import { createNotices } from './notice.svelte';
 import { episodeResultMessage, episodeSummary, outcomeText } from '../domain/episode-text';
 import { formatLocalDateTime } from '../domain/student-summary';
@@ -713,5 +713,149 @@ describe('RecordScreen editing a saved episode on a phone', () => {
     expect(screen.getByRole('group', { name: 'What was happening?' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Delete episode' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Recess' })).toBeChecked();
+  });
+});
+
+describe('RecordScreen leave guard', () => {
+  const saved: Episode = {
+    id: 'e1',
+    setting: 'recess',
+    justBefore: 'P',
+    hit: true,
+    skill: 'Use words',
+    localDateTime: '2026-03-01T14:30',
+  };
+  const studentRoute = { name: 'student', studentId: 's1' } as const;
+  const routers: Router[] = [];
+
+  afterEach(() => {
+    routers.splice(0).forEach((r) => r.destroy());
+  });
+
+  function mount(opts: { editing?: boolean } = {}) {
+    window.history.replaceState(null, '', '#/students/s1/record');
+    const log = new StudentLog(createLogStorage(new MemoryStore()));
+    log.addStudent({ ...sam, episodes: opts.editing ? [saved] : [] });
+    const router = createRouter(window);
+    routers.push(router);
+    const view = render(RecordScreen, {
+      log,
+      router,
+      notices: createNotices(),
+      student: log.students[0],
+      episode: opts.editing ? log.students[0].episodes[0] : undefined,
+      now: () => NOW,
+    });
+    return { ...view, log, router };
+  }
+
+  const dialog = () => screen.queryByRole('dialog', { name: 'Leave without saving?' });
+  const beforeUnloadPrevented = () => {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  const settle = async (p: Promise<boolean>) => {
+    let value: boolean | undefined;
+    void p.then((v) => (value = v));
+    await tick();
+    await tick();
+    return value;
+  };
+
+  it('asks before leaving once a setting is chosen, and Keep recording stays with the draft intact', async () => {
+    const { router } = mount();
+    await click('radio', 'Recess');
+    const nav = router.navigate(studentRoute);
+    await tick();
+    expect(dialog()).toBeInTheDocument();
+    expect(await settle(nav)).toBeUndefined();
+    await click('button', 'Keep recording');
+    expect(await nav).toBe(false);
+    expect(router.current).toEqual({ name: 'record', studentId: 's1' });
+    expect(screen.getByRole('radio', { name: 'Recess' })).toBeChecked();
+  });
+
+  it('leaves and writes nothing when Discard episode is chosen', async () => {
+    const { router, log } = mount();
+    await click('radio', 'Recess');
+    const nav = router.navigate(studentRoute);
+    await tick();
+    await click('button', 'Discard episode');
+    expect(await nav).toBe(true);
+    expect(log.students[0].episodes).toHaveLength(0);
+  });
+
+  it('asks before a typed hash change leaves an unsaved draft', async () => {
+    mount();
+    await click('radio', 'Recess');
+    window.location.hash = '#/';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await tick();
+    expect(dialog()).toBeInTheDocument();
+  });
+
+  it('navigates without asking on a fresh draft', async () => {
+    const { router } = mount();
+    const nav = router.navigate(studentRoute);
+    await tick();
+    expect(dialog()).not.toBeInTheDocument();
+    expect(await nav).toBe(true);
+  });
+
+  it('navigates without asking after Save episode', async () => {
+    const { router } = mount();
+    await fillComplete();
+    await fireEvent.click(save());
+    const nav = router.navigate(studentRoute);
+    await tick();
+    expect(dialog()).not.toBeInTheDocument();
+    expect(await nav).toBe(true);
+  });
+
+  it('navigates without asking after Clear episode', async () => {
+    const { router } = mount();
+    await click('radio', 'Recess');
+    await click('button', 'Clear episode');
+    const nav = router.navigate(studentRoute);
+    await tick();
+    expect(dialog()).not.toBeInTheDocument();
+    expect(await nav).toBe(true);
+  });
+
+  it('navigates without asking from an unchanged edit', async () => {
+    const { router } = mount({ editing: true });
+    const nav = router.navigate(studentRoute);
+    await tick();
+    expect(dialog()).not.toBeInTheDocument();
+    expect(await nav).toBe(true);
+  });
+
+  it('asks before leaving an edit whose Hit has been changed', async () => {
+    const { router } = mount({ editing: true });
+    await click('checkbox', 'Hit');
+    void router.navigate(studentRoute);
+    await tick();
+    expect(dialog()).toBeInTheDocument();
+  });
+
+  it('prevents the browser unload only while the draft is unsaved', async () => {
+    mount();
+    expect(beforeUnloadPrevented()).toBe(false);
+    await click('radio', 'Recess');
+    expect(beforeUnloadPrevented()).toBe(true);
+    await click('button', 'Clear episode');
+    expect(beforeUnloadPrevented()).toBe(false);
+  });
+
+  it('releases a pending leave decision and its guard when the screen unmounts', async () => {
+    const { router } = mount();
+    await click('radio', 'Recess');
+    const nav = router.navigate(studentRoute);
+    await tick();
+    cleanup();
+    expect(await nav).toBe(false);
+    expect(beforeUnloadPrevented()).toBe(false);
+    expect(await router.navigate(studentRoute)).toBe(true);
   });
 });
