@@ -2,7 +2,7 @@
 id: STR-029
 title: Teacher Guide
 epic: EPIC-008
-status: open
+status: specced
 priority: medium
 created: 2026-12-01
 ---

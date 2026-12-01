@@ -2,7 +2,7 @@
 id: STR-032
 title: Illustrated Instructions, part 2: the report and printing
 epic: EPIC-008
-status: open
+status: specced
 priority: medium
 created: 2026-12-01
 ---
