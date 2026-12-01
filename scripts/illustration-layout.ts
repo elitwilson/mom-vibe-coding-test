@@ -55,7 +55,14 @@ export interface FigureGeometry {
   image: Box;
   capturedWidth: number;
   anchors: Record<string, AnchorFractions>;
-  callouts: { anchor: string; box: Box; tip: { x: number; y: number } }[];
+  callouts: {
+    anchor: string;
+    box: Box;
+    /** Arrow end on the anchor. */
+    tip: { x: number; y: number };
+    /** Arrow end on the callout box. */
+    end: { x: number; y: number };
+  }[];
 }
 export interface PageGeometry {
   title: string;
@@ -221,6 +228,39 @@ const overlaps = (a: Box, b: Box) =>
   a.top < b.top + b.height - EDGE &&
   b.top < a.top + a.height - EDGE;
 
+const CROSS_INSET = 1;
+
+/** True when the segment passes through the box (Liang-Barsky), ignoring a 1 px rim so grazing an edge is not a crossing. */
+function segmentCrosses(
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  box: Box,
+): boolean {
+  const left = box.left + CROSS_INSET;
+  const right = box.left + box.width - CROSS_INSET;
+  const top = box.top + CROSS_INSET;
+  const bottom = box.top + box.height - CROSS_INSET;
+  if (left >= right || top >= bottom) return false;
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  let enter = 0;
+  let leave = 1;
+  const clip = (p: number, q: number): boolean => {
+    if (p === 0) return q >= 0;
+    const t = q / p;
+    if (p < 0) enter = Math.max(enter, t);
+    else leave = Math.min(leave, t);
+    return enter <= leave;
+  };
+  return (
+    clip(-dx, from.x - left) &&
+    clip(dx, right - from.x) &&
+    clip(-dy, from.y - top) &&
+    clip(dy, bottom - from.y) &&
+    enter <= leave
+  );
+}
+
 export function illustrationProblems(pages: PageGeometry[]): string[] {
   const problems: string[] = [];
   for (const page of pages) {
@@ -277,6 +317,20 @@ export function illustrationProblems(pages: PageGeometry[]): string[] {
         const tip: Box = { left: callout.tip.x, top: callout.tip.y, width: 0, height: 0 };
         if (!boxWithin(element, tip, TIP_TOLERANCE)) {
           problems.push(`${where}: the arrow for ${name} ends outside the element it explains`);
+        }
+        for (const [otherName, other] of Object.entries(fig.anchors)) {
+          if (otherName === callout.anchor) continue;
+          const otherBox: Box = {
+            left: fig.image.left + other.left * fig.image.width,
+            top: fig.image.top + other.top * fig.image.height,
+            width: (other.right - other.left) * fig.image.width,
+            height: (other.bottom - other.top) * fig.image.height,
+          };
+          // Anchors nested with the explained element are part of the same control, not crossed controls.
+          if (boxWithin(otherBox, element, EDGE) || boxWithin(element, otherBox, EDGE)) continue;
+          if (segmentCrosses(callout.tip, callout.end, otherBox)) {
+            problems.push(`${where}: the arrow for ${name} runs across the element "${otherName}"`);
+          }
         }
       });
     }

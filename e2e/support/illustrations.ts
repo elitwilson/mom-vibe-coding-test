@@ -263,6 +263,10 @@ async function readBack(page: Page, captured: CapturedScreens): Promise<PageGeom
                 x: origin.left + Number(lines[i]?.getAttribute('x1')),
                 y: origin.top + Number(lines[i]?.getAttribute('y1')),
               },
+              end: {
+                x: origin.left + Number(lines[i]?.getAttribute('x2')),
+                y: origin.top + Number(lines[i]?.getAttribute('y2')),
+              },
             })),
           };
         }),

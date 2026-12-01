@@ -196,7 +196,14 @@ describe('illustrationProblems', () => {
           save: { left: 0.2, right: 0.4, top: 0.4, bottom: 0.6 }, // x 80..160, y 220..260
           skill: { left: 0.2, right: 0.4, top: 0.45, bottom: 0.55 }, // y 230..250
         },
-        callouts: [{ anchor: 'save', box: box(450, 210, 222, 60), tip: { x: 160, y: 240 } }],
+        callouts: [
+          {
+            anchor: 'save',
+            box: box(450, 210, 222, 60),
+            tip: { x: 160, y: 240 },
+            end: { x: 450, y: 240 },
+          },
+        ],
       },
     ],
     blocks: [
@@ -220,6 +227,7 @@ describe('illustrationProblems', () => {
       anchor: 'skill',
       box: box(450, 250, 222, 60),
       tip: { x: 160, y: 240 },
+      end: { x: 450, y: 280 },
     });
     const problems = illustrationProblems([page]);
     expect(problems).toHaveLength(1);
@@ -280,6 +288,34 @@ describe('illustrationProblems', () => {
     const page = validPage();
     page.figures[0].callouts[0].tip = { x: 161.5, y: 240 };
     expect(illustrationProblems([page])).toEqual([]);
+  });
+
+  describe('arrows that run across other elements', () => {
+    // Anchor "other" sits on the image at x 200..240, y 220..260, level with the "save" arrow.
+    const withOther = (top: number, bottom: number): PageGeometry => {
+      const page = validPage();
+      page.figures[0].anchors.other = { left: 0.5, right: 0.6, top, bottom };
+      return page;
+    };
+
+    it('reports an arrow whose line crosses another anchor, naming the arrow and the crossed anchor', () => {
+      const problems = illustrationProblems([withOther(0.4, 0.6)]);
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain(TITLE);
+      expect(problems[0]).toContain('skills');
+      expect(problems[0]).toContain('save');
+      expect(problems[0]).toContain('other');
+    });
+
+    it('accepts an arrow that passes clear of every other anchor', () => {
+      expect(illustrationProblems([withOther(0.8, 0.9)])).toEqual([]);
+    });
+
+    it('accepts an arrow into an anchor that contains or is contained by another anchor', () => {
+      // "skill" sits inside "save" in the valid page; the arrow to "save" ends in a box holding "skill".
+      expect(Object.keys(validPage().figures[0].anchors)).toEqual(['save', 'skill']);
+      expect(illustrationProblems([validPage()])).toEqual([]);
+    });
   });
 
   it('reports an image shown at scale 0.55 of its captured size', () => {
