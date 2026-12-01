@@ -1,0 +1,3 @@
+- jsdom reports the hashchange for a typed hash twice (once before and once after the router's index stamp), so the guarded flow ignores a repeat report of a move it is already undoing (`undone` set, cleared when the return trip lands). Real browsers may not do this; the guard is harmless there.
+- `popstate` was not needed: guarded trips only traverse between entries with different routes, hence different hashes.
+- Gate order slip on the e2e task: router implementation was committed (bad7348) before the e2e tests were written. RED was established afterwards by running the new e2e against the pre-change router (3 failures). Disclosed to the reviewer.

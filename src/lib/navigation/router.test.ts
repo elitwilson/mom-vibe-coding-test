@@ -165,3 +165,193 @@ describe('leave guards', () => {
     expect(r.current).toEqual(student('abc'));
   });
 });
+
+// -1 means the current entry carries no index, so a missing stamp can never equal a real one.
+const historyIdx = (): number => (window.history.state as { idx: number } | null)?.idx ?? -1;
+
+function traverse(delta: number): Promise<void> {
+  const changed = hashchange();
+  window.history.go(delta);
+  return changed.then(() => new Promise((r) => setTimeout(r, 0)));
+}
+
+describe('history index tracking', () => {
+  it('adopts the index already stamped on the starting entry, as after a reload', () => {
+    window.history.replaceState({ idx: 7 }, '', '#/students/abc');
+    router = createRouter(window);
+    expect(historyIdx()).toBe(7);
+  });
+
+  it('stamps an unstamped starting entry with an index', () => {
+    window.history.replaceState(null, '', '#/students/abc');
+    router = createRouter(window);
+    expect(historyIdx()).toBe(0);
+  });
+
+  it('navigate stamps the new entry with the previous index plus one', async () => {
+    const r = start('#/');
+    const before = historyIdx();
+    expect(before).toBeGreaterThanOrEqual(0);
+    await r.navigate(student('abc'));
+    expect(historyIdx()).toBe(before + 1);
+    expect(window.location.hash).toBe('#/students/abc');
+  });
+
+  it('replace keeps the index of the entry it rewrites', () => {
+    const r = start('#/students/abc');
+    const before = historyIdx();
+    expect(before).toBeGreaterThanOrEqual(0);
+    r.replace({ name: 'home' });
+    expect(historyIdx()).toBe(before);
+  });
+
+  it('a refused navigate changes neither the history length nor its state', async () => {
+    const r = start('#/students/abc');
+    r.registerLeaveGuard(() => false);
+    const length = window.history.length;
+    const state = window.history.state;
+    expect(historyIdx()).toBeGreaterThanOrEqual(0);
+    await r.navigate({ name: 'home' });
+    expect(window.history.length).toBe(length);
+    expect(window.history.state).toEqual(state);
+  });
+
+  it('stamps an entry reached by a typed hash with the next index', async () => {
+    start('#/');
+    const before = historyIdx();
+    expect(before).toBeGreaterThanOrEqual(0);
+    await userGoesTo('#/students/abc');
+    expect(historyIdx()).toBe(before + 1);
+  });
+
+  it('Back after navigate returns to the previous route and notifies once', async () => {
+    const r = start('#/');
+    await r.navigate(student('abc'));
+    const listener = vi.fn();
+    r.subscribe(listener);
+    listener.mockClear();
+
+    await traverse(-1);
+
+    expect(r.current).toEqual({ name: 'home' });
+    expect(window.location.hash).toBe('#/');
+    expect(listener).toHaveBeenCalledExactlyOnceWith({ name: 'home' });
+  });
+});
+
+const settle = () => new Promise((r) => setTimeout(r, 60));
+
+async function pressBack(): Promise<void> {
+  window.history.go(-1);
+  await settle();
+}
+
+describe('leave guards on Back and Forward traversal', () => {
+  async function startOnStudentAfterHome(): Promise<Router> {
+    const r = start('#/');
+    await r.navigate(student('abc'));
+    return r;
+  }
+
+  it('a refused Back keeps the route, address and index, and asks the guard exactly once', async () => {
+    const r = await startOnStudentAfterHome();
+    const idx = historyIdx();
+    const guard = vi.fn(() => false);
+    r.registerLeaveGuard(guard);
+
+    await pressBack();
+
+    expect(guard).toHaveBeenCalledExactlyOnceWith({ name: 'home' });
+    expect(r.current).toEqual(student('abc'));
+    expect(window.location.hash).toBe('#/students/abc');
+    expect(historyIdx()).toBe(idx);
+  });
+
+  it('shows the current route in the address while the guard is still deciding', async () => {
+    const r = await startOnStudentAfterHome();
+    r.registerLeaveGuard(() => new Promise<boolean>(() => {}));
+
+    await pressBack();
+
+    expect(r.current).toEqual(student('abc'));
+    expect(window.location.hash).toBe('#/students/abc');
+  });
+
+  it('one more Back after a refused Back leaves for the earlier route', async () => {
+    const r = await startOnStudentAfterHome();
+    let answer = false;
+    r.registerLeaveGuard(() => answer);
+
+    await pressBack();
+    answer = true;
+    await pressBack();
+
+    expect(r.current).toEqual({ name: 'home' });
+    expect(window.location.hash).toBe('#/');
+  });
+
+  it('still takes a single Back to leave after two refusals in a row', async () => {
+    const r = await startOnStudentAfterHome();
+    let answer = false;
+    r.registerLeaveGuard(() => answer);
+
+    await pressBack();
+    await pressBack();
+    answer = true;
+    await pressBack();
+
+    expect(r.current).toEqual({ name: 'home' });
+    expect(window.location.hash).toBe('#/');
+  });
+
+  it('an allowed Back lands on the target, asks the guard once and notifies once', async () => {
+    const r = await startOnStudentAfterHome();
+    const guard = vi.fn(() => true);
+    r.registerLeaveGuard(guard);
+    const listener = vi.fn();
+    r.subscribe(listener);
+    listener.mockClear();
+    const idx = historyIdx();
+
+    await pressBack();
+
+    expect(guard).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledExactlyOnceWith({ name: 'home' });
+    expect(r.current).toEqual({ name: 'home' });
+    expect(window.location.hash).toBe('#/');
+    expect(historyIdx()).toBe(idx - 1);
+  });
+
+  it('Forward after an allowed Back returns to the left route without asking again once the guard is gone', async () => {
+    const r = await startOnStudentAfterHome();
+    const off = r.registerLeaveGuard(() => true);
+    await pressBack();
+    off();
+
+    window.history.go(1);
+    await settle();
+
+    expect(r.current).toEqual(student('abc'));
+    expect(window.location.hash).toBe('#/students/abc');
+  });
+
+  it('a refused typed hash keeps the route and address and adds no rewritten entry', async () => {
+    const r = await startOnStudentAfterHome();
+    r.registerLeaveGuard(() => false);
+    const idx = historyIdx();
+
+    window.location.hash = '#/';
+    await settle();
+
+    expect(r.current).toEqual(student('abc'));
+    expect(window.location.hash).toBe('#/students/abc');
+    expect(historyIdx()).toBe(idx);
+
+    // The refused target stays as a forward entry, so Forward asks again rather than hitting a dead entry.
+    const guard = vi.fn(() => false);
+    r.registerLeaveGuard(guard);
+    window.history.go(1);
+    await settle();
+    expect(guard).toHaveBeenCalledWith({ name: 'home' });
+  });
+});
