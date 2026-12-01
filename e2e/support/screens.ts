@@ -14,9 +14,32 @@ export interface GuideScreen {
   students: Student[];
   /** Steps after the route loads, e.g. opening a dialog. Must leave the screen as pictured. */
   setup?: (page: Page) => Promise<void>;
-  /** Element the screenshot is cropped to; whole page when absent. */
+  /** Locator for the crop region. It may match several elements; the crop is their union. Whole page when absent. */
   crop?: (page: Page) => Locator;
+  /** CSS px of context around the crop union, clamped to the page. Default 8. */
+  cropPadding?: number;
+  /** Named elements a guide can point a callout at. Each must match exactly one visible element inside the crop. Requires `crop`. */
+  anchors?: Record<string, (page: Page) => Locator>;
 }
+
+// Phone-width record screens share one walk through the three questions.
+async function chooseSetting(page: Page): Promise<void> {
+  await page.getByRole('radio', { name: 'Recess' }).click();
+  await page.getByRole('group', { name: 'What happened just before?' }).waitFor();
+}
+
+async function chooseJustBefore(page: Page): Promise<void> {
+  await chooseSetting(page);
+  await page.getByRole('radio', { name: 'Waiting for a turn' }).click();
+  await page.getByRole('group', { name: 'What did the student do?' }).waitFor();
+}
+
+const RECORD_PHONE: GuideScreen = {
+  hash: '#/students/student-a/record',
+  width: 390,
+  height: 664,
+  students: [STUDENT_A],
+};
 
 /** Every screen a guide can mark or picture. Keys are the names used in data-screen and screenshot filenames. */
 export const GUIDE_SCREENS = {
@@ -29,12 +52,171 @@ export const GUIDE_SCREENS = {
       await page.getByRole('button', { name: 'Add your first student' }).click();
     },
     crop: (page) => page.getByRole('dialog', { name: 'Add a student' }),
+    anchors: {
+      'label-field': (page) => page.getByLabel('New student label'),
+      'add-button': (page) =>
+        page
+          .getByRole('dialog', { name: 'Add a student' })
+          .getByRole('button', { name: 'Add student' }),
+    },
+  },
+  'students-list': {
+    hash: '#/',
+    width: 1280,
+    students: [STUDENT_A],
+    setup: async (page) => {
+      await page.getByRole('button', { name: 'More actions for Student A' }).click();
+      await page.getByRole('menu').waitFor();
+    },
+    crop: (page) => page.locator('main').or(page.getByRole('menu')),
+    anchors: {
+      'add-student': (page) => page.getByRole('button', { name: 'Add student' }),
+      restore: (page) => page.getByRole('button', { name: 'Restore from a downloaded file' }),
+      'student-link': (page) => page.getByRole('link', { name: 'Student A', exact: true }),
+      'row-buttons': (page) => page.getByRole('link', { name: 'Record an episode for Student A' }),
+      'more-menu': (page) => page.getByRole('menu'),
+    },
+  },
+  'student-page': {
+    hash: '#/students/student-a',
+    width: 1280,
+    students: [STUDENT_A],
+    crop: (page) => page.locator('main'),
+    anchors: {
+      record: (page) => page.getByRole('link', { name: 'Record an episode' }),
+      report: (page) => page.getByRole('link', { name: 'Report', exact: true }),
+      skills: (page) => page.getByRole('link', { name: 'Skills' }),
+      episodes: (page) => page.getByRole('table', { name: 'Episodes' }),
+      edit: (page) => page.getByRole('link', { name: /^Edit episode from / }).first(),
+    },
+  },
+  'record-just-before': {
+    ...RECORD_PHONE,
+    setup: chooseSetting,
+    crop: (page) =>
+      page
+        .getByRole('list')
+        .filter({ hasText: 'Outcome' })
+        .or(page.getByRole('group', { name: 'What happened just before?' })),
+    anchors: {
+      'setting-step': (page) =>
+        page
+          .getByRole('list')
+          .filter({ hasText: 'Outcome' })
+          .getByRole('button', { name: /^Setting/ }),
+      'just-before': (page) => page.getByRole('group', { name: 'What happened just before?' }),
+    },
+  },
+  'record-outcome': {
+    ...RECORD_PHONE,
+    setup: chooseJustBefore,
+    crop: (page) =>
+      page
+        .getByRole('group', { name: 'What did the student do?' })
+        .or(page.getByRole('button', { name: 'Clear episode' })),
+    anchors: {
+      outcome: (page) => page.getByRole('group', { name: 'What did the student do?' }),
+      'change-time': (page) => page.getByRole('button', { name: 'Change time' }),
+      save: (page) => page.getByRole('button', { name: 'Save episode' }),
+    },
+  },
+  'record-skill-dialog': {
+    ...RECORD_PHONE,
+    setup: async (page) => {
+      await chooseJustBefore(page);
+      await page.getByRole('button', { name: 'Used a skill' }).click();
+      await page.getByRole('dialog', { name: 'Which skill did the student use?' }).waitFor();
+    },
+    crop: (page) => page.getByRole('dialog', { name: 'Which skill did the student use?' }),
+    anchors: {
+      skills: (page) =>
+        page
+          .getByRole('dialog', { name: 'Which skill did the student use?' })
+          .getByRole('button', { name: 'Ask for help' }),
+    },
+  },
+  'record-saved-phone': {
+    ...RECORD_PHONE,
+    setup: async (page) => {
+      await chooseJustBefore(page);
+      await page.getByRole('checkbox', { name: 'Hit' }).check();
+      await page.getByRole('button', { name: 'Save episode' }).click();
+      await page.getByRole('link', { name: 'Done recording' }).waitFor({ state: 'visible' });
+    },
+    crop: (page) =>
+      page
+        .getByRole('status')
+        .filter({ hasText: 'Saved for Student A' })
+        .or(page.getByRole('link', { name: 'Done recording' })),
+    anchors: {
+      saved: (page) => page.getByRole('status').filter({ hasText: 'Saved for Student A' }),
+      done: (page) => page.getByRole('link', { name: 'Done recording' }),
+    },
+  },
+  'staff-sheet': {
+    hash: '#/students/student-a/staff-sheet',
+    width: 1280,
+    students: [STUDENT_A],
+    crop: (page) => page.locator('[data-staff-sheet-layout] > :first-child'),
+    anchors: {
+      description: (page) => page.getByLabel('What counts as one episode?'),
+      setting: (page) => page.getByLabel('Setting or activity for this sheet (optional)'),
+      print: (page) => page.getByRole('button', { name: 'Print staff sheet' }),
+    },
+  },
+  'student-download': {
+    hash: '#/students/student-a',
+    width: 1280,
+    students: [STUDENT_A],
+    setup: async (page) => {
+      await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: 'Download log for Excel (.csv)' }).click(),
+      ]);
+      await page.getByRole('status').filter({ hasText: 'Saved as' }).waitFor({ state: 'visible' });
+    },
+    crop: (page) =>
+      page
+        .getByRole('link', { name: 'Skills' })
+        .or(page.getByRole('button', { name: 'Delete student' }))
+        .or(page.getByRole('status').filter({ hasText: 'Saved as' })),
+    anchors: {
+      download: (page) => page.getByRole('button', { name: 'Download log for Excel (.csv)' }),
+      'saved-as': (page) => page.getByRole('status').filter({ hasText: 'Saved as' }),
+    },
+  },
+  'delete-student-dialog': {
+    hash: '#/students/student-a',
+    width: 1280,
+    students: [STUDENT_A],
+    setup: async (page) => {
+      await page.getByRole('button', { name: 'Delete student' }).click();
+      await page.getByRole('dialog', { name: 'Delete Student A?' }).waitFor();
+    },
+    crop: (page) => page.getByRole('dialog', { name: 'Delete Student A?' }),
+    anchors: {
+      download: (page) =>
+        page
+          .getByRole('dialog', { name: 'Delete Student A?' })
+          .getByRole('button', { name: 'Download log for Excel' }),
+      delete: (page) => page.getByRole('button', { name: 'Delete Student A' }),
+    },
   },
   students: { hash: '#/', width: 1280, students: [STUDENT_A] },
   student: { hash: '#/students/student-a', width: 1280, students: [STUDENT_A] },
   record: { hash: '#/students/student-a/record', width: 390, height: 664, students: [STUDENT_A] },
   report: { hash: '#/students/student-a/report', width: 1280, students: [STUDENT_A] },
-  skills: { hash: '#/students/student-a/skills', width: 1280, students: [STUDENT_A] },
+  skills: {
+    hash: '#/students/student-a/skills',
+    width: 1280,
+    students: [STUDENT_A],
+    crop: (page) => page.getByText(/^Enter one to four skills/).or(page.locator('main form')),
+    anchors: {
+      'skill-1': (page) => page.getByLabel('Skill 1'),
+      'skill-3': (page) => page.getByLabel('Skill 3'),
+      save: (page) => page.getByRole('button', { name: 'Save skill labels' }),
+    },
+  },
   'record-computer': {
     hash: '#/students/student-a/record',
     width: 1280,
@@ -89,7 +271,7 @@ export async function openGuideScreen(
   browser: Browser,
   screen: GuideScreen,
 ): Promise<{ context: BrowserContext; page: Page; record: GuardRecord }> {
-  const context = await browser.newContext();
+  const context = await browser.newContext({ deviceScaleFactor: 2 });
   const page = await context.newPage();
   const record = await openApp(page, context, {
     width: screen.width,
