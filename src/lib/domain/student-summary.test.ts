@@ -61,8 +61,12 @@ describe('lastEpisodeDateTime', () => {
 
 describe('formatLocalDateTime', () => {
   it('formats short weekday, short month, date and short time from the stored wall-clock fields', () => {
-    expect(plain(formatLocalDateTime('2026-11-28T10:15', 'en-US'))).toBe('Sat, Nov 28, 2026, 10:15 AM');
-    expect(plain(formatLocalDateTime('2026-03-08T02:30', 'en-US'))).toBe('Sun, Mar 8, 2026, 2:30 AM');
+    expect(plain(formatLocalDateTime('2026-11-28T10:15', 'en-US'))).toBe(
+      'Sat, Nov 28, 2026, 10:15 AM',
+    );
+    expect(plain(formatLocalDateTime('2026-03-08T02:30', 'en-US'))).toBe(
+      'Sun, Mar 8, 2026, 2:30 AM',
+    );
   });
 });
 
