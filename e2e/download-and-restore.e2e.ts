@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { exportStudentCsv, studentCsvFilename } from '../src/lib/domain/csv.ts';
 import type { Episode, Student } from '../src/lib/domain/model.ts';
 import { SCREEN_WIDTHS, checkScreen, expectNoNetwork, openApp } from './support/app.ts';
+import { downloadFrom } from './support/download.ts';
 
 function episode(id: string, day: string): Episode {
   return {
@@ -37,13 +37,6 @@ async function chooseFile(page: Page, text: string) {
     mimeType: 'text/csv',
     buffer: Buffer.from(text, 'utf-8'),
   });
-}
-
-async function downloadFrom(page: Page, click: () => Promise<void>) {
-  const download = page.waitForEvent('download');
-  await click();
-  const file = await download;
-  return { name: file.suggestedFilename(), text: readFileSync(await file.path(), 'utf-8') };
 }
 
 test.describe('downloading a log', () => {

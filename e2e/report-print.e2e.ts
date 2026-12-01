@@ -11,6 +11,7 @@ import {
   expectReportPaperProofs,
   firstPageWith,
   letters,
+  paperText,
   readingString,
 } from './support/report-paper.ts';
 
@@ -308,6 +309,74 @@ test.describe('report PDF', () => {
     const all = Array.from({ length: pdf.pageCount }, (_, i) => pageString(pdf, i)).join(' ');
     expect(all).not.toContain('Recess · Waiting for a turn appeared in');
     await expectReportPaperProofs(pdf, page, { appendix: false, name: 'Pretend student' });
+    expectNoNetwork(record);
+  });
+
+  test('family report PDF names each skill and where and when it was recorded', async ({
+    page,
+    context,
+  }) => {
+    const riley: Student = {
+      id: 'riley',
+      label: 'Riley',
+      skills: ['Ask for help', 'Step away', 'Count to five'],
+      episodeDescription: 'Hitting, kicking or pushing another person.',
+      episodes: [
+        {
+          id: 'r1',
+          setting: 'recess',
+          justBefore: 'W',
+          hit: false,
+          skill: 'Ask for help',
+          localDateTime: '2026-11-02T10:45',
+        },
+        {
+          id: 'r2',
+          setting: 'transition',
+          justBefore: 'P',
+          hit: true,
+          skill: 'Step away',
+          localDateTime: '2026-11-03T13:10',
+        },
+        {
+          id: 'r3',
+          setting: 'centers',
+          justBefore: 'T',
+          hit: false,
+          skill: 'Step away',
+          localDateTime: '2026-11-04T09:20',
+        },
+        {
+          id: 'r4',
+          setting: 'lunch',
+          justBefore: 'U',
+          hit: true,
+          skill: '',
+          localDateTime: '2026-11-05T11:30',
+        },
+      ],
+    };
+    const record = await openApp(page, context, {
+      width: 1280,
+      hash: '#/students/riley/report',
+      students: [riley],
+    });
+    mkdirSync(OUTPUT_DIR, { recursive: true });
+    const pdf = await printToPdf(page, resolve(OUTPUT_DIR, 'report-family-skills.pdf'));
+
+    const text = letters(paperText(pdf));
+    const expected = [
+      'Skills Riley is working on',
+      'Where and when',
+      'Ask for help',
+      'Step away',
+      'Count to five',
+      'Recess, 10–11 a.m.',
+      'Hallway / transition, 1 p.m. or later',
+      'Centers / free play, 9–10 a.m.',
+    ];
+    for (const phrase of expected)
+      expect(text, `"${phrase}" is printed`).toContain(letters(phrase));
     expectNoNetwork(record);
   });
 
