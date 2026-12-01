@@ -6,6 +6,7 @@
   import type { Router } from './lib/navigation/router';
   import type { Route } from './lib/navigation/routes';
   import { createNotices } from './lib/screens/notice.svelte';
+  import ReportScreen from './lib/screens/ReportScreen.svelte';
   import RecordScreen from './lib/screens/RecordScreen.svelte';
   import SkillsScreen from './lib/screens/SkillsScreen.svelte';
   import StaffSheetScreen from './lib/screens/StaffSheetScreen.svelte';
@@ -72,6 +73,8 @@
         return { name: 'record', student: routeStudent } as const;
       case 'staff-sheet':
         return { name: 'staff-sheet', student: routeStudent } as const;
+      case 'report':
+        return { name: 'report', student: routeStudent } as const;
       case 'episode':
         return openedEpisode
           ? ({ name: 'episode', student: routeStudent, episode: openedEpisode } as const)
@@ -97,9 +100,11 @@
             ? `Record an episode for ${view.student.label} – Safe Hands Log`
             : view.name === 'staff-sheet'
               ? `Staff recording sheet for ${view.student.label} – Safe Hands Log`
-              : view.name === 'episode'
-                ? `Edit episode for ${view.student.label} – Safe Hands Log`
-                : 'Students – Safe Hands Log';
+              : view.name === 'report'
+                ? `Report for ${view.student.label} – Safe Hands Log`
+                : view.name === 'episode'
+                  ? `Edit episode for ${view.student.label} – Safe Hands Log`
+                  : 'Students – Safe Hands Log';
   });
 
   function focusHeading() {
@@ -158,6 +163,8 @@
     <SkillsScreen {log} {router} {notices} student={view.student} />
   {:else if view.name === 'staff-sheet'}
     <StaffSheetScreen {log} {router} {notices} student={view.student} />
+  {:else if view.name === 'report'}
+    <ReportScreen student={view.student} />
   {:else if view.name === 'record'}
     <RecordScreen {log} {router} {notices} student={view.student} />
   {:else if view.name === 'episode'}
