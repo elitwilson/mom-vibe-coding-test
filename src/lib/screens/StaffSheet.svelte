@@ -104,7 +104,7 @@
   }
   .columns {
     display: grid;
-    grid-template-columns: 30% 34% 36%;
+    grid-template-columns: 33% 32% 35%;
   }
   .column {
     min-width: 0;
