@@ -282,6 +282,20 @@ describe('App staff sheet route', () => {
   });
 });
 
+describe('App report route', () => {
+  it('shows the report screen with its document title for a known student', () => {
+    open([sam], '#/students/s1/report');
+    expect(screen.getByRole('heading', { level: 1, name: 'Report for Sam' })).toBeInTheDocument();
+    expect(document.title).toBe('Report for Sam – Safe Hands Log');
+  });
+
+  it('falls back to home and rewrites the address when the report route names an unknown student', () => {
+    open([sam], '#/students/missing/report');
+    expect(screen.getByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/');
+  });
+});
+
 describe('App skills route', () => {
   it('shows the Skills screen with its document title for a known student', () => {
     open([sam], '#/students/s1/skills');

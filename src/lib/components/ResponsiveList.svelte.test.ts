@@ -88,7 +88,7 @@ describe('ResponsiveList on a narrow viewport', () => {
     expect(within(first).getByTestId('action')).toBeInTheDocument();
   });
 
-  it("puts a phone row's actions on the same line as its label, before the details", () => {
+  it("puts a phone row's actions in the label's block, before the details", () => {
     setViewportWide(false);
     render(ResponsiveList<Row>, props());
     const first = screen.getAllByRole('listitem')[0];

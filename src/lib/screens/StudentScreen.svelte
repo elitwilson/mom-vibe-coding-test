@@ -59,6 +59,7 @@
   {/snippet}
   {#snippet links()}
     <div class="flex flex-wrap items-center gap-2">
+      <Button href={hrefFor({ name: 'report', studentId: student.id })}>Report</Button>
       <Button href={hrefFor({ name: 'staff-sheet', studentId: student.id })}>
         Staff recording sheet
       </Button>

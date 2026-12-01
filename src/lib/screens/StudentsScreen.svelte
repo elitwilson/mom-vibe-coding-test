@@ -165,10 +165,21 @@
 {/snippet}
 
 {#snippet directActions(student: Student)}
+  <!-- A column wrapper stretches the button to the row's width on a phone, where it is the row's
+       first line of actions; from 48rem it sizes to its text. -->
+  <div class="flex flex-col max-md:w-full">
+    <Button
+      variant="primary"
+      href={hrefFor({ name: 'record', studentId: student.id })}
+      aria-label="Record an episode for {student.label}"
+    >
+      Record an episode
+    </Button>
+  </div>
   <Button
-    href={hrefFor({ name: 'record', studentId: student.id })}
-    aria-label="Record an episode for {student.label}"
+    href={hrefFor({ name: 'report', studentId: student.id })}
+    aria-label="Report for {student.label}"
   >
-    Record an episode
+    Report
   </Button>
 {/snippet}
