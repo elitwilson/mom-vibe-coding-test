@@ -128,3 +128,118 @@ Rows are grouped by topic. Where a row describes a wording group, it lists the s
 | Time column written as hours, minutes, and seconds | missing | | Time is written to the minute only (see the time row under Recording an episode). |
 | File name "No-Hitting-Log-<code>-<date>.csv" | changed-for-a-recorded-reason | `src/lib/domain/csv.ts` (`studentCsvFilename`) | design brief: `Words` ("Safe Hands Log" in filenames; the "No-Hitting" names are retired) and lead decisions: `2026-11-30 — epic drafting, "The one file"` |
 | The download is a temporary link, nothing is sent anywhere | present | `src/lib/browser/download.ts` (`downloadFile`) | |
+
+## The report (No-Hitting-Report.html)
+
+### Opening a log
+
+| Behavior | Verdict | In the rebuild | Reason |
+| --- | --- | --- | --- |
+| "Open a downloaded log (.csv)" file chooser at the top of the report | moved | `src/lib/screens/RestoreStudent.svelte` | design brief: `Report` ("A log recorded on another device reaches the report by being restored from its CSV file first") and design brief: `Students — the home screen` |
+| The status "Opened <file name>" | changed-for-a-recorded-reason | `src/lib/screens/RestoreStudent.svelte`, `src/lib/domain/restore-messages.ts` | design brief: `Report`. The report no longer opens a file. Restoring says "X added." or "X restored from the downloaded file." |
+| The report is built from the file that was just opened | changed-for-a-recorded-reason | `src/lib/screens/ReportScreen.svelte` | design brief: `Report` (the report is for one student and is built from that student's data on the device) |
+| Wrong file: "Choose a log downloaded from Safe Hands Log." | present | `src/lib/domain/csv.ts` (`IMPORT_MESSAGES.notALog`), `src/lib/screens/RestoreStudent.svelte` | |
+| Damaged file: "The downloaded log has a damaged row." and "The downloaded log has an unfinished row." | present | `src/lib/domain/csv.ts` (`IMPORT_MESSAGES`) | |
+| Bad row: "Check row N of the downloaded log." | present | `src/lib/domain/csv.ts` (`checkRowMessage`) | |
+| Several students in one file: "Choose a downloaded log for one student." | present | `src/lib/domain/csv.ts` (`IMPORT_MESSAGES.oneStudent`) | |
+| "Check the Teaching skills column of the downloaded log." | changed-for-a-recorded-reason | `src/lib/domain/csv.ts` (`IMPORT_MESSAGES.skills`) | lead decisions: `2026-11-30 — epic drafting, "Records that survive"` (the skills are now Skill 1 to 4 columns, so the message names the skill columns) |
+| "This log has no saved entries." for a file with no entries | changed-for-a-recorded-reason | `src/lib/domain/csv.ts` (`importStudentCsv`) | lead decisions: `2026-11-30 — epic drafting, "Records that survive"`. A download for a student with no entries still carries the student, so it restores; a file with no student rows at all is not a log. |
+| Row checks: a real date, a time, a known setting and just-before choice, Hit is Yes or No, and a miss needs a skill | present | `src/lib/domain/csv.ts` (`importStudentCsv`) | |
+| Reads quoted cells, doubled quotes, a leading byte-order mark, and CRLF, LF, or CR rows; reverses the apostrophe guard | present | `src/lib/domain/csv.ts` (`parseCsvRecords`, `undoFormulaGuard`) | |
+| Files made by the original app (7, 8, or 9 columns) open in the report | changed-for-a-recorded-reason | `src/lib/domain/csv.ts` (`importStudentCsv`) | The vision requires no compatibility with the original's downloaded format, and the rebuild reads its own 15-column file. lead decisions: `2026-11-30 — epic drafting, "Records that survive"`. |
+| "Try a pretend log" button | changed-for-a-recorded-reason | `src/lib/screens/StudentsScreen.svelte` ("See a sample report"), `src/App.svelte` | lead decisions: `2026-12-01 — epic drafting, "A report a family can act on"` (sample report link wording; the link shows only on the empty Students screen) and design brief: `Students — the home screen` |
+| The pretend log: eight November entries, "Pretend student", the skills Ask for help, Walk away, Ask for a break, and the status "Showing a pretend log." | present | `src/lib/domain/sample-student.ts` (`SAMPLE_STUDENT`, `SAMPLE_STATUS`) | |
+| Entries sorted oldest first when a log is opened | present | `src/lib/domain/report-categories.ts` (`sortEpisodesOldestFirst`) | |
+| Opening a log clears the names, the comments, and both print options, and sets the dates to the first and last entry | present | `src/lib/screens/ReportScreen.svelte` (state starts fresh on each opening) | |
+| A log with no entries is refused | changed-for-a-recorded-reason | `src/lib/screens/ReportScreen.svelte` | lead decisions: `2026-12-01 — epic drafting, "A report a family can act on"` (a student with no episodes opens to a message and a Record link) |
+
+### Names, dates, and the report page
+
+| Behavior | Verdict | In the rebuild | Reason |
+| --- | --- | --- | --- |
+| Optional First name and Last name fields; the summary heading is "<full name> · Summary"; with no names the student's label is used; the first name (or label) is used in the skills section | present | `src/lib/screens/ReportScreen.svelte`, `src/lib/domain/report-view.ts` (`reportNames`) | |
+| Names are never stored | present | `src/lib/screens/ReportScreen.svelte` | |
+| From and Through date fields; both ends included; a blank end means no limit | present | `src/lib/domain/report-range.ts` (`episodesInRange`) | |
+| "Show all dates" sets From and Through to the first and last entry | present | `src/lib/screens/ReportScreen.svelte`, `src/lib/domain/report-range.ts` (`defaultRange`) | |
+| Nothing in range: "No entries in this date range"; From after Through: "Choose an end date on or after the start date" | present | `src/lib/domain/report-range.ts` (`emptyRangeMessage`) | |
+| Print report and Save printable copy are switched off when nothing is in range | present | `src/lib/screens/ReportScreen.svelte`, `src/lib/screens/report/ReportPaperControls.svelte` | |
+| The dates line "<start> through <end>" shown as plain year-month-day text | changed-for-a-recorded-reason | `src/lib/screens/report/ReportSummary.svelte`, `src/lib/domain/report-range.ts` (`formatLocalDate`) | lead decisions: `2026-12-01 — epic drafting, "A report a family can act on"` (dates and times are localized) |
+| Times in the entries table shown as 24-hour text | changed-for-a-recorded-reason | `src/lib/domain/report-figures.ts` (`entryRows`), `src/lib/domain/report-range.ts` (`formatLocalTime`) | lead decisions: `2026-12-01 — epic drafting, "A report a family can act on"` (dates and times are localized) |
+| Page header "Safe Hands Log / Student report" and tab title "Safe Hands Log · Student report" on screen | changed-for-a-recorded-reason | `src/App.svelte`, `src/lib/screens/ReportScreen.svelte` | design brief: `Appearance` and design brief: `Report` (restyled to belong to the same product) |
+| Report styled in navy and cream | changed-for-a-recorded-reason | `src/app.css`, `src/lib/screens/ReportScreen.svelte` | design brief: `Report` and design brief: `Appearance` |
+
+### Summary and counts
+
+| Behavior | Verdict | In the rebuild | Reason |
+| --- | --- | --- | --- |
+| The paragraph beginning "This report summarizes the episodes entered in the Safe Hands Log…" | present | `src/lib/screens/report/report-text.ts` (`SUMMARY_PARAGRAPH`) | |
+| Four counts: Logged episodes, Hit only, Used a skill without hitting, Hit and also tried a skill | present | `src/lib/domain/report-figures.ts` (`summaryCounts`) | |
+| An entry counts as "Hit and also tried a skill" when it has Hit and a skill, "Hit only" with Hit alone, otherwise "Used a skill without hitting" | present | `src/lib/domain/report-categories.ts` (`outcomeOf`) | |
+| The summary finding is shown on screen only, not on paper | present | `src/lib/screens/report/ReportSummary.svelte`, `src/lib/screens/report/TeacherOnly.svelte` | |
+| Screen-only parts carry no label in the original | changed-for-a-recorded-reason | `src/lib/screens/report/TeacherOnly.svelte`, `src/lib/screens/report/report-text.ts` (`TEACHER_ONLY_LABEL`) | lead decisions: `2026-12-01 — epic drafting, "A report a family can act on"` (report teacher-only label) |
+
+### Finding and what to try next week
+
+| Behavior | Verdict | In the rebuild | Reason |
+| --- | --- | --- | --- |
+| No hitting at all: "The selected dates show skill use without hitting in all N logged episodes." with the "watch during an activity where the student has already used a skill" suggestion | present | `src/lib/domain/report-findings.ts` (`findingAndSuggestion`) | |
+| No single recurring situation (the top one has fewer than two hits, or ties with the next, or no entries): "The hitting entries show no single recurring situation above the others." with the "choose one activity to watch" suggestion | present | `src/lib/domain/report-findings.ts` | |
+| Recurring situation with one clear top skill used without hitting in that same situation: the "appeared in N logged episodes with hitting, across N day(s)" sentence naming the skill, and the "remind the student of the skill you've been teaching" suggestion | present | `src/lib/domain/report-findings.ts` | |
+| Recurring situation with several skills used without hitting and no clear top one: "Skills recorded without hitting in that situation include …" with the "Choose one of the skills listed above" suggestion | present | `src/lib/domain/report-findings.ts` | |
+| Recurring situation with a skill tried during hitting (and the just-before is not Unknown): "The student also tried … during episodes that included hitting." with the practice-briefly suggestion, "before the next recess" or "before the next lunch" or "before the activity starts next time (setting)" | present | `src/lib/domain/report-findings.ts` | |
+| Recurring situation after waiting for a turn, or after losing a game or turn, with no skill: the turn-taking preparation suggestion | present | `src/lib/domain/report-findings.ts` | |
+| Recurring situation where what happened just before was Unknown: the "watch what happens just before an episode" suggestion | present | `src/lib/domain/report-findings.ts` | |
+| Any other recurring situation: the "Choose one skill you already teach" suggestion | present | `src/lib/domain/report-findings.ts` | |
+| Ties between situations and skills read in the order they first appear in the log | present | `src/lib/domain/report-grouping.ts`, `src/lib/domain/report-findings.ts` | |
+| "What to try next week" section, shown on screen only | present | `src/lib/screens/report/ReportNextWeek.svelte`, `src/lib/screens/report/report-text.ts` (`NEXT_WEEK_TITLE`) | |
+
+### Skills section
+
+| Behavior | Verdict | In the rebuild | Reason |
+| --- | --- | --- | --- |
+| Heading "Skill X is working on" for one skill or "Skills X is working on" for several, followed by the skills as a list ("a, b, and c") | present | `src/lib/domain/report-skills.ts` (`skillsSection`), `src/lib/screens/report/ReportSkills.svelte` | |
+| Heading "Skills used during these dates" when the student has no saved skills but skills were used; no section when neither | changed-for-a-recorded-reason | `src/lib/domain/report-skills.ts` | lead decisions: `2026-12-01 — epic drafting, "A report a family can act on"` (the fallback heading is not ported because every student has one to four saved skills) |
+| Table "Skill / Where and when / Used without hitting / Hit and also tried the skill", one row for each skill, setting, and time of day | present | `src/lib/domain/report-skills.ts` (`skillsSection`, `SKILLS_TABLE_HEADERS`), `src/lib/screens/report/ReportSkills.svelte` | |
+| Effort sentences: "X used a skill without hitting in N episode(s)." and "X also tried a skill in N episode(s) where hitting occurred." (without "also" when no skill was used without hitting) | present | `src/lib/domain/report-skills.ts` | |
+| The paragraph "Each time a child tries a skill in a challenging situation, they get practice using it…" | present | `src/lib/domain/report-skills.ts` (`PRACTICE`) | |
+| "No attempts to use “a” and “b” were recorded during the dates shown." for skills that were never used | present | `src/lib/domain/report-skills.ts` | |
+| The skills table's accessible name | changed-for-a-recorded-reason | `src/lib/screens/report/ReportSkills.svelte` | lead decisions: `2026-12-01 — epic drafting, "The report on paper"` (the table region is named "Where and when each skill was recorded") |
+
+### Charts and their words
+
+| Behavior | Verdict | In the rebuild | Reason |
+| --- | --- | --- | --- |
+| Four charts titled "Day of the week", "Time of day", "Setting or activity", "What happened just before", each listing every category (including those with zero) with a bar scaled to the largest | present | `src/lib/domain/report-figures.ts` (`chartBuckets`), `src/lib/screens/report/ReportChart.svelte` | |
+| The bars drawn with page styling | changed-for-a-recorded-reason | `src/lib/components/BarChart.svelte` | lead decisions: `2026-12-01 — epic drafting, "A report a family can act on"` (charts are hand-rolled inline SVG) |
+| Six time-of-day groups: Before 9 a.m., 9–10 a.m., 10–11 a.m., 11 a.m.–noon, Noon–1 p.m., 1 p.m. or later | present | `src/lib/domain/report-categories.ts` (`TIME_GROUPS`, `timeGroupOf`) | |
+| In the "what happened just before" chart the adult-direction choice is listed before Unknown | present | `src/lib/domain/report-categories.ts` (`REPORT_JUST_BEFORE_CODES`) | |
+| Caption for the "before" chart: each known top choice "was recorded just before N episode(s).", plus "What happened just before was unknown in N episode(s)." | present | `src/lib/domain/report-charts.ts` | |
+| Caption for the day chart when every category ties: "N episodes were recorded each school day. No single day stood out." or "<days> each had N episodes recorded. No single day stood out." | present | `src/lib/domain/report-charts.ts` | |
+| Caption for the other charts: "One episode was recorded (X).", "<names> each had N episodes recorded.", or "X had N of the M recorded episodes." | present | `src/lib/domain/report-charts.ts` | |
+| One fixed purpose sentence under each chart | present | `src/lib/domain/report-charts.ts` (`CHART_PURPOSE`) | |
+| A guidance sentence under a chart only when one category clearly leads with at least two episodes (for the "before" chart, when any known choice has at least two) | present | `src/lib/domain/report-charts.ts` (`CHART_GUIDANCE`) | |
+| Chart note "A zero means no episodes were logged for that category. The log reflects what people noticed and recorded." | present | `src/lib/screens/report/report-text.ts` (`CHART_NOTE`), `src/lib/screens/report/ReportChartNote.svelte` | |
+
+### Tables
+
+| Behavior | Verdict | In the rebuild | Reason |
+| --- | --- | --- | --- |
+| Collapsed table "Setting and what happened just before" with Hit only, Skill only, Both, Total, biggest groups first; screen only | present | `src/lib/domain/report-figures.ts` (`settingJustBeforeRows`), `src/lib/screens/report/ReportSettingJustBefore.svelte` | |
+| Collapsed table "Individual entries": Date, Day, Time, Setting, What happened just before, Outcome, Replacement skill | present | `src/lib/domain/report-figures.ts` (`entryRows`), `src/lib/screens/report/ReportEntries.svelte` | |
+
+### Printing and the printable copy
+
+| Behavior | Verdict | In the rebuild | Reason |
+| --- | --- | --- | --- |
+| Print report button, with the help "If the print window doesn't open, click Save printable copy." and, if printing fails, "Printing is unavailable here. Click Save printable copy." | present | `src/lib/screens/report/ReportPaperControls.svelte`, `src/lib/screens/report/report-text.ts` | |
+| The print help line disappears when the report is redrawn (a date or name changes) | missing | | The rebuild leaves the last print or save help showing after the teacher changes the dates or names. |
+| Printed report: title "Safe Hands Log · Student report", letter paper, without the controls, the finding, or "What to try next week" | present | `src/lib/screens/ReportScreen.svelte`, `src/app.css` (`@page report`) | |
+| "Include teacher comments" checkbox opens a "Teacher comments" box with the placeholder "Type comments to share with the family" and moves the cursor into it | present | `src/lib/screens/report/ReportPaperControls.svelte` | |
+| Teacher comments section: heading, three ruled lines when blank, the typed text (line breaks kept) in place of the lines; shown on paper only | changed-for-a-recorded-reason | `src/lib/screens/report/ReportComments.svelte` | lead decisions: `2026-12-01 — epic drafting, "The report on paper"` (comments preview in place on screen) |
+| "Include incident details in print" checkbox | changed-for-a-recorded-reason | `src/lib/screens/report/ReportPaperControls.svelte` (`INCLUDE_ENTRIES_LABEL`) | lead decisions: `2026-12-01 — original behavior inventory` (the bullet on this option's name) and design brief: `Words` |
+| With that option on, the individual entries print on a new page under "Incident details · <name>", every entry in range, even when the table is collapsed; with it off, no entries print | present | `src/lib/screens/report/ReportEntriesAppendix.svelte`, `src/lib/screens/report/report-text.ts` (`appendixHeading`) | The heading now reads "Episode details · <name>" (design brief: `Words`). |
+| The "Setting and what happened just before" table never prints | present | `src/lib/screens/ReportScreen.svelte` (screen-only wrapper) | |
+| Save printable copy downloads one web page; help "Look in Downloads for <file>. Open it in your browser and press Ctrl+P on Windows or Command+P on a Mac." | present | `src/lib/screens/report/ReportPaperControls.svelte` (`printableSavedHelp`), `src/lib/browser/printable-copy.ts` | |
+| The copy is called "No-Hitting-Printable-Report.html" | changed-for-a-recorded-reason | `src/lib/domain/printable-report.ts` (`printableReportFilename`) | lead decisions: `2026-12-01 — epic drafting, "The report on paper"` (the filename includes the label and the date) |
+| The copy leaves out the finding, "What to try next week", the setting table, the comments section unless comments were included, and the entries unless included | present | `src/lib/browser/printable-copy.ts` (`printableReportHtml`) | |
+| The copy opens with the line "To print, press Ctrl+P on Windows or Command+P on a Mac." and the title "Safe Hands Log · Printable report" | present | `src/lib/domain/printable-report.ts` (`PRINTABLE_HINT`, `PRINTABLE_TITLE`) | |
