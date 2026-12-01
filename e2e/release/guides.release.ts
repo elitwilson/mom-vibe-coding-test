@@ -1,0 +1,68 @@
+import { test, expect } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import {
+  GUIDES,
+  RELEASE_DIR,
+  RELEASE_FOLDER_NAME,
+  pdfProblems,
+} from '../../scripts/release-check.ts';
+import { expectNoNetwork } from '../support/app.ts';
+import { printToPdf } from '../support/print.ts';
+import { GUIDE_SCREENS, openGuideScreen, type GuideScreen } from '../support/screens.ts';
+
+const ROOT = resolve(import.meta.dirname, '../..');
+const SCREENSHOT_DIR = join(ROOT, 'guides/screenshots');
+const RELEASE_FOLDER = join(ROOT, RELEASE_DIR, RELEASE_FOLDER_NAME);
+
+test.describe.configure({ mode: 'serial' });
+
+test('captures every screen in the screen list', async ({ browser }) => {
+  mkdirSync(SCREENSHOT_DIR, { recursive: true });
+  for (const [name, screen] of Object.entries<GuideScreen>(GUIDE_SCREENS)) {
+    const { context, page, record } = await openGuideScreen(browser, screen);
+    try {
+      const path = join(SCREENSHOT_DIR, `${name}.png`);
+      if (screen.crop) await screen.crop(page).screenshot({ path });
+      else await page.screenshot({ path, fullPage: true });
+      expectNoNetwork(record);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test('prints every guide to a letter PDF', async ({ browser }) => {
+  mkdirSync(RELEASE_FOLDER, { recursive: true });
+  for (const guide of GUIDES) {
+    const context = await browser.newContext();
+    try {
+      const page = await context.newPage();
+      const outside: string[] = [];
+      page.on('request', (request) => {
+        const url = request.url();
+        if (!url.startsWith('file:') && !url.startsWith('data:')) outside.push(url);
+      });
+      await page.goto(pathToFileURL(join(ROOT, guide.source)).href, { waitUntil: 'load' });
+
+      const broken = await page.$$eval('img', (images) =>
+        images.filter((img) => img.naturalWidth === 0).map((img) => img.getAttribute('src') ?? ''),
+      );
+      expect(
+        broken.map((src) => `${guide.source} shows an image that did not load: ${src}`),
+      ).toEqual([]);
+      expect(outside, `${guide.source} requests outside the file: ${outside.join(', ')}`).toEqual(
+        [],
+      );
+
+      const printed = await printToPdf(page, join(RELEASE_FOLDER, guide.pdf), {
+        printBackground: true,
+      });
+      const problems = pdfProblems(guide.pdf, printed, { exactPageCount: guide.exactPageCount });
+      expect(problems, problems.join('\n')).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }
+});

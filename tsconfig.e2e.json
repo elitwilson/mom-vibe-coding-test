@@ -13,5 +13,5 @@
     "noEmit": true,
     "strict": true
   },
-  "include": ["playwright.config.ts", "e2e/**/*.ts"]
+  "include": ["playwright.config.ts", "playwright.release.config.ts", "e2e/**/*.ts"]
 }
