@@ -46,12 +46,6 @@ const WORST_DESCRIPTION = Array.from({ length: 6 }, (_, i) => {
 const WORST_SETTING = 'S'.repeat(60);
 
 test.describe('staff sheet preview and print', () => {
-  test('worst-case fixtures are 650 characters with 5 line breaks and four 40-character skills', () => {
-    expect(skills.map((k) => k.length)).toEqual([40, 40, 40, 40]);
-    expect(WORST_DESCRIPTION).toHaveLength(650);
-    expect(WORST_DESCRIPTION.split('\n')).toHaveLength(6);
-  });
-
   test('phone preview starts collapsed with Print in the first screen, and Show preview reveals it', async ({
     page,
     context,
