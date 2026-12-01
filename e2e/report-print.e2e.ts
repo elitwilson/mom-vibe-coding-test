@@ -383,7 +383,11 @@ test.describe('report PDF', () => {
       const opened = width === 1280;
       if (opened) await entriesDetails(page).locator('summary').click();
       await entriesBox(page).check();
-      const pdf = await printToPdf(page);
+      mkdirSync(OUTPUT_DIR, { recursive: true });
+      const pdf = await printToPdf(
+        page,
+        resolve(OUTPUT_DIR, `report-sample-appendix-${width}.pdf`),
+      );
       expectLetterPages(pdf);
 
       const heading = 'Episode details · Pretend student';
