@@ -32,13 +32,6 @@ What gets favored when choices conflict.
 ## Now
 Committed. Work has started, or it is the next thing to start.
 
-### Recording without the app
-- **Problem:** The adult with the student at recess or lunch is often not the teacher and does not have the app, so what they see goes unrecorded.
-- **Outcome:** A teacher hands covering staff a one-page paper sheet for a specific student, carrying the same choices as the app and the team's own description of what counts as one episode, and enters what comes back.
-- **Objective:** O1
-- **Notes:** Depends on Recording in seconds.
-- **Links:** EPIC-005
-
 ### A report a family can act on
 - **Problem:** Raw entries do not tell a family or school team what the student is learning, where it is already working, or what to try next — and the report has to reach the meeting on paper even when printing from the browser fails.
 - **Outcome:** For one student and a chosen date range, from data on the device or a CSV brought from another device, the teacher gets a strengths-first report with plain-language patterns, a teacher-only finding and suggestion that families never receive, and a printed or standalone copy to share.
