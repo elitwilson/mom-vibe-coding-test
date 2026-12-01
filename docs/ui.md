@@ -40,6 +40,7 @@ Every text/background pair in use is checked for WCAG AA in `tests/theme-contras
 | `PageHeader` | The `<h1>`, optional back link and page-level actions of every screen. |
 | `Banner` | A notice (`info`, `success`, `error`). Add `ondismiss` and `dismissLabel` for a dismiss button; the screen removes it. |
 | `MenuButton` | Secondary actions behind "More" (WAI-ARIA menu button). Pass `text` to show a bordered secondary trigger with the dots icon and that visible word; `label` stays the accessible name and must contain the visible text. Without `text` it is an icon-only trigger. Choosing an item closes the menu and focuses the trigger before the action runs. |
+| `BarChart` | One horizontal bar chart from `label` (its accessible name) and `items: BarChartItem[]` (`{ label, count }`, shown in the order given, zeros kept). Bars are decorative and hidden from assistive technology; labels and counts are text. The caller renders the heading and caption. |
 
 ## Screens and navigation
 
