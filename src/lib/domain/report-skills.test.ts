@@ -73,6 +73,38 @@ describe('skillsSection observed skill use', () => {
     );
   });
 
+  it('keeps one skill in separate rows when the setting or the time of day differs', () => {
+    const result = skillsSection(
+      [
+        episode('2026-11-16T09:05', 'recess', false, 'Ask for help'),
+        episode('2026-11-16T10:05', 'recess', true, 'Ask for help'),
+        episode('2026-11-17T09:10', 'lunch', false, 'Ask for help'),
+      ],
+      THREE,
+      'Sam',
+    );
+    expect(result.rows).toEqual([
+      {
+        skill: 'Ask for help',
+        whereAndWhen: 'Recess, 9–10 a.m.',
+        usedWithoutHitting: 1,
+        hitAndAlsoTried: 0,
+      },
+      {
+        skill: 'Ask for help',
+        whereAndWhen: 'Recess, 10–11 a.m.',
+        usedWithoutHitting: 0,
+        hitAndAlsoTried: 1,
+      },
+      {
+        skill: 'Ask for help',
+        whereAndWhen: 'Lunch, 9–10 a.m.',
+        usedWithoutHitting: 1,
+        hitAndAlsoTried: 0,
+      },
+    ]);
+  });
+
   it('drops "also" from the effort when skills were only tried during hitting', () => {
     const result = skillsSection(
       [
