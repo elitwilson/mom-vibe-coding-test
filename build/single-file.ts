@@ -30,7 +30,13 @@ export function cspPlugin(): Plugin {
       // String insertion, not a tag descriptor: the descriptor form HTML-escapes the quotes in the
       // policy (&#39;), which browsers decode but which makes the shipped literal hard to verify.
       const meta = `<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}" />`;
-      return html.replace(/<meta charset[^>]*>/i, (charset) => `${charset}\n    ${meta}`);
+      const charsetTag = /<meta charset[^>]*>/i;
+      if (!charsetTag.test(html)) {
+        throw new Error(
+          'cspPlugin: no <meta charset> tag found in index.html to anchor the Content-Security-Policy meta',
+        );
+      }
+      return html.replace(charsetTag, (charset) => `${charset}\n    ${meta}`);
     },
   };
 }
