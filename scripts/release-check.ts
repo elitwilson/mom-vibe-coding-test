@@ -28,7 +28,12 @@ export const GUIDES: readonly GuideSource[] = [
     exactPageCount: 3,
     footer: 'Safe Hands Log | Teacher Guide',
   },
-  { source: 'guides/faq.html', pdf: 'Safe-Hands-Log-FAQ.pdf', title: 'Frequently asked questions' },
+  {
+    source: 'guides/faq.html',
+    pdf: 'Safe-Hands-Log-FAQ.pdf',
+    title: 'Frequently asked questions',
+    footer: 'Safe Hands Log | FAQ',
+  },
   {
     source: 'guides/illustrated-instructions.html',
     pdf: 'Safe-Hands-Log-Illustrated-Instructions.pdf',

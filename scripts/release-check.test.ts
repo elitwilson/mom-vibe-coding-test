@@ -39,9 +39,10 @@ describe('release file list', () => {
     ]);
   });
 
-  it('expects a running footer on the Teacher Guide only', () => {
+  it('expects a running footer on the Teacher Guide and the FAQ only', () => {
     expect(GUIDES.filter((g) => g.footer !== undefined).map((g) => [g.source, g.footer])).toEqual([
       ['guides/teacher-guide.html', 'Safe Hands Log | Teacher Guide'],
+      ['guides/faq.html', 'Safe Hands Log | FAQ'],
     ]);
   });
 });
