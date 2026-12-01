@@ -60,9 +60,13 @@ describe('lastEpisodeDateTime', () => {
 });
 
 describe('formatLocalDateTime', () => {
-  it('formats medium date and short time from the stored wall-clock fields', () => {
-    expect(plain(formatLocalDateTime('2026-11-28T10:15', 'en-US'))).toBe('Nov 28, 2026, 10:15 AM');
-    expect(plain(formatLocalDateTime('2026-03-08T02:30', 'en-US'))).toBe('Mar 8, 2026, 2:30 AM');
+  it('formats short weekday, short month, date and short time from the stored wall-clock fields', () => {
+    expect(plain(formatLocalDateTime('2026-11-28T10:15', 'en-US'))).toBe(
+      'Sat, Nov 28, 2026, 10:15 AM',
+    );
+    expect(plain(formatLocalDateTime('2026-03-08T02:30', 'en-US'))).toBe(
+      'Sun, Mar 8, 2026, 2:30 AM',
+    );
   });
 });
 
@@ -73,6 +77,6 @@ describe('lastEpisodeText', () => {
 
   it('formats the latest episode for a student with episodes', () => {
     const s = student('a', [episode('1', '2026-11-30T08:00'), episode('2', '2026-11-28T10:15')]);
-    expect(plain(lastEpisodeText(s, 'en-US'))).toBe('Nov 30, 2026, 8:00 AM');
+    expect(plain(lastEpisodeText(s, 'en-US'))).toBe('Mon, Nov 30, 2026, 8:00 AM');
   });
 });

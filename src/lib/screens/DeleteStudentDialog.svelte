@@ -1,7 +1,7 @@
 <script lang="ts">
   import Button from '../components/Button.svelte';
   import Dialog from '../components/Dialog.svelte';
-  import { downloadStudentLog, savedAsMessage } from '../browser/download';
+  import { DOWNLOAD_CONTENTS_NOTE, downloadStudentLog, savedAsMessage } from '../browser/download';
   import {
     DELETE_STUDENT_REFUSED,
     deleteStudentBody,
@@ -50,6 +50,9 @@
 
 <Dialog bind:open title={deleteStudentTitle(student.label)} closeLabel="Close">
   <p>{deleteStudentBody(student.label, student.episodes.length)}</p>
+  {#if student.episodes.length > 0}
+    <p class="text-sm text-ink-muted">{DOWNLOAD_CONTENTS_NOTE}</p>
+  {/if}
   <p role="status">{message}</p>
   {#snippet actions()}
     <Button data-initial-focus onclick={() => (open = false)}>Cancel</Button>

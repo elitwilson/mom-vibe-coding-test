@@ -43,6 +43,8 @@
   let includeEntries = $state(false);
   let includeComments = $state(false);
   let comments = $state('');
+  // Cleared on user events only, so a range that follows new data never wipes it.
+  let printHelp = $state('');
   // Save is disabled exactly when the print root is not rendered, so the root exists on click.
   let printRoot = $state<HTMLElement>();
 
@@ -79,25 +81,53 @@
     <div class="flex flex-col gap-4">
       <div class="flex flex-wrap items-end gap-4">
         <div class="w-full sm:w-auto">
-          <TextField label="First name (optional)" autocomplete="off" bind:value={firstName} />
+          <TextField
+            label="First name (optional)"
+            autocomplete="off"
+            bind:value={firstName}
+            oninput={() => (printHelp = '')}
+          />
         </div>
         <div class="w-full sm:w-auto">
-          <TextField label="Last name (optional)" autocomplete="off" bind:value={lastName} />
+          <TextField
+            label="Last name (optional)"
+            autocomplete="off"
+            bind:value={lastName}
+            oninput={() => (printHelp = '')}
+          />
         </div>
       </div>
       <div class="flex flex-wrap items-end gap-4">
         <div class="w-full sm:w-auto">
-          <TextField type="date" label="From" bind:value={from} oninput={() => (edited = true)} />
+          <TextField
+            type="date"
+            label="From"
+            bind:value={from}
+            oninput={() => {
+              edited = true;
+              printHelp = '';
+            }}
+          />
         </div>
         <div class="w-full sm:w-auto">
           <TextField
             type="date"
             label="Through"
             bind:value={through}
-            oninput={() => (edited = true)}
+            oninput={() => {
+              edited = true;
+              printHelp = '';
+            }}
           />
         </div>
-        <Button onclick={() => (edited = false)}>Show all dates</Button>
+        <Button
+          onclick={() => {
+            edited = false;
+            printHelp = '';
+          }}
+        >
+          Show all dates
+        </Button>
       </div>
       <ReportPaperControls
         disabled={view.kind !== 'report'}
@@ -105,6 +135,7 @@
         bind:includeEntries
         bind:includeComments
         bind:comments
+        bind:help={printHelp}
       />
     </div>
     {#if view.kind === 'empty-range'}

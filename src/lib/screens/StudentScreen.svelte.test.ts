@@ -12,6 +12,9 @@ import { formatLocalDateTime } from '../domain/student-summary';
 import { outcomeText } from '../domain/episode-text';
 import { JUST_BEFORE_LABELS, SETTING_LABELS } from '../domain/model';
 
+const DOWNLOAD_NOTE =
+  "The download includes recorded episodes, the teaching skills you've saved for this student, and the episode description from their staff recording sheet.";
+
 vi.mock('../browser/download', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../browser/download')>()),
   downloadStudentLog: vi.fn(() => 'Safe-Hands-Log-Sam-2026-11-30.csv'),
@@ -46,6 +49,11 @@ describe('StudentScreen', () => {
       savedAsMessage('Safe-Hands-Log-Sam-2026-11-30.csv'),
     );
   });
+  it('says what the CSV download contains beside the download button', () => {
+    show();
+    expect(screen.getByText(DOWNLOAD_NOTE)).toBeInTheDocument();
+  });
+
   it('links to this student staff recording sheet screen', () => {
     show({ ...sam, id: 's/1' });
     expect(screen.getByRole('link', { name: 'Staff recording sheet' })).toHaveAttribute(

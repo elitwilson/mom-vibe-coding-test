@@ -32,8 +32,12 @@ export function lastEpisodeDateTime(student: Student): LocalDateTime | null {
 export function formatLocalDateTime(value: LocalDateTime, locale?: string): string {
   const [year, month, day, hour, minute] = value.split(/[-T:]/).map(Number);
   return new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
+    weekday: 'short',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(year, month - 1, day, hour, minute)));
 }
