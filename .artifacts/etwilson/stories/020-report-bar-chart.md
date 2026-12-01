@@ -2,7 +2,7 @@
 id: STR-020
 title: Report bar chart
 epic: EPIC-006
-status: open
+status: specced
 priority: high
 created: 2026-12-01
 ---
