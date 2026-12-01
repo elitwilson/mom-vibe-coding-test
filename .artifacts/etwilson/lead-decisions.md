@@ -72,3 +72,13 @@ Every place the lead developer's judgment stood in for the owner's, because the 
 - **Dropped the original's `previousEpisodeDescription` migration** — the vision rules out compatibility with the original's data.
 - **No batch entry of paper episodes.** The Teacher Guide describes entering them one at a time with Change time, which the Record screen already supports.
 - **One letter page guaranteed in the worst case, proved by a PDF page count.** The vision requires clean letter printing; the original never checked overflow.
+
+## 2026-12-01 — epic drafting, "A report a family can act on" (asked by: epic drafter)
+
+- **Theme split into two epics:** the report on screen (rules, route, full family-facing content, teacher-only finding, sample report) and the report on paper (print, comments, appendix, standalone copy, letter proofs). One epic could not be scoped in a sitting; the screen half is useful alone (the FAQ has teachers showing the report on screen).
+- **Dates and times in the report are localized** via the app's formatter instead of the original's ISO/24-hour strings: formatting is not wording, and families read it.
+- **Report for a student with no episodes opens to a message and a Record link** rather than the original's refusal; there is no file to load in the rebuild.
+- **Charts are hand-rolled inline SVG** (no runtime fetch; avoids a dependency for four simple bar charts).
+- **Sample report only from the empty Students screen**, per the brief; verbatim pretend data, never stored.
+- **Report teacher-only label** (EPIC-006): "Only you see this. It is not part of the report families receive." — the drafter's wording, accepted; the original marks these sections only by being screen-only.
+- **Report story calls accepted** (STR-018–023): tie order follows first appearance (it changes caption wording); the original's findings quirks are ported as-is; the "Skills used during these dates" fallback heading is not ported because every student has 1–4 saved skills (flag for the "Nothing missing" audit); report outcome wording is separate from the Record screen's.

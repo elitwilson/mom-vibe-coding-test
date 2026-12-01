@@ -39,14 +39,15 @@ Committed. Work has started, or it is the next thing to start.
 - **Notes:** Depends on Recording in seconds.
 - **Links:** EPIC-005
 
-## Next
-Intended. Understood well enough to shape; no work yet.
-
 ### A report a family can act on
 - **Problem:** Raw entries do not tell a family or school team what the student is learning, where it is already working, or what to try next — and the report has to reach the meeting on paper even when printing from the browser fails.
 - **Outcome:** For one student and a chosen date range, from data on the device or a CSV brought from another device, the teacher gets a strengths-first report with plain-language patterns, a teacher-only finding and suggestion that families never receive, and a printed or standalone copy to share.
 - **Objective:** O1
 - **Notes:** Depends on Records that survive and A place for everything. The printed report's content, order, and wording, and the rules behind each finding and suggestion, carry over from the original.
+- **Links:** EPIC-006
+
+## Next
+Intended. Understood well enough to shape; no work yet.
 
 ### Starting alone
 - **Problem:** A teacher with low technical comfort has no one to ask and only the guides to go on, and the original's guides describe an app that no longer matches.
