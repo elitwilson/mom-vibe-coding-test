@@ -4,3 +4,8 @@
 - ReportPaperControls guards its print handler with `if (disabled) return`. In jsdom a delegated click still reaches a disabled button's handler; a real browser does not dispatch it, so the guard is belt and braces.
 - The help line renders `{#if help}{help}{/if}` so the empty status has no stray empty text node.
 - pdf.js: the loading task (not the document) owns `destroy()`.
+- On the sample report the charts do not fit on page 1 (the day and time charts share a grid row that cannot split), so they start page 2. The PDF order check therefore asserts the title opens page 1 and that the headings follow in order across the pages, rather than all on page 1. Chart blocks stay whole, as required.
+- PDF text from pdf.js splits and respaces glyph runs around the typographic apostrophe (U+02BC appears), so break checks compare snippets as letters and digits only.
+- The "not clipped" proof skips elements 1px or smaller: the screen-reader-only table captions are clipped on purpose.
+- The long fixture's skills table is long enough to split across pages; its header repeats and rows stay whole.
+- A label click is intercepted by the Checkbox's overlaid input by design, so e2e uses `check()` on the input.

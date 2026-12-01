@@ -98,3 +98,95 @@
     box-shadow: none !important;
   }
 }
+
+/* The report's paper. Everything here is keyed on the markup attributes documented in docs/ui.md
+   (Printing), never on print events, so a clone of the print root prints the same. */
+@page report {
+  size: letter portrait;
+  margin: 0.52in;
+}
+
+[data-paper-only] {
+  display: none;
+}
+
+@media print {
+  /* The rem-based type scale shrinks to the original's 10pt printed density. */
+  html:has([data-report-paper]) {
+    font-size: 10pt;
+  }
+  /* Block flow, so break rules are reliable (they are not on flex items). */
+  [data-report-paper] {
+    page: report;
+    display: block;
+  }
+  [data-report-paper] > * + * {
+    margin-top: 12pt;
+  }
+  [data-report-paper] [data-paper-only] {
+    display: block;
+  }
+  [data-report-paper] [data-screen-only],
+  [data-report-paper] [data-teacher-only] {
+    display: none !important;
+  }
+  [data-report-paper],
+  [data-report-paper] * {
+    color: black !important;
+    background: transparent !important;
+    border-color: black !important;
+    box-shadow: none !important;
+  }
+  [data-report-paper] [data-print-title] {
+    font-size: 21pt;
+    font-weight: 700;
+    line-height: 1.15;
+    padding-bottom: 6pt;
+    border-bottom: 2pt solid black;
+  }
+  [data-report-paper] h2 {
+    break-after: avoid;
+  }
+  [data-report-paper] section {
+    break-inside: avoid;
+  }
+  [data-report-paper] [data-report-appendix] {
+    break-before: page;
+    break-inside: auto;
+  }
+  /* ReportTable's scroll container must not clip on paper. */
+  [data-report-paper] [role='region'] {
+    overflow: visible !important;
+  }
+  [data-report-paper] tr {
+    break-inside: avoid;
+  }
+  [data-report-paper] thead {
+    display: table-header-group;
+  }
+  /* The summary counts do not depend on the narrower media-query widths of a phone window. */
+  [data-report-paper] section > ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* Day and time side by side; setting and what-happened-before across the full width. */
+  [data-report-paper] [data-report-charts] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12pt;
+  }
+  [data-report-paper] [data-report-charts] > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+  [data-report-paper] svg {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  [data-report-paper] [data-chart-track] {
+    fill: white;
+    stroke: black;
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+  [data-report-paper] [data-chart-bar] {
+    fill: var(--color-primary);
+  }
+}
