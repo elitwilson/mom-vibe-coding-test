@@ -22,6 +22,9 @@ const sam: Student = {
 };
 const worstCaseStudent: Student = { ...sam, skills };
 const STAFF_SHEET = '#/students/sam/staff-sheet';
+// Letter minus 0.42in margins, as CSS px: the box the printed sheet lays out in.
+const PRINT_WIDTH_PX = Math.floor(7.66 * 96);
+const PRINT_HEIGHT_PX = 10.16 * 96;
 const OUTPUT_DIR = resolve(import.meta.dirname, '../e2e-output');
 
 const sheet = (page: Page) => page.locator('[data-print-root]');
@@ -84,6 +87,10 @@ test.describe('staff sheet preview and print', () => {
     await expect(toggle(page)).toBeHidden();
     await expect(region(page)).toBeVisible();
     await expect(sheet(page).locator('p', { hasText: sam.episodeDescription })).toHaveCSS(
+      'white-space',
+      'pre-wrap',
+    );
+    await expect(sheet(page).locator('p', { hasText: 'Date ____________' })).toHaveCSS(
       'white-space',
       'pre-wrap',
     );
@@ -151,4 +158,33 @@ test.describe('staff sheet preview and print', () => {
       expect(pdf.pageSizesPt[0]).toEqual({ width: 612, height: 792 });
     });
   }
+
+  test('worst case fills no more than 95% of the printable page height and breaks no choice label inside a word', async ({
+    page,
+    context,
+  }) => {
+    await openApp(page, context, { width: 1280, students: [worstCaseStudent], hash: STAFF_SHEET });
+    await editor(page).fill(WORST_DESCRIPTION);
+    await settingField(page).fill(WORST_SETTING);
+    await page.emulateMedia({ media: 'print' });
+    await page.setViewportSize({ width: PRINT_WIDTH_PX, height: 1000 });
+
+    const height = await sheet(page).evaluate((el) => el.getBoundingClientRect().height);
+    expect(height).toBeLessThanOrEqual(PRINT_HEIGHT_PX * 0.95);
+
+    const splitWords = await sheet(page).evaluate((root) => {
+      const out: string[] = [];
+      for (const li of root.querySelectorAll('li')) {
+        const text = li.lastElementChild!.firstChild as Text;
+        for (const m of text.data.matchAll(/[^\s/-]+/g)) {
+          const range = document.createRange();
+          range.setStart(text, m.index);
+          range.setEnd(text, m.index + m[0].length);
+          if (range.getClientRects().length > 1) out.push(`${li.textContent}: ${m[0]}`);
+        }
+      }
+      return out;
+    });
+    expect(splitWords).toEqual([]);
+  });
 });

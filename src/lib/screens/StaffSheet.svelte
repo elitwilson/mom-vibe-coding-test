@@ -85,8 +85,10 @@
     font-weight: bold;
   }
   p {
-    margin: 0 0 3pt;
+    margin: 0 0 2pt;
   }
+  /* Keeps the original's double spaces around the bar. */
+  .header-line,
   .description {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -104,7 +106,7 @@
   }
   .columns {
     display: grid;
-    grid-template-columns: 33% 32% 35%;
+    grid-template-columns: 35% 32% 33%;
   }
   .column {
     min-width: 0;
@@ -136,21 +138,22 @@
   .setting-choices {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 4px;
   }
   li {
     display: flex;
     gap: 3pt;
     align-items: flex-start;
-    margin-bottom: 1pt;
+    margin-bottom: 0;
     min-width: 0;
   }
   .square {
     flex: none;
     box-sizing: border-box;
-    width: 6pt;
-    height: 6pt;
-    margin-top: 1.5pt;
-    border: 0.65pt solid black;
+    width: 8px;
+    height: 8px;
+    margin-top: 2px;
+    border: 1px solid black;
   }
   @media screen {
     .staff-sheet {
