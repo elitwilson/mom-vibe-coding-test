@@ -1,3 +1,5 @@
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   inventoryProblems,
@@ -252,5 +254,21 @@ describe('inventoryProblems for success measures', () => {
   it('accepts a needs-a-human measure that names a nearest stand-in', () => {
     const md = inventory([], measures(['6. Needs a human. Nearest stand-in: this inventory.']));
     expect(inventoryProblems(md, sourcesFrom(e2e))).toEqual([]);
+  });
+});
+
+describe('the shipped inventory', () => {
+  it('the shipped inventory resolves against the repository', () => {
+    const root = resolve(import.meta.dirname, '..');
+    const sources: InventorySources = {
+      exists(p) {
+        const full = resolve(root, p);
+        if (!existsSync(full)) return false;
+        return statSync(full).isDirectory() ? 'dir' : 'file';
+      },
+      read: (p) => readFileSync(resolve(root, p), 'utf8'),
+    };
+    const markdown = readFileSync(resolve(root, 'docs/original-inventory.md'), 'utf8');
+    expect(inventoryProblems(markdown, sources)).toEqual([]);
   });
 });
