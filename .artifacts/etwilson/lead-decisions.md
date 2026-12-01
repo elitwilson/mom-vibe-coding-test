@@ -102,3 +102,7 @@ Every place the lead developer's judgment stood in for the owner's, because the 
 - **"From the guides alone" verified by a Quick Start walkthrough e2e, label conformance across all guides, a page cap matching the original, and the lead reading the PDFs.** No simulated reader.
 - **One `pnpm release` command builds app, screenshots, PDFs, folder and zip together** so guides can never be built from a different app build than the one shipped. **Zip via the dev-only `fflate` dependency** rather than a hand-rolled writer (less risk; ships nothing at runtime). **Quick Start covers the computer path** like the original; recording pictures are at phone width.
 - **One running-footer mechanism for the guides:** the Teacher Guide and FAQ specs were drafted in parallel and each invented a footer (CSS page-margin box vs Chromium header/footer template). I kept the CSS one and had the FAQ spec reuse it.
+
+## 2026-11-30 — Back after "Keep recording" (spec 036)
+
+- **The router Back quirk accepted earlier (spec 016) is fixed and that decision is replaced.** Each history entry now carries an index in `history.state`, and a refused Back/Forward is undone with `history.go` instead of rewriting an entry, so no duplicate or dead entry is left. The design brief says Back always works; leaving the quirk contradicted it, and this theme is conformance with the brief.
