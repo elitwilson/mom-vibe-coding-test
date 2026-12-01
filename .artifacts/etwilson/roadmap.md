@@ -39,14 +39,15 @@ Committed. Work has started, or it is the next thing to start.
 - **Notes:** Depends on Records that survive and A place for everything. The printed report's content, order, and wording, and the rules behind each finding and suggestion, carry over from the original.
 - **Links:** EPIC-006, EPIC-007
 
-## Next
-Intended. Understood well enough to shape; no work yet.
-
 ### Starting alone
 - **Problem:** A teacher with low technical comfort has no one to ask and only the guides to go on, and the original's guides describe an app that no longer matches.
 - **Outcome:** The Quick Start, Teacher Guide, FAQ, and Illustrated Instructions describe the rebuilt app accurately, and a teacher who has never seen it reaches a first saved episode and a first report from them alone.
 - **Objective:** O5
 - **Notes:** Depends on every theme that changes what the teacher sees; comes after them. The originals exist only as PDFs with no source files. How the guides are authored, built to PDF, and illustrated is undecided and is settled by the work.
+- **Links:** EPIC-008
+
+## Next
+Intended. Understood well enough to shape; no work yet.
 
 ### Nothing missing
 - **Problem:** A rebuild that reorganizes the app can silently drop a behavior, a rule, or a piece of wording, and nobody has checked the result against the original.
