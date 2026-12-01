@@ -94,6 +94,45 @@ describe('ReportScreen for a student with no episodes', () => {
   });
 });
 
+describe('ReportScreen print help line', () => {
+  const printHelp = () => screen.getAllByRole('status')[1];
+  const redraws: [string, () => Promise<unknown>][] = [
+    ['typing in First name', () => type(first(), 'Sam')],
+    ['typing in Last name', () => type(last(), 'Lee')],
+    ['changing From', () => type(from(), '2026-11-17')],
+    ['changing Through', () => type(through(), '2026-11-17')],
+    [
+      'pressing Show all dates',
+      () => fireEvent.click(screen.getByRole('button', { name: 'Show all dates' })),
+    ],
+  ];
+
+  async function printWithHelp() {
+    const original = window.print;
+    window.print = vi.fn();
+    await fireEvent.click(printButton());
+    window.print = original;
+    expect(printHelp().textContent).not.toBe('');
+  }
+
+  it.each(redraws)('clears the help line when %s redraws the report', async (_name, redraw) => {
+    render(ReportScreen, { student: student() });
+    await printWithHelp();
+    await redraw();
+    expect(printHelp().textContent?.trim()).toBe('');
+  });
+
+  it('keeps the help line when the print checkboxes or the comments field change', async () => {
+    render(ReportScreen, { student: student() });
+    await printWithHelp();
+    const before = printHelp().textContent;
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Include teacher comments' }));
+    await type(screen.getByRole('textbox', { name: 'Teacher comments' }), 'Nice week');
+    await fireEvent.click(entriesBox());
+    expect(printHelp().textContent).toBe(before);
+  });
+});
+
 describe('ReportScreen controls', () => {
   it('opens with the first and last episode dates and empty name fields', () => {
     render(ReportScreen, { student: student() });

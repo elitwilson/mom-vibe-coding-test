@@ -23,6 +23,8 @@
     includeEntries?: boolean;
     includeComments?: boolean;
     comments?: string;
+    /** Text of the print help status line, '' for none. The screen clears it when the report is redrawn. */
+    help?: string;
   };
 
   let {
@@ -31,6 +33,7 @@
     includeEntries = $bindable(false),
     includeComments = $bindable(false),
     comments = $bindable(''),
+    help = $bindable(''),
   }: Props = $props();
 
   const fieldId = $props.id();
@@ -42,8 +45,6 @@
     await tick();
     document.getElementById(fieldId)?.focus();
   }
-
-  let help = $state('');
 
   function save() {
     if (disabled) return;

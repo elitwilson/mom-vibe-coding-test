@@ -27,6 +27,25 @@ describe('ReportPaperControls', () => {
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
+  it('shows the help text its parent supplies and writes the print help back to the parent', async () => {
+    let help = 'From the parent.';
+    render(ReportPaperControls, {
+      disabled: false,
+      onsave,
+      get help() {
+        return help;
+      },
+      set help(value: string) {
+        help = value;
+      },
+    });
+    expect(screen.getByRole('status').textContent).toBe('From the parent.');
+    await fireEvent.click(screen.getByRole('button', { name: 'Print report' }));
+    expect(help).toBe(BEFORE);
+    await fireEvent.click(screen.getByRole('button', { name: 'Save printable copy' }));
+    expect(help).toContain('x.html');
+  });
+
   it('calls window.print once and tells the teacher what to do if the window does not open', async () => {
     render(ReportPaperControls, { disabled: false, onsave });
     await fireEvent.click(screen.getByRole('button', { name: 'Print report' }));
