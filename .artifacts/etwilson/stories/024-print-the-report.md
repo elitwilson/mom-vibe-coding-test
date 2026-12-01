@@ -2,7 +2,7 @@
 id: STR-024
 title: Print the report
 epic: EPIC-007
-status: open
+status: specced
 priority: high
 created: 2026-12-01
 ---
