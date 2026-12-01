@@ -13,3 +13,7 @@ export interface ListColumn<T> {
   header: string;
   cell: Snippet<[T]>;
 }
+export interface BarChartItem {
+  label: string;
+  count: number;
+}
