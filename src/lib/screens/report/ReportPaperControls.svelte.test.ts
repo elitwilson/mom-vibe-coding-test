@@ -65,9 +65,89 @@ describe('ReportPaperControls', () => {
         includeEntries = v;
       },
     });
-    await fireEvent.click(screen.getByRole('checkbox'));
+    const box = screen.getByRole('checkbox', { name: 'Include individual entries in print' });
+    await fireEvent.click(box);
     expect(includeEntries).toBe(true);
-    await fireEvent.click(screen.getByRole('checkbox'));
+    await fireEvent.click(box);
     expect(includeEntries).toBe(false);
+  });
+
+  describe('teacher comments', () => {
+    const COMMENTS = 'Include teacher comments';
+    const ENTRIES = 'Include individual entries in print';
+
+    function renderBound(disabled = false) {
+      const state = $state({ includeComments: false, comments: '' });
+      render(ReportPaperControls, {
+        disabled,
+        get includeComments() {
+          return state.includeComments;
+        },
+        set includeComments(v: boolean) {
+          state.includeComments = v;
+        },
+        get comments() {
+          return state.comments;
+        },
+        set comments(v: string) {
+          state.comments = v;
+        },
+      });
+      return state;
+    }
+
+    it('offers an unchecked comments checkbox before the entries checkbox and no comments field', () => {
+      render(ReportPaperControls, { disabled: false });
+      const comments = screen.getByRole('checkbox', { name: COMMENTS });
+      const entries = screen.getByRole('checkbox', { name: ENTRIES });
+      expect(comments).not.toBeChecked();
+      expect(
+        comments.compareDocumentPosition(entries) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(screen.queryByRole('textbox', { name: 'Teacher comments' })).toBeNull();
+    });
+
+    it('reveals a focused three-row comments field with a placeholder when checked', async () => {
+      const state = renderBound();
+      await fireEvent.click(screen.getByRole('checkbox', { name: COMMENTS }));
+      const field = await screen.findByRole('textbox', { name: 'Teacher comments' });
+      expect(field).toHaveAttribute('placeholder', 'Type comments to share with the family');
+      expect(field).toHaveAttribute('rows', '3');
+      await vi.waitFor(() => expect(document.activeElement).toBe(field));
+      expect(state.includeComments).toBe(true);
+    });
+
+    it('keeps the typed comment when unchecked and re-checked', async () => {
+      const state = renderBound();
+      const box = screen.getByRole('checkbox', { name: COMMENTS });
+      await fireEvent.click(box);
+      const field = await screen.findByRole('textbox', { name: 'Teacher comments' });
+      await fireEvent.input(field, { target: { value: 'Hello' } });
+      expect(state.comments).toBe('Hello');
+      await fireEvent.click(box);
+      expect(screen.queryByRole('textbox', { name: 'Teacher comments' })).toBeNull();
+      expect(state.includeComments).toBe(false);
+      await fireEvent.click(box);
+      expect(await screen.findByRole('textbox', { name: 'Teacher comments' })).toHaveValue('Hello');
+    });
+
+    it('places the comments field after the controls row and before the help status', async () => {
+      render(ReportPaperControls, { disabled: false });
+      const checkbox = screen.getByRole('checkbox', { name: ENTRIES });
+      await fireEvent.click(screen.getByRole('checkbox', { name: COMMENTS }));
+      const field = await screen.findByRole('textbox', { name: 'Teacher comments' });
+      const status = screen.getByRole('status');
+      expect(
+        checkbox.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        field.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it('keeps the comments checkbox enabled when there is nothing to print', () => {
+      render(ReportPaperControls, { disabled: true });
+      expect(screen.getByRole('checkbox', { name: COMMENTS })).toBeEnabled();
+    });
   });
 });
