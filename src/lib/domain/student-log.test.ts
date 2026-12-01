@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { StudentLog, openStudentLog } from './student-log';
 import { STORAGE_KEY, createLogStorage } from './storage';
 import { MemoryStore } from './testing/memory-store';
-import type { Episode, Student } from './model';
+import { DEFAULT_EPISODE_DESCRIPTION, type Episode, type Student } from './model';
 
 function student(id: string, label: string, overrides: Partial<Student> = {}): Student {
   return {
@@ -340,6 +340,65 @@ describe('StudentLog setSkills', () => {
     expect(log.setSkills('s1', ['Step away'])).toEqual({ outcome: 'kept-for-session' });
     expect(log.students[0].skills).toEqual(['Step away']);
     expect(store.raw(STORAGE_KEY)).toBe(NOT_JSON);
+  });
+});
+
+describe('StudentLog setEpisodeDescription', () => {
+  it('stores the trimmed description and reports saved', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A'));
+    expect(log.setEpisodeDescription('s1', '  New text\nline two  ')).toEqual({ outcome: 'saved' });
+    expect(log.students[0].episodeDescription).toBe('New text\nline two');
+    expect(logOver(store).students[0].episodeDescription).toBe('New text\nline two');
+  });
+
+  it('stores the default description for whitespace-only text', () => {
+    const log = logOver(new MemoryStore());
+    log.addStudent(student('s1', 'A'));
+    log.setEpisodeDescription('s1', '   ');
+    expect(log.students[0].episodeDescription).toBe(DEFAULT_EPISODE_DESCRIPTION);
+  });
+
+  it('changes only the episode description', () => {
+    const log = logOver(new MemoryStore());
+    const original = student('s1', 'A', { skills: ['Walk away'] });
+    log.addStudent(original);
+    log.addStudent(student('s2', 'B'));
+    log.setEpisodeDescription('s1', 'Changed');
+    expect(log.students[0]).toEqual({ ...original, episodeDescription: 'Changed' });
+    expect(log.students[1]).toEqual(student('s2', 'B'));
+  });
+
+  it('keeps the description for the session and switches to session-only when the save fails', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A'));
+    store.failWrites = true;
+    expect(log.setEpisodeDescription('s1', 'Changed')).toEqual({ outcome: 'kept-for-session' });
+    expect(log.students[0].episodeDescription).toBe('Changed');
+    expect(log.mode).toBe('session-only');
+  });
+
+  it('refuses an unknown student id without saving', () => {
+    const store = new MemoryStore();
+    const log = logOver(store);
+    log.addStudent(student('s1', 'A'));
+    const before = store.raw(STORAGE_KEY);
+    expect(log.setEpisodeDescription('nope', 'Changed')).toEqual({
+      outcome: 'refused',
+      reason: 'student-not-found',
+    });
+    expect(log.students[0].episodeDescription).toBe('desc');
+    expect(store.raw(STORAGE_KEY)).toBe(before);
+  });
+
+  it('accepts a description longer than the editor limit', () => {
+    const log = logOver(new MemoryStore());
+    log.addStudent(student('s1', 'A'));
+    const long = 'x'.repeat(700);
+    expect(log.setEpisodeDescription('s1', long)).toEqual({ outcome: 'saved' });
+    expect(log.students[0].episodeDescription).toBe(long);
   });
 });
 

@@ -1,5 +1,6 @@
 import { connectToOtherWindows } from './other-windows';
 import { SCHEMA_VERSION, isEpisode, type Episode, type Student } from './model';
+import { episodeDescriptionOrDefault } from './staff-sheet';
 import { checkSkills } from './student-setup';
 import {
   createLogStorage,
@@ -156,6 +157,19 @@ export class StudentLog {
     const index = this.list.findIndex((s) => s.id === studentId);
     if (index === -1) return { outcome: 'refused', reason: 'student-not-found' };
     const next = this.list.map((s, i) => (i === index ? { ...s, skills: check.skills } : s));
+    return this.commit(next, 'non-destructive');
+  }
+
+  /**
+   * Non-destructive. Stores the trimmed description, or the default when nothing is left.
+   * Accepts any length: a restored log may carry a description longer than the editor allows.
+   * Refused 'student-not-found' before any save.
+   */
+  setEpisodeDescription(studentId: string, text: string): CommitResult {
+    const index = this.list.findIndex((s) => s.id === studentId);
+    if (index === -1) return { outcome: 'refused', reason: 'student-not-found' };
+    const episodeDescription = episodeDescriptionOrDefault(text);
+    const next = this.list.map((s, i) => (i === index ? { ...s, episodeDescription } : s));
     return this.commit(next, 'non-destructive');
   }
 
